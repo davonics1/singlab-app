@@ -1,0 +1,173 @@
+
+
+## **Phase 3: Interactive music education**
+
+Learning experience
+
+This is particularly important. I don't want SingLab to become a collection of tools that users don't understand how to use.
+
+**10. Music Theory Academy**
+
+Organised lessons covering:
+
+- Musical notes and the musical alphabet.
+- Staff, clefs and notation.
+- Sharps, flats and accidentals.
+- Intervals.
+- Major and minor scales.
+- Chords and chord construction.
+- Keys and key signatures.
+- Rhythm and time signatures.
+- Musical terminology.
+
+**11. Interactive Learning Exercises**
+
+- Identify notes.
+- Identify intervals by sound.
+- Recognise chords.
+- Identify scales.
+- Read musical notation.
+- Understand rhythms.
+- Progressive difficulty levels.
+- Instant answers and explanations.
+
+**12. Ear Training**
+
+A dedicated area where users develop their ability to recognise sounds.
+
+- Pitch recognition.
+- Interval recognition.
+- Chord recognition.
+- Chord quality identification.
+- Melodic recognition.
+- Rhythm recognition.
+
+**13. Music Theory Reference Library**
+
+A searchable reference section containing explanations, diagrams, examples and audio demonstrations.
+
+## **Phase 4: More instruments**
+
+Instrument expansion
+
+We shouldn't stop at piano and guitar.
+
+**14. Bass Guitar**
+
+[6 drum plugins that actually sound like a real drum kit | MusicRadar](https://images.openai.com/static-rsc-4/3AzutaDJNsvUvHrFBm_J0bLLLbGxcbGdsD-c6LQpW8cqoCVoXvhrK8PMftz4n0iV-uuhjMBwxXfIk4UIEpjUZYcsYT796osV8lEVdbbmvQ9eBbhOGCEiGalrjFeJzbttTN58I1kTmAQsYfkGqoBgsfOpocBK3nkq5Cp1FWj_iVY?purpose=inline)
+
+**15. Drum Kit**
+
+[Arturia - CS-80 V](https://images.openai.com/static-rsc-4/u2NBNQEgFGNOxpqn8nZe6agLXvssWmKEnyRlbiUJrp_kiSfuhZfzEHRd9paUSoPas-uF-PK9Km4uDdtrYdNpzsFkHlRDVcJcWwilSgZLKY6STtwiRkkF2J0RcaZp1eWp4vyJG5WHClDU85UtAfF5M53KslJsp1vICijptJjQLUI?purpose=inline)
+
+**16. Synthesizer**
+
+[Bring Music Theory to Life on Your Desktop](https://images.openai.com/static-rsc-4/rMC-A130Oz0kKDJQnD6YG2nkyr_Q9JcwemGpQLFF7NBFnl4zMYuMniIGJ5y5p606meSxjosytBuI4EhAPl24exiQts7xeHisa-uUkSG_cdL_6glR3SIEbqqMVIF13qyifmKZpKpEIju5CqeUOAwhhTlCO6ccWGxuPeQto3dMFeM?purpose=inline)
+
+**17. Ukulele**
+
+[SWAM Violin v3 | Audio Modeling](https://images.openai.com/static-rsc-4/Vi1KJyoZkG8Xq6GkJ34C-_wqj1cKbAqYOH6KwXYsSCtyy3OIo9LnvZj0kdyXtrElyKKuDSppymbCdOGH1rsbit7AR71MWpafQWzgqyZ1d3EDNZSZc4x6PO3lvEsCltk9JjvT8jVqODBtr6_YiDY4KJjcABu_bW8158_Qm7_D9KM?purpose=inline)
+
+**18. Violin**
+
+[Online Drum Machine Guide: Make Beats Free in Amped Studio](https://images.openai.com/static-rsc-4/HkcLmFdiSZACmhDWWLRgdx6c21j8uw_Khb5dZDvJ6pv-POaRa8mjMT1ALlrequQiyM6d8tWzMrqRzVO4flByUNWqQV_7fitkD94cKKFokg3bB5GHaxouXnuWqY_Q2OJdalVwU6o4yccNszVl0liZhdbaLh_TH17WJEN5ab6EVWA?purpose=inline)
+
+**19. Drum Machine**
+
+We can introduce these gradually, prioritising instruments we can implement with good sound quality and useful interactions.
+
+## **Phase 5: The SingLab experience**
+
+Long-term vision
+
+This is where we start developing features that give SingLab its own personality.
+
+**20. Personal Learning Dashboard**
+
+- Learning activity.
+- Completed lessons.
+- Practice history.
+- Skill progress.
+- Recommended next lessons.
+
+**21. Saved Music Workspace**
+
+- Save chord progressions.
+- Save favourite scales and chords.
+- Store recordings.
+- Revisit previous practice sessions.
+
+**22. Practice Challenges**
+
+- Daily music challenges.
+- Weekly learning goals.
+- Progressive exercises.
+- Streaks and achievements.
+
+**23. Personalised Learning Paths**
+
+Users can follow structured paths depending on their interests:
+
+- Complete beginner.
+- Piano learner.
+- Guitar learner.
+- Music theory student.
+- Songwriter and composer.
+- Music producer.
+
+**24. Community and Sharing**
+
+- Share chord progressions.
+- Share practice recordings.
+- Share learning achievements.
+- Explore other users' musical creations.
+
+# **What I would prioritise**
+
+We have 24 proposed additions, but I don't want us chasing 24 features simultaneously.
+
+My recommended order:
+
+| Priority | Features                                 |
+| -------- | ---------------------------------------- |
+| 1        | Finish Piano and Guitar workspaces       |
+| 2        | Metronome and improve Tuner              |
+| 3        | Chord Progression Player                 |
+| 4        | Note Finder and Scale Finder             |
+| 5        | Circle of Fifths and Interval Finder     |
+| 6        | Music Theory Academy                     |
+| 7        | Interactive Exercises and Ear Training   |
+| 8        | Additional instruments                   |
+| 9        | Personal dashboard and saved work        |
+| 10       | Challenges, learning paths and community |
+
+## **One more idea: SingLab's signature feature**
+
+I would love us to eventually build a feature called **SingLab Music Playground**.
+
+[Agentic Coding Arena by Logic](https://images.openai.com/static-rsc-4/f1JlBDleXK4ck57zA9XC01VbU0sj2Jgk2Bz_n7KRKrUL4Ong2MhorpdcWrPLag98BRS7vnUoU6Y1gL_IdzspvVcUTM7Qq3XjM4FYR1727F3odwIpv7BPQIC698amzHjIgXtwGKAqa1HH39oVrMvttH4nLXz1vC_868IF_9RSHZY?purpose=inline)
+
+[Chord Progression Generator - Create Jam Tracks in Seconds](https://images.openai.com/static-rsc-4/7gZiWB2V79LbcyhLA1CWlLy2oFQNnW-ZKw40tKLbFZUiNIjnpRY1EWreWszrB9RUfuBVTLLMhHmXh2YtISw0-4C7qSLk1z0BTlMrjRPX2WNYynF0ciVvMBbe2nFgAit2wmu78CIf2LxbHFgYlBhrJ3hLwwNtGi4nnlIQNoy7jLI?purpose=inline)
+
+[Open Music Academy](https://images.openai.com/static-rsc-4/5jthlb1I-suvBEzCEn6CNN3_zbi-a-p5nl3MNLoT5m45qbnPQNDu_9U2umOeYA8-pransH_6SKi8flnfegph_Y1wa156SCJXwUp-SzIEIAbdCWF5KPYtjk9x-l57woSvl8WOXoiL1pr1D_U1VbmClF3O7DDT22bsRy_POMIHy6U?purpose=inline)
+
+[ArcadeLab — publish a single-file HTML game in one paste](https://images.openai.com/static-rsc-4/N36xI5JQbS4SdTq3p8zKZm-lhpPwbCiSUBdoTNtXbz0o2412W1iro8pj_Q9Feyt7SHLZB2qzHZK3jG2oeY_qQVuQU899byBTSxgp3uMZuI5Pz9LeF7TFDFQ65XPDJMxPga9XwxE0MhqzAogWuyfu3UotQALOM19kyr4ZZ5HpsPs?purpose=inline)
+
+17
+
+Imagine a workspace where users can combine:
+
+- Piano notes.
+- Guitar chords.
+- Bass lines.
+- Drum patterns.
+- Chord progressions.
+- Scales and melodies.
+
+They can experiment, create something musical, listen to it and learn the theory behind what they just created.
+
+That could become one of SingLab's defining experiences.
+
+**My recommendation:** Let's treat this list as our proposed product roadmap, not a commitment to build everything immediately. We'll finish Phase 1, assess the quality of the foundation, and then move forward feature by feature.
+
+The goal isn't to have the most buttons. It's to make every feature genuinely useful. 🎵

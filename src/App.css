@@ -1,0 +1,708 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* ========================================
+   SINGLAB DESIGN SYSTEM
+======================================== */
+
+:root {
+  --page: #111613;
+  --surface: #171f1b;
+  --surface-soft: #1d2822;
+  --text: #f1f5ef;
+  --muted: #a0ada4;
+  --accent: #c7f36b;
+  --accent-dark: #a8d64e;
+  --border: #2d3931;
+  --danger: #e47777;
+  --radius: 18px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 85px;
+}
+
+body {
+  min-width: 320px;
+  background: var(--page);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.app {
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--page);
+}
+
+/* ========================================
+   NAVIGATION
+======================================== */
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 70px;
+  padding: 0 max(5%, calc((100% - 1200px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  background: rgba(17, 22, 19, 0.96);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(15px);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.nav-links a {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.nav-links a:hover {
+  color: var(--accent);
+}
+
+/* ========================================
+   PAGE STRUCTURE
+======================================== */
+
+main {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero,
+.key-section,
+.studio-section,
+.chord-section,
+.note-guide-section {
+  width: min(100%, 1200px);
+  margin: 0 auto;
+}
+
+.key-section,
+.studio-section,
+.chord-section,
+.note-guide-section {
+  padding: 55px 35px;
+  border-top: 1px solid var(--border);
+}
+
+.section-heading {
+  margin-bottom: 25px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.eyebrow {
+  display: inline-block;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.section-heading h2 {
+  margin-top: 8px;
+  font-size: clamp(26px, 3.5vw, 35px);
+  font-weight: 800;
+  letter-spacing: -1.4px;
+}
+
+/* ========================================
+   HERO
+======================================== */
+
+/* ========================================
+   NOTE GUIDE
+======================================== */
+
+.note-guide-section {
+  min-height: 180px;
+  padding-top: 55px;
+  padding-bottom: 55px;
+}
+
+/* ========================================
+   FOOTER
+======================================== */
+
+.footer {
+  min-height: 70px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* ========================================
+   INSTRUMENT WORKSPACE
+======================================== */
+
+.iw-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.iw-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 18px;
+  background: #171f1b;
+  border: 1px solid #29352d;
+  border-radius: 14px;
+}
+
+.iw-toolbar-group,
+.iw-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.iw-control {
+  color: #a0ada4;
+  font-size: 13px;
+}
+
+.iw-control strong {
+  color: #f1f5ef;
+}
+
+.iw-control select,
+.iw-stepper,
+.iw-toggle {
+  background: #1d2822;
+  color: #f1f5ef;
+  border: 1px solid #35443a;
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+
+.iw-toggle {
+  cursor: pointer;
+}
+
+.iw-toggle.active {
+  border-color: #c7f36b;
+  color: #c7f36b;
+}
+
+.iw-stepper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.iw-stepper button {
+  background: transparent;
+  border: 0;
+  color: #c7f36b;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.iw-stepper button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.iw-volume {
+  min-width: 160px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.iw-volume label {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+}
+
+.iw-volume input {
+  width: 100%;
+  accent-color: #c7f36b;
+}
+
+.iw-instrument-panel {
+  padding: 24px;
+  background: #171f1b;
+  border: 1px solid #29352d;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.iw-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.iw-panel-heading h2 {
+  margin: 8px 0;
+  color: #f1f5ef;
+}
+
+.iw-panel-heading p {
+  margin: 0;
+  color: #a0ada4;
+  font-size: 14px;
+}
+
+.iw-live-indicator {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #a0ada4;
+}
+
+.iw-live-indicator span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c7f36b;
+}
+
+.iw-piano-scroll,
+.iw-guitar-scroll {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.iw-piano {
+  display: flex;
+  position: relative;
+  width: max-content;
+  height: 210px;
+  background: #0b100d;
+  padding: 8px;
+  border-radius: 10px;
+}
+
+.iw-piano-key {
+  position: relative;
+  flex: 0 0 42px;
+  height: 190px;
+  border: 1px solid #aab2ac;
+  border-radius: 0 0 5px 5px;
+  cursor: pointer;
+}
+
+.iw-piano-key.white {
+  background: #f1f5ef;
+  z-index: 1;
+}
+
+.iw-piano-key.black {
+  background: #202a24;
+  height: 120px;
+  flex-basis: 28px;
+  margin-left: -14px;
+  margin-right: -14px;
+  z-index: 2;
+  border-color: #080c09;
+}
+
+.iw-key-label {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  font-size: 9px;
+  text-align: center;
+  color: #26332a;
+  pointer-events: none;
+}
+
+.iw-piano-key.black .iw-key-label {
+  color: #f1f5ef;
+  bottom: 6px;
+}
+
+.iw-piano-key:active,
+.iw-fret:active {
+  background: #c7f36b;
+}
+
+.iw-guitar {
+  min-width: 850px;
+  padding: 12px;
+  background: #202b24;
+  border-radius: 10px;
+}
+
+.iw-fret-numbers,
+.iw-guitar-string {
+  display: grid;
+  grid-template-columns: 65px repeat(12, minmax(45px, 1fr));
+}
+
+.iw-fret-numbers {
+  margin-bottom: 10px;
+  color: #a0ada4;
+  font-size: 11px;
+  text-align: center;
+}
+
+.iw-guitar-string {
+  min-height: 54px;
+  position: relative;
+}
+
+.iw-guitar-string::after {
+  content: '';
+  position: absolute;
+  left: 65px;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: #a99a75;
+  pointer-events: none;
+}
+
+.iw-string-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c7f36b;
+  font-weight: 700;
+  z-index: 1;
+}
+
+.iw-fret {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  border: 0;
+  border-right: 2px solid #69776c;
+  color: #f1f5ef;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.iw-fret:first-of-type {
+  border-left: 3px solid #c1c9c1;
+  background: #19221c;
+}
+
+.iw-fret span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #35443a;
+}
+
+.iw-hint {
+  color: #a0ada4;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .iw-toolbar {
+    align-items: flex-start;
+  }
+
+  .iw-toolbar-group,
+  .iw-control {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .iw-instrument-panel {
+    padding: 16px;
+  }
+
+  .iw-panel-heading {
+    align-items: flex-start;
+  }
+
+  .iw-piano-key {
+    flex-basis: 35px;
+  }
+
+  .iw-piano-key.black {
+    flex-basis: 24px;
+    margin-left: -12px;
+    margin-right: -12px;
+  }
+}
+
+/* ========================================
+   INSTRUMENT RECORDING PANEL
+======================================== */
+
+.iw-recording-panel {
+  margin-top: 22px;
+  padding: 22px;
+  background: #171f1b;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+}
+
+.iw-recording-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.iw-recording-heading h3 {
+  margin: 7px 0;
+  color: #f1f5ef;
+  font-size: 18px;
+}
+
+.iw-recording-heading p,
+.iw-recording-hint {
+  margin: 0;
+  color: #a0ada4;
+  font-size: 13px;
+}
+
+.iw-recording-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #a0ada4;
+  white-space: nowrap;
+}
+
+.iw-recording-status span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #87948b;
+}
+
+.iw-recording-status.recording {
+  color: #ff7777;
+}
+
+.iw-recording-status.recording span {
+  background: #ff5555;
+  animation: iw-record-pulse 1s infinite;
+}
+
+.iw-recording-status.ready {
+  color: #c7f36b;
+}
+
+.iw-recording-status.ready span {
+  background: #c7f36b;
+}
+
+@keyframes iw-record-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.iw-recording-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.iw-recording-timer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.iw-recording-timer span {
+  color: #a0ada4;
+  font-size: 12px;
+}
+
+.iw-recording-timer strong {
+  color: #f1f5ef;
+  font-size: 27px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.iw-recording-buttons {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.iw-recording-buttons button {
+  min-height: 39px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.iw-record-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #171f1b;
+  background: #c7f36b;
+  border: 1px solid #c7f36b;
+}
+
+.iw-record-button span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d94b4b;
+}
+
+.iw-stop-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+  background: #a63e3e;
+  border: 1px solid #a63e3e;
+}
+
+.iw-stop-button span {
+  width: 9px;
+  height: 9px;
+  background: white;
+  border-radius: 2px;
+}
+
+.iw-secondary-button {
+  color: #f1f5ef;
+  background: #25312a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.iw-recording-buttons button:hover:not(:disabled) {
+  opacity: 0.82;
+}
+
+.iw-recording-buttons button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.iw-recording-hint {
+  margin-top: 17px;
+  line-height: 1.5;
+}
+
+.iw-recording-error {
+  margin: 12px 0 0;
+  color: #ff8585;
+  font-size: 13px;
+}
+
+.iw-hidden-audio {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .iw-recording-panel {
+    padding: 16px;
+  }
+
+  .iw-recording-controls {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .iw-recording-buttons {
+    width: 100%;
+  }
+
+  .iw-recording-buttons button {
+    flex: 1 1 auto;
+  }
+}

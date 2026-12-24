@@ -1,0 +1,337 @@
+/* ========================================
+   SINGLAB SETTINGS PAGE
+   All controls are scoped to this page.
+======================================== */
+
+.settings-page {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 48px);
+  color: var(--text);
+}
+
+/* PAGE HEADING */
+
+.settings-page .page-heading {
+  margin-bottom: 28px;
+}
+
+.settings-page .page-heading h1 {
+  margin-top: 8px;
+  font-size: clamp(32px, 4vw, 46px);
+  line-height: 1.12;
+  letter-spacing: -1.8px;
+}
+
+.settings-page .back-link {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 28px;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.settings-page .back-link:hover {
+  color: var(--accent);
+}
+
+/* SETTINGS SECTIONS */
+
+.settings-page .settings-section {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  margin-top: 16px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.settings-page .settings-section h2 {
+  margin: 2px 0 0;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.2px;
+}
+
+/* SECTION CONTENT */
+
+.settings-page .settings-section > form,
+.settings-page .settings-section > label,
+.settings-page .settings-section > p,
+.settings-page .settings-section > button,
+.settings-page .settings-section > progress {
+  min-width: 0;
+}
+
+.settings-page .settings-section > form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.settings-page .settings-section label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+/* INPUTS AND SELECTS */
+
+.settings-page .settings-section input:not([type='checkbox']):not([type='range']),
+.settings-page .settings-section select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  outline: none;
+  background: var(--surface-soft, var(--surface));
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  color-scheme: light dark;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
+}
+
+.settings-page .settings-section input::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.settings-page .settings-section input:not([type='checkbox']):not([type='range']):focus,
+.settings-page .settings-section select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.settings-page .settings-section input[readonly] {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.settings-page .settings-section select {
+  cursor: pointer;
+}
+
+.settings-page .settings-section select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* PROFILE FORM */
+
+.settings-page .settings-section form > p {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.settings-page .settings-section form > button {
+  justify-self: start;
+}
+
+/* GENERAL SECTION LABELS */
+
+.settings-page .settings-section > label {
+  align-self: center;
+}
+
+/* RANGE SLIDERS */
+
+.settings-page .settings-section input[type='range'] {
+  width: 100%;
+  margin: 5px 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* CHECKBOXES */
+
+.settings-page .settings-section input[type='checkbox'] {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.settings-page .settings-section:has(input[type='checkbox']) > label {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 38px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+/* BUTTONS */
+
+.settings-page .settings-section button:not(.back-link),
+.settings-page .settings-section .primary-button {
+  min-height: 40px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0 17px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft, var(--surface));
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 160ms ease,
+    opacity 160ms ease;
+}
+
+.settings-page .settings-section button:not(.back-link):hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.settings-page .settings-section .primary-button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #111613;
+}
+
+.settings-page .settings-section .primary-button:hover {
+  filter: brightness(1.05);
+}
+
+.settings-page .settings-section button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+
+/* SECTION DESCRIPTIONS */
+
+.settings-page .settings-section > p {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+/* MICROPHONE LEVEL */
+
+.settings-page .settings-section progress {
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 99px;
+  background: var(--surface-soft, var(--surface));
+  accent-color: var(--accent);
+}
+
+.settings-page .settings-section progress::-webkit-progress-bar {
+  border-radius: 99px;
+  background: var(--surface-soft, var(--surface));
+}
+
+.settings-page .settings-section progress::-webkit-progress-value {
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+.settings-page .settings-section progress::-moz-progress-bar {
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+/* STATUS MESSAGE */
+
+.settings-page .settings-message {
+  margin: 0 0 16px;
+  padding: 12px 15px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* KEYBOARD ACCESSIBILITY */
+
+.settings-page button:focus-visible,
+.settings-page input:focus-visible,
+.settings-page select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* TABLET AND MOBILE */
+
+@media (max-width: 700px) {
+  .settings-page {
+    padding: 24px 16px 40px;
+  }
+
+  .settings-page .settings-section {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 19px;
+  }
+
+  .settings-page .settings-section > p {
+    grid-column: 1;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 460px) {
+  .settings-page .settings-section > form {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-page .settings-section {
+    padding: 17px;
+  }
+
+  .settings-page .page-heading h1 {
+    font-size: 34px;
+  }
+
+  .settings-page .settings-section button:not(.back-link),
+  .settings-page .settings-section .primary-button {
+    min-height: 42px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-page *,
+  .settings-page *::before,
+  .settings-page *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

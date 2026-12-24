@@ -1,0 +1,150 @@
+/* ========================================
+   RECORDING STUDIO
+======================================== */
+
+.studio-section {
+  padding-top: 55px;
+}
+
+.studio {
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.studio-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  text-align: left;
+}
+
+.studio-top h3 {
+  margin-top: 8px;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.live-dot {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.live-dot.active {
+  color: var(--accent);
+}
+
+.microphone {
+  padding: 35px 10px 22px;
+}
+
+.mic-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-soft);
+  font-size: 34px;
+}
+
+.mic-active {
+  box-shadow: 0 0 0 8px #c7f36b18;
+}
+
+.timer {
+  margin-top: 18px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.waveform {
+  max-width: 420px;
+  height: 60px;
+  margin: 18px auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.wave-bar {
+  width: 5px;
+  min-height: 4px;
+  border-radius: 10px;
+  background: var(--accent);
+  transition: height 0.08s ease;
+}
+
+.record-button {
+  min-height: 47px;
+  padding: 0 26px;
+  border: none;
+  border-radius: 30px;
+  background: var(--accent);
+  color: #111613;
+  font-size: 11px;
+  font-weight: 800;
+  transition: 0.2s ease;
+}
+
+.record-button:hover {
+  background: var(--accent-dark);
+  transform: translateY(-2px);
+}
+
+.record-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.stop-button {
+  background: var(--danger);
+  color: #1b1111;
+}
+
+.playback {
+  max-width: 520px;
+  margin: 25px auto 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface-soft);
+}
+
+.playback audio {
+  width: 100%;
+}
+
+.playback a {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.error-message {
+  max-width: 520px;
+  margin: 18px auto 0;
+  padding: 13px;
+  border: 1px solid #a94e4e;
+  border-radius: 10px;
+  background: #3a2020;
+  color: #ffaaaa;
+  font-size: 11px;
+}
+

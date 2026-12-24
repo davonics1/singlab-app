@@ -1,0 +1,303 @@
+/* ========================================
+   TABLET
+======================================== */
+
+@media (max-width: 850px) {
+  .navbar {
+    padding: 15px 5%;
+    flex-wrap: wrap;
+  }
+
+  .nav-links {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 22px;
+  }
+
+  .hero {
+    min-height: auto;
+    grid-template-columns: 1fr;
+    padding-top: 55px;
+    gap: 30px;
+  }
+
+  .hero-content {
+    max-width: 650px;
+  }
+
+  .hero-art {
+    min-height: 250px;
+  }
+
+  .key-result-orb {
+    flex-basis: 130px;
+    width: 130px;
+    height: 130px;
+  }
+
+  .key-result-orb strong {
+    font-size: 38px;
+  }
+
+  .chord-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 600px) {
+  .navbar {
+    padding: 13px 20px;
+  }
+
+  .logo {
+    font-size: 20px;
+  }
+
+  .nav-links {
+    justify-content: flex-start;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 6px 0;
+  }
+
+  .nav-links a {
+    white-space: nowrap;
+    font-size: 11px;
+  }
+
+  .hero {
+    padding: 48px 22px;
+    gap: 25px;
+  }
+
+  .hero h1 {
+    font-size: clamp(40px, 11vw, 53px);
+    letter-spacing: -2px;
+  }
+
+  .hero-art {
+    min-height: 215px;
+    padding: 15px;
+  }
+
+  .hero-art-center {
+    min-height: 185px;
+  }
+
+  .orbit-one {
+    width: 190px;
+    height: 190px;
+  }
+
+  .orbit-two {
+    width: 135px;
+    height: 135px;
+  }
+
+  .hero-art-note {
+    font-size: 90px;
+  }
+
+  .key-section,
+  .studio-section,
+  .chord-section,
+  .note-guide-section {
+    padding: 38px 20px;
+  }
+
+  .key-section {
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+
+  .find-key-card {
+    min-height: 155px;
+    padding: 19px;
+    gap: 12px;
+  }
+
+  .key-controls h2 {
+    font-size: 21px;
+  }
+
+  .key-controls p {
+    font-size: 11px;
+  }
+
+  .find-key-button {
+    min-height: 42px;
+    padding: 0 17px;
+    font-size: 11px;
+  }
+
+  .key-result-orb {
+    flex-basis: 112px;
+    width: 112px;
+    height: 112px;
+  }
+
+  .key-result-orb strong {
+    font-size: 34px;
+  }
+
+  .orb-label {
+    font-size: 8px;
+  }
+
+  .orb-mode {
+    font-size: 9px;
+  }
+
+  .section-heading h2 {
+    font-size: 27px;
+  }
+
+  .studio {
+    padding: 22px 15px;
+  }
+
+  .studio-top h3 {
+    font-size: 19px;
+  }
+
+  .microphone {
+    padding-top: 30px;
+  }
+
+  .chord-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .instrument-switch {
+    align-self: flex-start;
+  }
+
+  .chord-selectors {
+    width: 100%;
+  }
+
+  .chord-selectors label {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .chord-selectors select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .chord-content {
+    padding: 20px;
+    gap: 25px;
+  }
+
+  .instrument-display {
+    padding: 14px;
+  }
+
+  .guitar-vertical {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .guitar-string-labels,
+  .guitar-fret-row,
+  .guitar-open-row {
+    grid-template-columns: 25px repeat(6, minmax(0, 1fr));
+  }
+
+  .guitar-fret-row {
+    min-height: 49px;
+  }
+
+  .guitar-fret-cell {
+    height: 46px;
+  }
+
+  .guitar-dot {
+    width: 25px;
+    height: 25px;
+    font-size: 9px;
+  }
+
+  .guitar-diagram-legend {
+    gap: 10px;
+    font-size: 10px;
+  }
+
+  .piano-keys {
+    height: 125px;
+  }
+
+  .piano-white-key span {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 480px) {
+  .guitar-vertical {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .guitar-string-labels,
+  .guitar-fret-row,
+  .guitar-open-row {
+    grid-template-columns: 25px repeat(6, minmax(0, 1fr));
+  }
+
+  .guitar-fret-row {
+    min-height: 49px;
+  }
+
+  .guitar-fret-cell {
+    height: 46px;
+  }
+
+  .guitar-dot {
+    width: 25px;
+    height: 25px;
+    font-size: 9px;
+  }
+
+  .guitar-diagram-legend {
+    gap: 10px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .find-key-card {
+    padding: 15px;
+    gap: 8px;
+  }
+
+  .key-result-orb {
+    flex-basis: 98px;
+    width: 98px;
+    height: 98px;
+  }
+
+  .key-result-orb strong {
+    font-size: 30px;
+  }
+
+  .key-controls h2 {
+    font-size: 19px;
+  }
+
+  .chord-content {
+    padding: 14px;
+  }
+
+  .instrument-display {
+    padding: 10px;
+  }
+}
+

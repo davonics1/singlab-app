@@ -1,0 +1,23 @@
+SingLab source map
+
+App.jsx                         App shell and navigation
+App.css                         Global design tokens and base styles
+AppShell.css                    Theme preferences and application shell
+features/PageContent.jsx       Shared renderer for all app pages
+AuthPage.jsx                    Authentication/account page
+AuthPage.css                    Authentication/account styling
+settings/SettingsPage.jsx       Settings interface
+settings/SettingsPage.css       Settings styling
+settings/preferences.js         Preference persistence
+audio/audioEngine.js            Shared instrument audio
+features/home/HomePage.css      Homepage hero styling
+features/home/PageLayout.css    Feature pages, account page and footer
+features/instruments/InstrumentComponents.jsx  Piano, Guitar and Chord Library components
+features/instruments/instrumentData.js         Notes, chords and guitar voicings
+features/instruments/ChordLibrary.css          Instrument/chord styling
+features/key-finder/keyDetection.js             Pitch and key analysis algorithms
+features/key-finder/useKeyFinder.js              Find Your Key microphone and analysis lifecycle
+features/key-finder/FindYourKey.css              Find Your Key styling
+features/recording/useRecordingStudio.js          Recording lifecycle and playback state
+features/recording/RecordingStudio.css           Recording Studio styling
+styles/Responsive.css                             Responsive page styling

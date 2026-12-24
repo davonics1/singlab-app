@@ -1,0 +1,700 @@
+
+/* ========================================
+   APPEARANCE PREFERENCES
+======================================== */
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #111613;
+  --surface: #171f1b;
+  --surface-soft: #1d2822;
+  --text: #f1f5ef;
+  --muted: #a0ada4;
+  --border: #2d3931;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --page: #f5f7f4;
+  --surface: #ffffff;
+  --surface-soft: #edf1ec;
+  --text: #18221b;
+  --muted: #657268;
+  --border: #dce4dc;
+  --danger: #c94e4e;
+}
+
+:root[data-theme='light'] body,
+:root[data-theme='light'] .app {
+  background: var(--page);
+  color: var(--text);
+}
+
+:root[data-theme='light'] .navbar {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+:root[data-theme='light'] .feature-card,
+:root[data-theme='light'] .find-key-card,
+:root[data-theme='light'] .studio-card,
+:root[data-theme='light'] .chord-card,
+:root[data-theme='light'] .account-card,
+:root[data-theme='light'] .modal-content,
+:root[data-theme='light'] .settings-panel {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+:root[data-theme='light'] input,
+:root[data-theme='light'] textarea,
+:root[data-theme='light'] select {
+  background-color: var(--surface-soft);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+:root[data-theme='light'] .navbar,
+:root[data-theme='light'] .footer {
+  border-color: var(--border);
+}
+
+:root[data-theme='light'] .muted,
+:root[data-theme='light'] .feature-description,
+:root[data-theme='light'] .footer > span {
+  color: var(--muted);
+}
+
+:root[data-font-size='small'] {
+  font-size: 14px;
+}
+
+:root[data-font-size='medium'] {
+  font-size: 16px;
+}
+
+:root[data-font-size='large'] {
+  font-size: 18px;
+}
+
+:root[data-spacing='compact'] {
+  --preference-spacing: 0.85;
+}
+
+:root[data-spacing='comfortable'] {
+  --preference-spacing: 1;
+}
+
+:root[data-spacing='spacious'] {
+  --preference-spacing: 1.15;
+}
+
+:root[data-theme='system'] {
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] {
+    --page: #f5f7f4;
+    --surface: #ffffff;
+    --surface-soft: #edf1ec;
+    --text: #18221b;
+    --muted: #657268;
+    --border: #dce4dc;
+    --danger: #c94e4e;
+  }
+
+  :root[data-theme='system'] .navbar {
+    background: rgba(255, 255, 255, 0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ========================================
+   SINGLAB WORKSPACE LAYOUT
+======================================== */
+
+.sl-public-mode {
+  min-height: 100vh;
+}
+
+.sl-public-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  min-height: 76px;
+  padding: 0 max(5%, calc((100% - 1200px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(17, 22, 19, .96);
+  backdrop-filter: blur(16px);
+}
+
+.sl-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 21px;
+  font-weight: 850;
+  letter-spacing: -.8px;
+  white-space: nowrap;
+}
+
+.sl-brand-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #111613;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.sl-public-nav,
+.sl-public-actions,
+.sl-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sl-public-nav button,
+.sl-public-footer nav button {
+  padding: 9px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.sl-public-nav button:hover,
+.sl-public-footer nav button:hover {
+  color: var(--accent);
+}
+
+.sl-button {
+  min-height: 40px;
+  padding: 0 17px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease;
+}
+
+.sl-button:hover {
+  transform: translateY(-1px);
+}
+
+.sl-button-primary {
+  background: var(--accent);
+  color: #111613;
+}
+
+.sl-button-primary:hover {
+  background: var(--accent-dark);
+}
+
+.sl-button-quiet {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--text);
+}
+
+.sl-button-quiet:hover {
+  border-color: var(--accent);
+}
+
+.sl-auth-loading {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sl-public-main {
+  display: block;
+  min-height: 65vh;
+}
+
+.sl-public-footer {
+  min-height: 82px;
+  padding: 18px max(5%, calc((100% - 1200px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.sl-public-footer > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sl-public-footer nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ========================================
+   APP WORKSPACE
+======================================== */
+
+.sl-workspace {
+  min-height: 100vh;
+  display: flex;
+  align-items: stretch;
+  background: var(--page);
+}
+
+.sl-sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  width: 252px;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: 25px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-self: stretch;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  border-right: 1px solid var(--border);
+  background: #141b17;
+  scrollbar-width: thin;
+  scrollbar-color: #39483e transparent;
+}
+
+.sl-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sl-sidebar::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: #39483e;
+}
+
+.sl-sidebar-brand {
+  margin: 0 8px 39px;
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+
+.sl-sidebar-section {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 6px;
+  margin-bottom: 23px;
+}
+
+.sl-sidebar-label {
+  padding: 0 11px 9px;
+  color: #a0ada4;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.6px;
+}
+
+.sl-nav-link {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #aab5ad;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 650;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+.sl-nav-link:hover {
+  background: #1c2720;
+  color: var(--text);
+}
+
+.sl-nav-link.is-active {
+  border-color: #c7f36b24;
+  background: #c7f36b12;
+  color: var(--accent);
+}
+
+.sl-nav-icon {
+  width: 20px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: currentColor;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.sl-sidebar-bottom {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.sl-account-link {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 7px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.sl-account-link:hover {
+  background: #1c2720;
+}
+
+.sl-account-avatar,
+.sl-header-avatar {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #111613;
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.sl-account-copy {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.sl-account-copy strong,
+.sl-account-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sl-account-copy strong {
+  font-size: 11px;
+}
+
+.sl-account-copy small {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.sl-workspace-content {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.sl-workspace-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 68px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(17, 22, 19, .95);
+  backdrop-filter: blur(14px);
+}
+
+.sl-breadcrumb {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sl-breadcrumb strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sl-header-avatar {
+  border: 0;
+  cursor: pointer;
+}
+
+.sl-workspace-main {
+  width: 100%;
+  min-height: calc(100vh - 68px);
+  display: block;
+}
+
+.sl-menu-toggle {
+  display: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 18px;
+}
+
+.sl-sidebar-backdrop {
+  display: none;
+}
+
+.sl-workspace-main .feature-page {
+  width: min(100%, 1120px);
+}
+
+/* ========================================
+   RESPONSIVE WORKSPACE
+======================================== */
+
+@media (max-width: 900px) {
+  .sl-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100dvh;
+    min-height: 0;
+    transform: translateX(-105%);
+    transition: transform .22s ease;
+    box-shadow: 20px 0 60px rgba(0, 0, 0, .28);
+  }
+
+  .sl-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .sl-sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: block;
+    border: 0;
+    background: rgba(0, 0, 0, .58);
+  }
+
+  .sl-menu-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .sl-workspace-header {
+    padding: 0 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .sl-public-header {
+    min-height: 66px;
+    padding: 0 16px;
+    gap: 10px;
+  }
+
+  .sl-brand {
+    gap: 8px;
+    font-size: 18px;
+  }
+
+  .sl-brand-mark {
+    width: 29px;
+    height: 29px;
+    font-size: 16px;
+  }
+
+  .sl-public-nav {
+    display: none;
+  }
+
+  .sl-public-actions {
+    gap: 7px;
+  }
+
+  .sl-button {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 10px;
+  }
+
+  .sl-public-footer {
+    padding: 18px 20px;
+    flex-wrap: wrap;
+  }
+
+  .sl-public-footer > span {
+    order: 3;
+    width: 100%;
+  }
+
+  .sl-public-footer nav {
+    gap: 0;
+  }
+
+  .sl-public-footer nav button {
+    padding: 8px 6px;
+    font-size: 10px;
+  }
+
+  .sl-workspace-header {
+    min-height: 62px;
+    padding: 0 13px;
+    gap: 10px;
+  }
+
+  .sl-breadcrumb {
+    gap: 6px;
+    font-size: 10px;
+  }
+
+  .sl-breadcrumb strong {
+    font-size: 11px;
+  }
+
+  .sl-header-actions {
+    gap: 6px;
+  }
+
+  .sl-header-actions .sl-button {
+    padding: 0 9px;
+    font-size: 9px;
+  }
+
+  .sl-workspace-main .feature-page {
+    padding: 30px 15px 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-sidebar,
+  .sl-button,
+  .sl-nav-link {
+    transition: none;
+  }
+}
+
+/* ========================================
+   PUBLIC HOMEPAGE NAVIGATION DRAWER
+======================================== */
+
+.sl-public-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  height: 100dvh;
+  min-height: 0;
+  transform: translateX(-105%);
+  transition: transform .22s ease;
+  box-shadow: 20px 0 60px rgba(0, 0, 0, .28);
+}
+
+.sl-public-sidebar.is-open {
+  transform: translateX(0);
+}
+
+.sl-public-mode .sl-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: block;
+  border: 0;
+  background: rgba(0, 0, 0, .58);
+}
+
+.sl-public-menu-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  gap: 4px;
+  padding: 9px;
+  cursor: pointer;
+}
+
+.sl-menu-toggle span {
+  display: block;
+  width: 17px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+@media (max-width: 600px) {
+  .sl-public-menu-toggle {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Keep the workspace sidebar full-height and independently scrollable */
+.app.sl-workspace-mode {
+  overflow: visible;
+}
+
+.sl-workspace {
+  min-height: 100vh;
+  min-height: 100dvh;
+  align-items: flex-start;
+}
+
+.sl-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  align-self: flex-start;
+}
+
+/* Keep the public navigation drawer out of the document layout.
+   This overrides the shared .sl-sidebar positioning without
+   changing the workspace sidebar. */
+.sl-public-mode .sl-public-sidebar {
+  position: fixed;
+}

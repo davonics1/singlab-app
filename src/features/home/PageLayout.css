@@ -1,0 +1,392 @@
+/* ========================================
+   SINGLAB FEATURE NAVIGATION AND PAGES
+======================================== */
+
+.logo-button,
+.nav-links button,
+.back-link,
+.secondary-button,
+.header-cta,
+.feature-card,
+.account-option button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.logo-button {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.nav-links button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  transition: color .2s ease;
+}
+
+.nav-links button:hover,
+.nav-links button.active {
+  color: var(--accent);
+}
+
+.header-cta {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--accent);
+  color: #111613;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.header-cta span,
+.account-option button span {
+  margin-left: 8px;
+}
+
+.hero-description {
+  max-width: 430px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.secondary-button {
+  min-height: 47px;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.secondary-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.features-section {
+  width: min(100%, 1200px);
+  margin: 0 auto;
+  padding: 35px 35px 75px;
+  border-top: 1px solid var(--border);
+}
+
+.features-heading h2 {
+  margin-top: 9px;
+  font-size: clamp(25px, 3vw, 34px);
+  letter-spacing: -1.2px;
+}
+
+.feature-grid {
+  margin-top: 27px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.feature-card {
+  min-height: 205px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: var(--surface);
+  color: var(--text);
+  transition: transform .2s ease, border-color .2s ease, background .2s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  border-color: #718b4d;
+  background: var(--surface-soft);
+}
+
+.feature-number {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.feature-title {
+  margin-top: 25px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.feature-description {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.feature-arrow {
+  margin-top: auto;
+  padding-top: 17px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.feature-arrow b {
+  margin-left: 6px;
+  font-size: 14px;
+}
+
+.feature-page {
+  width: min(100%, 1200px);
+  min-height: calc(100vh - 150px);
+  margin: 0 auto;
+  padding: 48px 35px 75px;
+}
+
+.page-heading {
+  margin: 0 auto 28px;
+  max-width: 1130px;
+}
+
+.page-heading .eyebrow {
+  display: block;
+  margin-top: 28px;
+}
+
+.page-heading h1,
+.account-page h1 {
+  margin-top: 10px;
+  font-size: clamp(35px, 5vw, 52px);
+  line-height: 1.12;
+  letter-spacing: -2px;
+}
+
+.page-heading p {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.back-link {
+  display: block;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.back-link:hover {
+  color: var(--accent);
+}
+
+.feature-page .key-section,
+.feature-page .studio-section,
+.feature-page .chord-section,
+.feature-page .note-guide-section {
+  width: 100%;
+  padding: 0;
+  border: 0;
+}
+
+.feature-page .section-heading {
+  display: none;
+}
+
+.feature-page .chord-section {
+  margin-top: 0;
+}
+
+.note-guide-page {
+  min-height: calc(100vh - 150px);
+}
+
+.account-page {
+  width: min(100% - 70px, 900px);
+  min-height: calc(100vh - 150px);
+  margin: 0 auto;
+  padding: 55px 0 80px;
+}
+
+.account-page > .eyebrow {
+  display: block;
+  margin-top: 42px;
+}
+
+.account-intro {
+  margin-top: 13px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.account-options {
+  margin-top: 35px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.account-option {
+  min-height: 210px;
+  padding: 27px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.account-option h2 {
+  font-size: 19px;
+  letter-spacing: -.5px;
+}
+
+.account-option p {
+  min-height: 44px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.account-option button {
+  min-height: 42px;
+  margin-top: 20px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--accent);
+  color: #111613;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.account-option button.account-secondary {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+}
+
+.account-notice {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.footer {
+  min-height: 75px;
+  padding: 18px max(5%, calc((100% - 1200px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.footer > span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+@media (max-width: 900px) {
+  .feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    min-height: 64px;
+    padding: 0 20px;
+    gap: 15px;
+  }
+
+  .nav-links {
+    margin-left: auto;
+    gap: 15px;
+  }
+
+  .nav-links button {
+    font-size: 11px;
+  }
+
+  .header-cta {
+    min-height: 35px;
+    padding: 0 12px;
+    font-size: 10px;
+  }
+
+  .hero {
+    min-height: 0;
+    padding: 48px 22px;
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .hero h1 {
+    font-size: clamp(43px, 11vw, 58px);
+  }
+
+  .hero-art {
+    min-height: 220px;
+  }
+
+  .features-section {
+    padding: 32px 20px 50px;
+  }
+
+  .feature-grid {
+    gap: 10px;
+  }
+
+  .feature-card {
+    min-height: 190px;
+    padding: 16px;
+  }
+
+  .feature-title {
+    margin-top: 19px;
+    font-size: 14px;
+  }
+
+  .feature-description {
+    font-size: 10px;
+  }
+
+  .feature-page {
+    padding: 35px 20px 55px;
+  }
+
+  .feature-page .key-section,
+  .feature-page .studio-section,
+  .feature-page .chord-section {
+    padding: 0;
+  }
+
+  .feature-page .find-key-card {
+    padding: 22px;
+  }
+
+  .account-page {
+    width: calc(100% - 40px);
+    padding: 40px 0 55px;
+  }
+
+  .account-options {
+    grid-template-columns: 1fr;
+  }
+
+  .footer {
+    padding: 18px 20px;
+  }
+}
