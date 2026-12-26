@@ -673,7 +673,9 @@
   }
 }
 
-/* Keep the workspace sidebar full-height and independently scrollable */
+/* Keep the workspace sidebar full-height and independently scrollable.
+   The sticky positioning is scoped to desktop so it cannot override the
+   off-canvas (position: fixed) rule for small screens by source order. */
 .app.sl-workspace-mode {
   overflow: visible;
 }
@@ -684,12 +686,14 @@
   align-items: flex-start;
 }
 
-.sl-sidebar {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100dvh;
-  align-self: flex-start;
+@media (min-width: 901px) {
+  .sl-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    align-self: flex-start;
+  }
 }
 
 /* Keep the public navigation drawer out of the document layout.

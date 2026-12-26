@@ -81,7 +81,15 @@ export default function useKeyFinder() {
       }
 
       const savedPreferences = readPreferences()
-      const stream = await navigator.mediaDevices.getUserMedia({
+
+      // Create and resume the AudioContext inside the user gesture so mobile
+      // autoplay policies honour it. Doing this after an await can lose the
+      // activation token and leave the context suspended (silent analysis).
+      const audioContext = new AudioContextClass()
+      audioContextRef.current = audioContext
+      await audioContext.resume()
+
+      const preferredConstraints = {
         audio: {
           ...(savedPreferences.microphoneDeviceId
             ? { deviceId: { exact: savedPreferences.microphoneDeviceId } }
@@ -90,15 +98,25 @@ export default function useKeyFinder() {
           noiseSuppression: false,
           autoGainControl: false
         }
-      })
+      }
+
+      let stream
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(preferredConstraints)
+      } catch (constraintError) {
+        if (
+          constraintError &&
+          (constraintError.name === 'OverconstrainedError' ||
+            constraintError.name === 'NotReadableError')
+        ) {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        } else {
+          throw constraintError
+        }
+      }
 
       keyStreamRef.current = stream
       await applyMicrophoneInputVolume(stream)
-
-      const audioContext = new AudioContextClass()
-      audioContextRef.current = audioContext
-
-      await audioContext.resume()
 
       const analyser = audioContext.createAnalyser()
       analyser.fftSize = 4096
@@ -174,10 +192,12 @@ export default function useKeyFinder() {
 
       setKeyError(
         err.name === 'NotAllowedError'
-          ? 'Please allow microphone access to find your key.'
-          : err.name === 'NotFoundError'
-            ? 'No microphone was found.'
-            : err.message || 'Unable to start live key detection.'
+          ? 'Microphone access was blocked. Enable microphone permission for this site in your browser settings, then try again.'
+          : err.name === 'SecurityError'
+            ? 'Microphone access requires a secure (HTTPS) connection.'
+            : err.name === 'NotFoundError'
+              ? 'No microphone was found.'
+              : err.message || 'Unable to start live key detection.'
       )
     }
   }
