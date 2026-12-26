@@ -22,3 +22,21 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Local backups and development snapshots
+*.before-*
+SingLab-*/
+Rename-Test-Target/
+big-rusty-wav/
+
+# Source archive backups
+*.zip
+
+.env
+.env.*
+!.env.example

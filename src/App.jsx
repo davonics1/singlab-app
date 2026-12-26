@@ -11,6 +11,7 @@ import './features/home/HomePage.css'
 import './features/key-finder/FindYourKey.css'
 import './features/recording/RecordingStudio.css'
 import './features/instruments/ChordLibrary.css'
+import './features/instruments/InstrumentExpansion.css'
 import './styles/Responsive.css'
 import './features/home/PageLayout.css'
 import './AppShell.css'
@@ -22,6 +23,8 @@ function getPageFromHash() {
     'home',
     'piano',
     'guitar',
+    'bass',
+    'drum-kit',
     'find-key',
     'studio',
     'rhythm-studio',
@@ -34,6 +37,8 @@ function getPageFromHash() {
     'ear-training',
     'academy',
     'reference-library',
+    'dashboard',
+    'my-music',
     'practice',
     'account',
     'settings'
@@ -116,6 +121,8 @@ function App() {
       'home',
       'piano',
       'guitar',
+      'bass',
+      'drum-kit',
       'find-key',
       'studio',
       'rhythm-studio',
@@ -128,6 +135,8 @@ function App() {
       'ear-training',
       'academy',
       'reference-library',
+      'dashboard',
+      'my-music',
       'practice',
       'account',
       'settings'
@@ -216,6 +225,8 @@ function App() {
   const pageTitles = {
     piano: 'Piano',
     guitar: 'Guitar',
+    bass: 'Bass Guitar',
+    'drum-kit': 'Drum Kit',
     'find-key': 'Find Your Key',
     studio: 'Recording Studio',
     'rhythm-studio': 'Rhythm & Tempo Studio',
@@ -227,6 +238,8 @@ function App() {
     'circle-of-fifths': 'Circle of Fifths',
     'ear-training': 'Ear Training',
     academy: 'Music Theory Academy',
+    dashboard: 'My Learning',
+    'my-music': 'My Music',
     'reference-library': 'Reference Library',
     practice: 'Interactive Exercises',
     settings: 'Settings',
@@ -300,42 +313,46 @@ function App() {
         </button>
 
         <div className="sl-sidebar-section">
-          {sidebarLink('home', 'Home', '⌂')}
+          {sidebarLink('home', 'Home', '\u2302')}
         </div>
 
         <div className="sl-sidebar-section">
           <span className="sl-sidebar-label">INSTRUMENTS</span>
-          {sidebarLink('piano', 'Piano', '▥')}
-          {sidebarLink('guitar', 'Guitar', '♬')}
+          {sidebarLink('piano', 'Piano', '\u25A5')}
+          {sidebarLink('guitar', 'Guitar', '\u266B')}
+          {sidebarLink('bass', 'Bass Guitar', 'â™«')}
+          {sidebarLink('drum-kit', 'Drum Kit', '🥁')}
         </div>
 
         <div className="sl-sidebar-section">
           <span className="sl-sidebar-label">CREATE</span>
-          {sidebarLink('studio', 'Recording Studio', '◉')}
-          {sidebarLink('chord-progression', 'Chord Progression Player', '♬')}
+          {sidebarLink('studio', 'Recording Studio', '\u25C9')}
+          {sidebarLink('chord-progression', 'Chord Progression Player', '\u266C')}
         </div>
 
         <div className="sl-sidebar-section">
           <span className="sl-sidebar-label">LEARN</span>
-          {sidebarLink('find-key', 'Find Your Key', '⌕')}
-          {sidebarLink('chord-library', 'Chord Library', '♫')}
-          {sidebarLink('note-finder', 'Note Finder', '♪')}
-          {sidebarLink('interval-finder', 'Interval Finder', '↔')}
-          {sidebarLink('scale-finder', 'Scale Finder', '♯')}
-          {sidebarLink('circle-of-fifths', 'Circle of Fifths', '◎')}
-          {sidebarLink('academy', 'Music Theory Academy', '♫')}
-          {sidebarLink('reference-library', 'Reference Library', '▤')}
+          {sidebarLink('find-key', 'Find Your Key', '\u2315')}
+          {sidebarLink('chord-library', 'Chord Library', '\u266B')}
+          {sidebarLink('note-finder', 'Note Finder', '\u266A')}
+          {sidebarLink('interval-finder', 'Interval Finder', '\u2194')}
+          {sidebarLink('scale-finder', 'Scale Finder', '\u266F')}
+          {sidebarLink('circle-of-fifths', 'Circle of Fifths', '\u25CE')}
+          {sidebarLink('academy', 'Music Theory Academy', '\u266C')}
+          {!isPublic && authUser && sidebarLink('dashboard', 'My Learning', '\u25A3')}
+          {!isPublic && authUser && sidebarLink('my-music', 'My Music', '\u266B')}
+          {sidebarLink('reference-library', 'Reference Library', '\u25A4')}
         </div>
 
         <div className="sl-sidebar-section">
           <span className="sl-sidebar-label">PRACTICE</span>
-          {sidebarLink('ear-training', 'Ear Training', '♫')}
-          {sidebarLink('practice', 'Interactive Exercises', '✦')}
+          {sidebarLink('ear-training', 'Ear Training', '\u266B')}
+          {sidebarLink('practice', 'Interactive Exercises', '\u2727')}
           {sidebarLink('rhythm-studio', 'Rhythm & Tempo Studio', '\u266A')}
         </div>
 
         <div className="sl-sidebar-bottom">
-          {sidebarLink('settings', 'Settings', '⚙')}
+          {sidebarLink('settings', 'Settings', '\u2699')}
 
           <button
             type="button"

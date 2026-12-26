@@ -1,5 +1,6 @@
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { supabase } from '../../supabase'
 import { playInstrumentNote } from '../../audio/audioEngine'
 import './Academy.css'
 
@@ -224,7 +225,7 @@ function playSequence(notes) {
   })
 }
 
-function LessonView({ lesson, onBack, isCompleted, onComplete }) {
+function LessonView({ lesson, onBack, isCompleted, onComplete, isSaving, isLoadingProgress, saveError }) {
   const [answer, setAnswer] = useState(null)
   const [checked, setChecked] = useState(false)
 
@@ -278,18 +279,87 @@ function LessonView({ lesson, onBack, isCompleted, onComplete }) {
           </p>
         )}
         {checked && answer === lesson.correct && !isCompleted && (
-          <button type="button" className="sl-academy-complete" onClick={onComplete}>Mark lesson complete</button>
+          <button type="button" className="sl-academy-complete" onClick={onComplete} disabled={isSaving || isLoadingProgress}>
+            {isLoadingProgress ? 'Loading progress…' : isSaving ? 'Saving progress…' : 'Mark lesson complete'}
+          </button>
         )}
+        {saveError && <p className="sl-academy-feedback is-incorrect" role="alert">{saveError}</p>}
         {isCompleted && <p className="sl-academy-completed-note">✓ Lesson completed</p>}
       </section>
     </div>
   )
 }
 
-export default function Academy() {
+export default function Academy({ user }) {
   const [level, setLevel] = useState('All')
   const [selectedLesson, setSelectedLesson] = useState(null)
   const [completed, setCompleted] = useState([])
+  const [progressLoading, setProgressLoading] = useState(true)
+  const [savingLesson, setSavingLesson] = useState(false)
+  const [progressError, setProgressError] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    async function loadProgress() {
+      if (!user?.id) {
+        setCompleted([])
+        setProgressLoading(false)
+        return
+      }
+
+      setProgressLoading(true)
+      setProgressError('')
+
+      const { data, error } = await supabase
+        .from('learning_activity')
+        .select('item_id')
+        .eq('user_id', user.id)
+        .eq('activity_type', 'lesson_completed')
+        .eq('source', 'academy')
+
+      if (!active) return
+
+      if (error) {
+        console.error('Unable to load Academy progress:', error)
+        setProgressError('We could not load your saved lesson progress. Please refresh and try again.')
+      } else {
+        setCompleted([...new Set((data || []).map(item => item.item_id).filter(Boolean))])
+      }
+
+      setProgressLoading(false)
+    }
+
+    loadProgress()
+    return () => { active = false }
+  }, [user?.id])
+
+  async function completeLesson(lesson) {
+    if (!user?.id || savingLesson || completed.includes(lesson.id)) return
+
+    setSavingLesson(true)
+    setProgressError('')
+
+    const { error } = await supabase
+      .from('learning_activity')
+      .insert({
+        user_id: user.id,
+        activity_type: 'lesson_completed',
+        source: 'academy',
+        item_id: lesson.id,
+        title: lesson.title,
+        metadata: { level: lesson.level, category: lesson.category }
+      })
+
+    if (error && error.code !== '23505') {
+      console.error('Unable to save Academy progress:', error)
+      setProgressError('Your lesson could not be saved. Please try again.')
+    } else {
+      setCompleted(current => current.includes(lesson.id) ? current : [...current, lesson.id])
+    }
+
+    setSavingLesson(false)
+  }
 
   const visibleLessons = useMemo(
     () => LESSONS.filter(lesson => level === 'All' || lesson.level === level),
@@ -303,7 +373,10 @@ export default function Academy() {
           lesson={selectedLesson}
           onBack={() => setSelectedLesson(null)}
           isCompleted={completed.includes(selectedLesson.id)}
-          onComplete={() => setCompleted(current => current.includes(selectedLesson.id) ? current : [...current, selectedLesson.id])}
+          onComplete={() => completeLesson(selectedLesson)}
+          isSaving={savingLesson}
+          isLoadingProgress={progressLoading}
+          saveError={progressError}
         />
       </main>
     )
@@ -318,11 +391,13 @@ export default function Academy() {
           <p>Short lessons to help you hear, understand and use the building blocks of music.</p>
         </div>
         <div className="sl-academy-progress">
-          <span className="sl-academy-progress-number">{completed.length}/{LESSONS.length}</span>
+          <span className="sl-academy-progress-number">{progressLoading ? '…' : `${completed.length}/${LESSONS.length}`}</span>
           <span>Lessons completed</span>
           <div className="sl-academy-progress-track"><span style={{ width: `${(completed.length / LESSONS.length) * 100}%` }} /></div>
         </div>
       </header>
+
+      {progressError && <p className="sl-academy-feedback is-incorrect" role="alert">{progressError}</p>}
 
       <section className="sl-academy-start">
         <div className="sl-academy-start-icon" aria-hidden="true">♫</div>

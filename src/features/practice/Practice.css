@@ -346,3 +346,26 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.sl-practice-account-note,
+.sl-practice-save-status,
+.sl-practice-save-error {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: -12px 0 22px;
+}
+
+.sl-practice-account-note,
+.sl-practice-save-status {
+  color: #a0ada4;
+}
+
+.sl-practice-save-status {
+  margin: 14px 0 0;
+}
+
+.sl-practice-save-error {
+  color: #ffaaa3;
+  margin: 14px 0 0;
+}

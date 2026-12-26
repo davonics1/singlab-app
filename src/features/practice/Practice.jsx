@@ -1,5 +1,5 @@
-
 import { useState } from 'react'
+import { supabase } from '../../supabase'
 import { playInstrumentNote } from '../../audio/audioEngine'
 import './Practice.css'
 
@@ -145,7 +145,7 @@ function playExercise(exercise, mode) {
   })
 }
 
-export default function Practice() {
+export default function Practice({ user }) {
   const [mode, setMode] = useState('notes')
   const [level, setLevel] = useState('Beginner')
   const [exercise, setExercise] = useState(() =>
@@ -156,12 +156,21 @@ export default function Practice() {
   const [score, setScore] = useState(0)
   const [attempts, setAttempts] = useState(0)
   const [streak, setStreak] = useState(0)
+  const [savingActivity, setSavingActivity] = useState(false)
+  const [saveMessage, setSaveMessage] = useState('')
+  const [saveError, setSaveError] = useState('')
+
+  function resetAnswerState() {
+    setSelected(null)
+    setAnswered(false)
+    setSaveMessage('')
+    setSaveError('')
+  }
 
   function changeMode(nextMode) {
     setMode(nextMode)
     setExercise(createExercise(nextMode, level))
-    setSelected(null)
-    setAnswered(false)
+    resetAnswerState()
     setScore(0)
     setAttempts(0)
     setStreak(0)
@@ -170,32 +179,88 @@ export default function Practice() {
   function changeLevel(nextLevel) {
     setLevel(nextLevel)
     setExercise(createExercise(mode, nextLevel))
-    setSelected(null)
-    setAnswered(false)
+    resetAnswerState()
     setScore(0)
     setAttempts(0)
     setStreak(0)
   }
 
+  async function savePracticeAnswer({
+    selectedAnswer,
+    correctAnswer,
+    wasCorrect,
+    selectedMode,
+    selectedLevel,
+    modeLabel
+  }) {
+    if (!user?.id) return
+
+    setSavingActivity(true)
+    setSaveMessage('')
+    setSaveError('')
+
+    try {
+      const { error } = await supabase
+        .from('learning_activity')
+        .insert({
+          user_id: user.id,
+          activity_type: 'practice_answered',
+          source: 'practice',
+          title: `${modeLabel} · ${selectedLevel}`,
+          metadata: {
+            mode: selectedMode,
+            mode_label: modeLabel,
+            difficulty: selectedLevel,
+            is_correct: wasCorrect,
+            selected_answer: selectedAnswer,
+            correct_answer: correctAnswer
+          }
+        })
+
+      if (error) throw error
+      setSaveMessage('Saved to your learning history.')
+    } catch (error) {
+      console.error('Unable to save Practice activity:', error)
+      setSaveError('Your answer counted in this session, but we could not save it to your learning history.')
+    } finally {
+      setSavingActivity(false)
+    }
+  }
+
   function selectAnswer(option) {
     if (answered) return
+
+    const wasCorrect = option === exercise.answer
+    const selectedMode = mode
+    const selectedLevel = level
+    const modeLabel = MODES.find(item => item.id === selectedMode)?.label || selectedMode
 
     setSelected(option)
     setAnswered(true)
     setAttempts(previous => previous + 1)
 
-    if (option === exercise.answer) {
+    if (wasCorrect) {
       setScore(previous => previous + 1)
       setStreak(previous => previous + 1)
     } else {
       setStreak(0)
     }
+
+    if (user?.id) {
+      savePracticeAnswer({
+        selectedAnswer: option,
+        correctAnswer: exercise.answer,
+        wasCorrect,
+        selectedMode,
+        selectedLevel,
+        modeLabel
+      })
+    }
   }
 
   function nextExercise() {
     setExercise(createExercise(mode, level))
-    setSelected(null)
-    setAnswered(false)
+    resetAnswerState()
   }
 
   const currentMode = MODES.find(item => item.id === mode)
@@ -211,6 +276,16 @@ export default function Practice() {
           understanding one exercise at a time.
         </p>
       </div>
+
+      {user?.id ? (
+        <p className="sl-practice-account-note">
+          Your answered exercises are saved to your learning history.
+        </p>
+      ) : (
+        <p className="sl-practice-account-note">
+          You can practise freely. Sign in to save your practice history to your account.
+        </p>
+      )}
 
       <div className="sl-practice-stats">
         <div className="sl-practice-stat">
@@ -332,6 +407,16 @@ export default function Practice() {
                 : `The correct answer is ${exercise.answer}.`}
             </p>
           </div>
+        )}
+
+        {savingActivity && (
+          <p className="sl-practice-save-status">Saving your practice history…</p>
+        )}
+        {saveMessage && (
+          <p className="sl-practice-save-status" role="status">{saveMessage}</p>
+        )}
+        {saveError && (
+          <p className="sl-practice-save-error" role="alert">{saveError}</p>
         )}
 
         <button

@@ -1,0 +1,277 @@
+
+.drum-kit {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px;
+  color: #f1f5ef;
+}
+
+.drum-kit__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.drum-kit__eyebrow,
+.drum-kit__label {
+  color: #a0ada4;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.drum-kit__header h1 {
+  margin: 8px 0;
+  font-size: clamp(28px, 4vw, 40px);
+  letter-spacing: -1.5px;
+}
+
+.drum-kit__header p {
+  margin: 0;
+  color: #a0ada4;
+  font-size: 14px;
+}
+
+.drum-kit__status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 13px;
+  border: 1px solid #2d3931;
+  border-radius: 30px;
+  color: #c7f36b;
+  font-size: 12px;
+}
+
+.drum-kit__status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c7f36b;
+  box-shadow: 0 0 10px #c7f36b80;
+}
+
+.drum-kit__console {
+  padding: 26px;
+  overflow: hidden;
+  border: 1px solid #2d3931;
+  border-radius: 20px;
+  background: #171f1b;
+}
+
+.drum-kit__console-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #2d3931;
+}
+
+.drum-kit__console-top h2 {
+  margin: 7px 0 3px;
+  font-size: 23px;
+}
+
+.drum-kit__kit-type {
+  color: #a0ada4;
+  font-size: 12px;
+}
+
+.drum-kit__master {
+  width: min(260px, 45%);
+}
+
+.drum-kit__master label,
+.drum-pad__volume label {
+  display: block;
+  margin-bottom: 10px;
+  color: #a0ada4;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.drum-kit__volume-control {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #a0ada4;
+  font-size: 8px;
+}
+
+.drum-kit input[type="range"] {
+  width: 100%;
+  height: 4px;
+  accent-color: #c7f36b;
+  cursor: pointer;
+}
+
+.drum-kit__pads {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 28px 0;
+}
+
+.drum-pad {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #2d3931;
+  border-radius: 14px;
+  background: #1d2822;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.drum-pad.is-active {
+  border-color: #c7f36b;
+  background: #293725;
+}
+
+.drum-pad__button {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 112px;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #26342c;
+  color: #f1f5ef;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 100ms ease, background 100ms ease;
+}
+
+.drum-pad__button:active,
+.drum-pad.is-active .drum-pad__button {
+  transform: scale(0.96);
+  background: #384a35;
+}
+
+.drum-pad__number {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  color: #a0ada4;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.drum-pad__surface {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.drum-pad__name {
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.drum-pad__key {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border: 1px solid #596653;
+  border-radius: 7px;
+  color: #c7f36b;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.drum-pad__volume {
+  padding: 13px 3px 2px;
+}
+
+.drum-pad__volume label {
+  margin-bottom: 6px;
+  font-size: 8px;
+}
+
+.drum-kit__footer {
+  padding-top: 20px;
+  border-top: 1px solid #2d3931;
+}
+
+.drum-kit__footer > span {
+  color: #a0ada4;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.drum-kit__shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-top: 14px;
+}
+
+.drum-kit__shortcuts > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #a0ada4;
+  font-size: 10px;
+}
+
+.drum-kit kbd {
+  display: grid;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+  border: 1px solid #3a493e;
+  border-radius: 5px;
+  background: #26342c;
+  color: #c7f36b;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+@media (max-width: 650px) {
+  .drum-kit {
+    padding: 16px;
+  }
+
+  .drum-kit__header {
+    align-items: flex-start;
+  }
+
+  .drum-kit__console {
+    padding: 16px;
+  }
+
+  .drum-kit__console-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .drum-kit__master {
+    width: 100%;
+  }
+
+  .drum-kit__pads {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .drum-pad {
+    padding: 8px;
+  }
+
+  .drum-pad__button {
+    min-height: 100px;
+  }
+
+  .drum-pad__name {
+    font-size: 13px;
+  }
+}

@@ -2,17 +2,13 @@
 import AuthPage from '../AuthPage'
 import SettingsPage from '../settings/SettingsPage'
 import { ChordLibrary } from './instruments/InstrumentComponents'
-import InstrumentWorkspace from './instruments/InstrumentWorkspace'
-import RhythmStudio from './rhythm-studio'
-import ChordProgressionPlayer from './music-tools/ChordProgressionPlayer'
-import NoteFinder from './music-tools/note-finder/NoteFinder'
-import IntervalFinder from './music-tools/interval-finder/IntervalFinder'
-import ScaleFinder from './music-tools/scale-finder/ScaleFinder'
-import CircleOfFifths from './music-tools/circle-of-fifths/CircleOfFifths'
-import EarTraining from './music-tools/ear-training/EarTraining'
+import InstrumentExpansion from './instruments/InstrumentExpansion'
+import DrumKit from './instruments/drum-kit/DrumKit'
 import Academy from './academy/Academy'
 import Practice from './practice/Practice'
-import ReferenceLibrary from './reference-library/ReferenceLibrary'
+import Dashboard from './dashboard/Dashboard'
+import ChordProgressionPlayer from './music-tools/ChordProgressionPlayer'
+import ScaleFinder from './music-tools/scale-finder/ScaleFinder'
 
 export default function PageContent({
   activePage,
@@ -116,12 +112,19 @@ export default function PageContent({
             <span className="eyebrow">SINGLAB INSTRUMENTS</span>
             <h1>{activePage === 'piano' ? 'Piano' : 'Guitar'}</h1>
           </div>
-
-          <InstrumentWorkspace
+          <ChordLibrary
             key={activePage}
-            instrument={activePage}
+            initialInstrument={activePage}
           />
         </section>
+      )}
+
+      {(activePage === 'bass' || activePage === 'ukulele' || activePage === 'violin') && (
+        <InstrumentExpansion key={activePage} instrument={activePage} />
+      )}
+
+      {activePage === 'drum-kit' && (
+        <DrumKit />
       )}
 
       {activePage === 'find-key' && (
@@ -247,18 +250,15 @@ export default function PageContent({
         </section>
       )}
 
-      {activePage === 'rhythm-studio' && (
-        <section className="feature-page">
-          <div className="page-heading">
-            <button className="back-link" onClick={() => navigateTo('home')}>
-              ← Home
-            </button>
-            <span className="eyebrow">SINGLAB TOOL</span>
-            <h1>Rhythm & Tempo Studio</h1>
-            <p>Find your groove, build your timing, and practise with confidence.</p>
-          </div>
-          <RhythmStudio />
-        </section>
+      {activePage === 'academy' && (
+        authUser ? (
+          <Academy user={authUser} />
+        ) : (
+          <AuthPage
+            initialMode={authMode || 'login'}
+            onBack={() => navigateTo('home')}
+          />
+        )
       )}
 
       {activePage === 'chord-library' && (
@@ -282,40 +282,8 @@ export default function PageContent({
             </button>
             <span className="eyebrow">SINGLAB MUSIC TOOLS</span>
             <h1>Chord Progression Player</h1>
-            <p>Build chord progressions, experiment with sounds, and explore your music.</p>
           </div>
-
           <ChordProgressionPlayer />
-        </section>
-      )}
-
-      {activePage === 'note-finder' && (
-        <section className="feature-page">
-          <div className="page-heading">
-            <button className="back-link" onClick={() => navigateTo('home')}>
-              ← Home
-            </button>
-            <span className="eyebrow">SINGLAB MUSIC TOOLS</span>
-            <h1>Note Finder</h1>
-            <p>Discover notes and find where to play them on the piano and guitar.</p>
-          </div>
-
-          <NoteFinder />
-        </section>
-      )}
-
-      {activePage === 'interval-finder' && (
-        <section className="feature-page">
-          <div className="page-heading">
-            <button className="back-link" onClick={() => navigateTo('home')}>
-              ← Home
-            </button>
-            <span className="eyebrow">SINGLAB MUSIC TOOLS</span>
-            <h1>Interval Finder</h1>
-            <p>Choose two notes, hear them, and discover the distance between them.</p>
-          </div>
-
-          <IntervalFinder />
         </section>
       )}
 
@@ -327,84 +295,28 @@ export default function PageContent({
             </button>
             <span className="eyebrow">SINGLAB MUSIC TOOLS</span>
             <h1>Scale Finder</h1>
-            <p>Explore musical scales, discover their notes, and hear how they sound.</p>
           </div>
-
           <ScaleFinder />
         </section>
       )}
 
-      {activePage === 'circle-of-fifths' && (
-        <section className="feature-page">
-          <div className="page-heading">
-            <button className="back-link" onClick={() => navigateTo('home')}>
-              ← Home
-            </button>
-            <span className="eyebrow">SINGLAB MUSIC TOOLS</span>
-            <h1>Circle of Fifths</h1>
-            <p>Explore musical keys and discover how they relate to one another.</p>
-          </div>
-
-          <CircleOfFifths />
-        </section>
-      )}
-
-      {activePage === 'ear-training' && (
-        <section className="feature-page">
-          <div className="page-heading">
-            <button className="back-link" onClick={() => navigateTo('home')}>
-              ← Home
-            </button>
-            <span className="eyebrow">SINGLAB MUSIC TOOLS</span>
-            <h1>Ear Training</h1>
-            <p>Train your ears to recognise notes, intervals, and chords.</p>
-          </div>
-
-          <EarTraining />
-        </section>
+      {activePage === 'dashboard' && (
+        authUser ? (
+          <Dashboard user={authUser} navigateTo={navigateTo} />
+        ) : (
+          <AuthPage
+            initialMode={authMode || 'login'}
+            onBack={() => navigateTo('home')}
+          />
+        )
       )}
 
       {activePage === 'practice' && (
         <section className="feature-page">
-          <div className="page-heading">
-            <button className="back-link" onClick={() => navigateTo('home')}>
-              ← Home
-            </button>
-            <span className="eyebrow">SINGLAB PRACTICE</span>
-            <h1>Interactive Exercises</h1>
-            <p>Listen, identify, and build your musical skills through practice.</p>
-          </div>
-
-          <Practice />
-        </section>
-      )}
-
-      {activePage === 'academy' && (
-        <section className="feature-page">
-          <div className="page-heading">
-            <button className="back-link" onClick={() => navigateTo('home')}>
-              ← Home
-            </button>
-            <span className="eyebrow">SINGLAB LEARN</span>
-            <h1>Music Theory Academy</h1>
-          </div>
-
-          <Academy />
-        </section>
-      )}
-
-      {activePage === 'reference-library' && (
-        <section className="feature-page">
-          <div className="page-heading">
-            <button className="back-link" onClick={() => navigateTo('home')}>
-              ← Home
-            </button>
-            <span className="eyebrow">SINGLAB REFERENCE</span>
-            <h1>Reference Library</h1>
-            <p>Explore musical notes, chords, intervals, scales, and essential terms.</p>
-          </div>
-
-          <ReferenceLibrary />
+          <button className="back-link" onClick={() => navigateTo('home')}>
+            ← Home
+          </button>
+          <Practice user={authUser} />
         </section>
       )}
 
