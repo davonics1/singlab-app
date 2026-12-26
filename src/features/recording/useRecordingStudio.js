@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { readPreferences, applyMicrophoneInputVolume } from '../../settings/preferences'
+import {
+  readPreferences,
+  applyMicrophoneInputVolume,
+  assertMicrophoneSupport,
+  requestMicrophoneStream,
+  getMicrophoneErrorMessage
+} from '../../settings/preferences'
 
 export default function useRecordingStudio(activePage) {
   const [recording, setRecording] = useState(false)
@@ -49,9 +55,7 @@ export default function useRecordingStudio(activePage) {
       setElapsed(0)
       chunksRef.current = []
 
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error('Microphone access is unavailable in this browser.')
-      }
+      assertMicrophoneSupport()
 
       if (!window.MediaRecorder) {
         throw new Error('Audio recording is not supported by this browser.')
@@ -75,24 +79,9 @@ export default function useRecordingStudio(activePage) {
         }
       }
 
-      // Some mobile browsers (notably iOS Safari) refuse the permission prompt
-      // when audio processing is forced off. Fall back to the simplest
-      // constraints rather than failing outright. The app cannot override an
-      // OS/browser permission block — that is surfaced honestly below.
-      let stream
-      try {
-        stream = await navigator.mediaDevices.getUserMedia(preferredConstraints)
-      } catch (constraintError) {
-        if (
-          constraintError &&
-          (constraintError.name === 'OverconstrainedError' ||
-            constraintError.name === 'NotReadableError')
-        ) {
-          stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-        } else {
-          throw constraintError
-        }
-      }
+      // Retry with simple audio constraints for device/constraint errors.
+      // Permission and security errors are surfaced, never bypassed.
+      const stream = await requestMicrophoneStream(preferredConstraints)
 
       streamRef.current = stream
       await applyMicrophoneInputVolume(stream)
@@ -157,13 +146,7 @@ export default function useRecordingStudio(activePage) {
       setStatus('ERROR')
 
       setError(
-        err.name === 'NotAllowedError'
-          ? 'Microphone access was blocked. Enable microphone permission for this site in your browser settings, then try again.'
-          : err.name === 'SecurityError'
-            ? 'Microphone access requires a secure (HTTPS) connection.'
-            : err.name === 'NotFoundError'
-              ? 'No microphone was found.'
-              : err.message || 'Unable to start recording.'
+        getMicrophoneErrorMessage(err, 'Unable to start recording.')
       )
     }
   }

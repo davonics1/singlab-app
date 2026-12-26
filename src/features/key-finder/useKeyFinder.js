@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { readPreferences, applyMicrophoneInputVolume } from '../../settings/preferences'
+import {
+  readPreferences,
+  applyMicrophoneInputVolume,
+  assertMicrophoneSupport,
+  requestMicrophoneStream,
+  getMicrophoneErrorMessage
+} from '../../settings/preferences'
 import { detectPitch, estimateSongKey } from './keyDetection'
 
 export default function useKeyFinder() {
@@ -58,6 +64,8 @@ export default function useKeyFinder() {
   const startKeyListening = async () => {
     if (keyListeningRef.current || keyStarting) return
 
+    let microphonePromise = null
+
     try {
       setKeyError('')
       setKeyResult('')
@@ -69,9 +77,7 @@ export default function useKeyFinder() {
       pendingCountRef.current = 0
       lastEstimateRef.current = 0
 
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error('Microphone access is unavailable in this browser.')
-      }
+      assertMicrophoneSupport()
 
       const AudioContextClass =
         window.AudioContext || window.webkitAudioContext
@@ -81,13 +87,6 @@ export default function useKeyFinder() {
       }
 
       const savedPreferences = readPreferences()
-
-      // Create and resume the AudioContext inside the user gesture so mobile
-      // autoplay policies honour it. Doing this after an await can lose the
-      // activation token and leave the context suspended (silent analysis).
-      const audioContext = new AudioContextClass()
-      audioContextRef.current = audioContext
-      await audioContext.resume()
 
       const preferredConstraints = {
         audio: {
@@ -100,23 +99,22 @@ export default function useKeyFinder() {
         }
       }
 
-      let stream
-      try {
-        stream = await navigator.mediaDevices.getUserMedia(preferredConstraints)
-      } catch (constraintError) {
-        if (
-          constraintError &&
-          (constraintError.name === 'OverconstrainedError' ||
-            constraintError.name === 'NotReadableError')
-        ) {
-          stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-        } else {
-          throw constraintError
-        }
-      }
+      // Start both operations without awaiting either one. The request helper
+      // calls getUserMedia synchronously, keeping both in the click gesture.
+      const audioContext = new AudioContextClass()
+      audioContextRef.current = audioContext
+      microphonePromise = requestMicrophoneStream(preferredConstraints)
+      const resumePromise = audioContext.resume()
+      const [stream] = await Promise.all([microphonePromise, resumePromise])
 
       keyStreamRef.current = stream
       await applyMicrophoneInputVolume(stream)
+
+      if (audioContext.state === 'suspended') {
+        throw new Error(
+          'Audio analysis is suspended by the browser. Tap the start button and try again.'
+        )
+      }
 
       const analyser = audioContext.createAnalyser()
       analyser.fftSize = 4096
@@ -187,17 +185,22 @@ export default function useKeyFinder() {
 
       animationRef.current = requestAnimationFrame(analyseAudio)
     } catch (err) {
+      if (microphonePromise) {
+        microphonePromise
+          .then(stream => {
+            stream.getTracks().forEach(track => track.stop())
+          })
+          .catch(() => {})
+      }
+
       stopKeyListening()
       setKeyStarting(false)
 
       setKeyError(
-        err.name === 'NotAllowedError'
-          ? 'Microphone access was blocked. Enable microphone permission for this site in your browser settings, then try again.'
-          : err.name === 'SecurityError'
-            ? 'Microphone access requires a secure (HTTPS) connection.'
-            : err.name === 'NotFoundError'
-              ? 'No microphone was found.'
-              : err.message || 'Unable to start live key detection.'
+        getMicrophoneErrorMessage(
+          err,
+          'Unable to start live key detection.'
+        )
       )
     }
   }
