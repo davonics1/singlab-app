@@ -66,7 +66,7 @@
   color: var(--muted);
 }
 
-:root[data-font-size='small'] {
+:root[data-theme='small'] {
   font-size: 14px;
 }
 
@@ -697,4 +697,21 @@
    changing the workspace sidebar. */
 .sl-public-mode .sl-public-sidebar {
   position: fixed;
+}
+
+/* ========================================
+   MOBILE WORKSPACE SIDEBAR FIX
+   Keep the sidebar out of the workspace
+   layout flow on smaller screens.
+======================================== */
+
+@media (max-width: 900px) {
+  .sl-workspace > .sl-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    height: 100dvh;
+    align-self: auto;
+  }
 }

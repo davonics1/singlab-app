@@ -320,7 +320,7 @@ function App() {
           <span className="sl-sidebar-label">INSTRUMENTS</span>
           {sidebarLink('piano', 'Piano', '\u25A5')}
           {sidebarLink('guitar', 'Guitar', '\u266B')}
-          {sidebarLink('bass', 'Bass Guitar', 'â™«')}
+          {sidebarLink('bass', 'Bass Guitar', '♬')}
           {sidebarLink('drum-kit', 'Drum Kit', '🥁')}
         </div>
 
