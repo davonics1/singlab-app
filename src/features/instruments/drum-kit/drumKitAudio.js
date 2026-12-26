@@ -237,6 +237,23 @@ export function createDrumKitAudioEngine() {
     )
   }
 
+  async function preloadAll() {
+    if (disposed) return
+
+    // Warm the sample cache up front (in the background) so the first tap of
+    // every pad plays instantly instead of fetching + decoding on the tap.
+    const layers = Object.keys(VELOCITY_LEVELS)
+    const jobs = []
+
+    for (const pad of padLookup.values()) {
+      for (const layer of layers) {
+        jobs.push(loadSample(pad, layer).catch(() => {}))
+      }
+    }
+
+    await Promise.all(jobs)
+  }
+
   function getLoadedSampleCount() {
     return sampleCache.size
   }
@@ -264,6 +281,7 @@ export function createDrumKitAudioEngine() {
     setPadVolume,
     stopAll,
     preloadPad,
+    preloadAll,
     getLoadedSampleCount,
     dispose
   }

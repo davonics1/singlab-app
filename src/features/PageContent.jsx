@@ -9,6 +9,12 @@ import Practice from './practice/Practice'
 import Dashboard from './dashboard/Dashboard'
 import ChordProgressionPlayer from './music-tools/ChordProgressionPlayer'
 import ScaleFinder from './music-tools/scale-finder/ScaleFinder'
+import NoteFinder from './music-tools/note-finder/NoteFinder'
+import IntervalFinder from './music-tools/interval-finder/IntervalFinder'
+import CircleOfFifths from './music-tools/circle-of-fifths/CircleOfFifths'
+import ReferenceLibrary from './reference-library/ReferenceLibrary'
+import EarTraining from './music-tools/ear-training/EarTraining'
+import RhythmStudio from './rhythm-studio'
 
 export default function PageContent({
   activePage,
@@ -317,6 +323,60 @@ export default function PageContent({
             ← Home
           </button>
           <Practice user={authUser} />
+        </section>
+      )}
+
+      {activePage === 'note-finder' && (
+        <section className="feature-page">
+          <button className="back-link" onClick={() => navigateTo('home')}>
+            ← Home
+          </button>
+          <NoteFinder />
+        </section>
+      )}
+
+      {activePage === 'interval-finder' && (
+        <section className="feature-page">
+          <button className="back-link" onClick={() => navigateTo('home')}>
+            ← Home
+          </button>
+          <IntervalFinder />
+        </section>
+      )}
+
+      {activePage === 'circle-of-fifths' && (
+        <section className="feature-page">
+          <button className="back-link" onClick={() => navigateTo('home')}>
+            ← Home
+          </button>
+          <CircleOfFifths />
+        </section>
+      )}
+
+      {activePage === 'reference-library' && (
+        <section className="feature-page">
+          <button className="back-link" onClick={() => navigateTo('home')}>
+            ← Home
+          </button>
+          <ReferenceLibrary />
+        </section>
+      )}
+
+      {activePage === 'ear-training' && (
+        <section className="feature-page">
+          <button className="back-link" onClick={() => navigateTo('home')}>
+            ← Home
+          </button>
+          <EarTraining />
+        </section>
+      )}
+
+      {activePage === 'rhythm-studio' && (
+        <section className="feature-page">
+          <button className="back-link" onClick={() => navigateTo('home')}>
+            ← Home
+          </button>
+          <RhythmStudio />
         </section>
       )}
 

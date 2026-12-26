@@ -16,6 +16,9 @@ export default function DrumKit() {
     engineRef.current = engine
     setReady(true)
 
+    // Warm the sample cache in the background so the first pad tap is instant.
+    engine.preloadAll().catch(() => {})
+
     return () => {
       engine.dispose()
       engineRef.current = null
@@ -26,19 +29,21 @@ export default function DrumKit() {
     const engine = engineRef.current
     if (!engine) return
 
+    // Reflect the tap immediately for instant visual feedback, before the
+    // (already cached) audio playback resolves.
+    setActivePads(current => [...current, padId])
+
+    window.setTimeout(() => {
+      setActivePads(current => {
+        const index = current.indexOf(padId)
+        if (index === -1) return current
+
+        return current.filter((_, i) => i !== index)
+      })
+    }, 140)
+
     try {
       await engine.play(padId, velocity)
-
-      setActivePads(current => [...current, padId])
-
-      window.setTimeout(() => {
-        setActivePads(current => {
-          const index = current.indexOf(padId)
-          if (index === -1) return current
-
-          return current.filter((_, i) => i !== index)
-        })
-      }, 140)
     } catch (error) {
       console.error(`Could not play ${padId}:`, error)
     }

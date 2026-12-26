@@ -1,5 +1,12 @@
 let sharedAudioContext = null
+let masterGain = null
+let limiter = null
 let instrumentOutputVolume = 0.8
+
+// Shared master output bus. A single gain stage plus a limiter is used by
+// every instrument voice so loudness is controlled in one place and peaks are
+// prevented from clipping, instead of boosting each sound individually.
+const OUTPUT_GAIN = 2.0
 
 export function setInstrumentOutputVolume(volume) {
   instrumentOutputVolume = volume
@@ -15,6 +22,21 @@ function getAudioContext() {
 
   if (!sharedAudioContext || sharedAudioContext.state === 'closed') {
     sharedAudioContext = new AudioContextClass()
+
+    // Build the shared output chain once per AudioContext:
+    // voices -> masterGain -> limiter (brick-wall) -> destination.
+    masterGain = sharedAudioContext.createGain()
+    masterGain.gain.value = OUTPUT_GAIN
+
+    limiter = sharedAudioContext.createDynamicsCompressor()
+    limiter.threshold.value = -10
+    limiter.knee.value = 0
+    limiter.ratio.value = 20
+    limiter.attack.value = 0.003
+    limiter.release.value = 0.25
+
+    masterGain.connect(limiter)
+    limiter.connect(sharedAudioContext.destination)
   }
 
   if (sharedAudioContext.state === 'suspended') {
@@ -22,6 +44,12 @@ function getAudioContext() {
   }
 
   return sharedAudioContext
+}
+
+function getMasterOutput() {
+  // Lazily ensure the context (and therefore the master chain) exists.
+  getAudioContext()
+  return masterGain
 }
 
 export function playInstrumentNote(midiNote, instrument = 'piano') {
@@ -41,7 +69,7 @@ export function playInstrumentNote(midiNote, instrument = 'piano') {
 
     master.gain.setValueAtTime(0.0001, now)
     master.connect(filter)
-    filter.connect(context.destination)
+    filter.connect(getMasterOutput())
 
     if (instrument === 'piano') {
       const partials = [
@@ -153,7 +181,7 @@ export function playExpandedInstrumentNote(midiNote, instrument, options = {}) {
     const duration = isViolin ? 2.8 : isBass ? 2.1 : 1.8
 
     output.gain.setValueAtTime(0.0001, now)
-    output.connect(context.destination)
+    output.connect(getMasterOutput())
 
     if (isViolin) {
       filter.type = 'lowpass'
