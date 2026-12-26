@@ -171,3 +171,9 @@ export function estimateSongKey(samples) {
   return best.name
 }
 
+// New full-recording analysis pipeline. The legacy exports above are kept
+// for compatibility and baseline comparison.
+export { trackPitch } from './pitchTracking'
+export { segmentNotes, buildChroma, estimateTuningOffset } from './noteSegmentation'
+export { estimateKey } from './keyEstimation'
+

@@ -22,10 +22,20 @@ export default function PageContent({
   featureCards,
   keyListening,
   keyStarting,
+  keyAnalysing,
+  keyElapsed,
   keyError,
   keyResult,
+  keyCandidates,
+  keyStatus,
+  keyMessage,
+  keyProgress,
+  keyAudioUrl,
+  keyAudioPlaybackRef,
   startKeyListening,
   stopKeyListening,
+  cancelKeyAnalysis,
+  formatKeyTime,
   recording,
   status,
   elapsed,
@@ -39,7 +49,15 @@ export default function PageContent({
   authUser,
   setInstrumentOutputVolume
 }) {
-  const keyParts = keyResult ? keyResult.split(' ') : []
+  const showKey = Boolean(
+    keyResult && (keyStatus === 'reliable' || keyStatus === 'plausible')
+  )
+  const keyConfidenceLabel =
+    keyStatus === 'reliable'
+      ? 'High confidence'
+      : keyStatus === 'plausible'
+        ? 'Medium confidence'
+        : ''
 
   return (
     <>
@@ -146,44 +164,121 @@ export default function PageContent({
           <section className="key-section" id="find-key">
             <div className="find-key-card">
               <div className="key-controls">
-                <span className="eyebrow">LIVE ANALYSIS</span>
+                <span className="eyebrow">FULL RECORDING ANALYSIS</span>
                 <h2>Find Your Key</h2>
+                <p>
+                  Record yourself singing a song section — 30 seconds or longer
+                  works best. We analyse the complete recording when you stop.
+                </p>
 
                 <button
                   className={`find-key-button ${keyListening ? 'stop-button' : ''}`}
                   onClick={keyListening ? stopKeyListening : startKeyListening}
-                  disabled={keyStarting}
+                  disabled={keyStarting || keyAnalysing}
                 >
                   {keyListening
-                    ? '■ Stop Listening'
-                    : keyStarting
-                      ? 'Starting...'
-                      : 'Start Recording'}
+                    ? '■ Stop & Analyse'
+                    : keyAnalysing
+                      ? 'Analysing…'
+                      : keyStarting
+                        ? 'Starting...'
+                        : 'Start Recording'}
                 </button>
+
+                {keyListening && (
+                  <span className="key-recording-time">
+                    {formatKeyTime(keyElapsed)} — recording voice
+                  </span>
+                )}
+
+                {keyAnalysing && (
+                  <div className="key-analysis-progress">
+                    <div className="key-progress-track">
+                      <div
+                        className="key-progress-fill"
+                        style={{ width: `${Math.round(keyProgress)}%` }}
+                      />
+                    </div>
+                    <span>Analysing complete recording… {Math.round(keyProgress)}%</span>
+                    <button
+                      type="button"
+                      className="key-cancel-button"
+                      onClick={cancelKeyAnalysis}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
 
                 {keyError && (
                   <div className="key-error" role="alert">
                     {keyError}
                   </div>
                 )}
+
+                {keyMessage && !keyError && (
+                  <div className="key-message" role="status">
+                    {keyMessage}
+                  </div>
+                )}
+
+                {showKey && keyConfidenceLabel && (
+                  <div className="key-confidence">{keyConfidenceLabel}</div>
+                )}
+
+                {showKey && keyCandidates?.length > 1 && (
+                  <div className="key-alternatives">
+                    <span>Also possible:</span>
+                    <ul>
+                      {keyCandidates.slice(1, 3).map(candidate => (
+                        <li key={candidate.name}>{candidate.name}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {keyAudioUrl && (
+                  <div className="key-playback">
+                    <span>Your recording</span>
+                    <audio
+                      controls
+                      src={keyAudioUrl}
+                      ref={keyAudioPlaybackRef}
+                    />
+                  </div>
+                )}
               </div>
 
               <div
-                className={`key-result-orb ${keyListening ? 'is-listening' : ''} ${keyResult ? 'has-result' : ''}`}
+                className={`key-result-orb ${keyListening || keyAnalysing ? 'is-listening' : ''} ${showKey ? 'has-result' : ''}`}
                 aria-live="polite"
               >
                 <span className="orb-label">
-                  {keyResult ? 'SONG KEY' : keyListening ? 'LISTENING' : 'YOUR KEY'}
+                  {showKey
+                    ? 'SONG KEY'
+                    : keyAnalysing
+                      ? 'ANALYSING'
+                      : keyListening
+                        ? 'RECORDING'
+                        : 'YOUR KEY'}
                 </span>
                 <strong>
-                  {keyResult ? keyParts[0] : keyListening ? '...' : '—'}
+                  {showKey
+                    ? keyResult.tonic
+                    : keyAnalysing
+                      ? '…'
+                      : keyListening
+                        ? '●'
+                        : '—'}
                 </strong>
                 <span className="orb-mode">
-                  {keyResult
-                    ? keyParts[1]
-                    : keyListening
-                      ? 'Analysing voice'
-                      : 'Waiting'}
+                  {showKey
+                    ? keyResult.mode
+                    : keyAnalysing
+                      ? `${Math.round(keyProgress)}%`
+                      : keyListening
+                        ? 'Recording voice'
+                        : 'Waiting'}
                 </span>
               </div>
             </div>

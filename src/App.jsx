@@ -74,11 +74,22 @@ function App() {
   const {
     keyListening,
     keyStarting,
+    keyAnalysing,
+    keyElapsed,
     keyResult,
+    keyCandidates,
+    keyStatus,
+    keyMessage,
     keyError,
+    keyProgress,
+    audioUrl: keyAudioUrl,
+    audioPlaybackRef: keyAudioPlaybackRef,
     startKeyListening,
     stopKeyListening,
-    keyListeningRef
+    cancelKeyFinder,
+    cancelKeyAnalysis,
+    keyListeningRef,
+    formatKeyTime
   } = useKeyFinder()
 
   useEffect(() => {
@@ -145,7 +156,7 @@ function App() {
     const nextPage = validPages.includes(page) ? page : 'home'
 
     if (nextPage !== activePage) {
-      if (keyListeningRef.current) stopKeyListening()
+      if (keyListeningRef.current) cancelKeyFinder()
       if (recording) stopRecording()
     }
 
@@ -254,10 +265,20 @@ function App() {
     featureCards,
     keyListening,
     keyStarting,
+    keyAnalysing,
+    keyElapsed,
     keyError,
     keyResult,
+    keyCandidates,
+    keyStatus,
+    keyMessage,
+    keyProgress,
+    keyAudioUrl,
+    keyAudioPlaybackRef,
     startKeyListening,
     stopKeyListening,
+    cancelKeyAnalysis,
+    formatKeyTime,
     recording,
     status,
     elapsed,

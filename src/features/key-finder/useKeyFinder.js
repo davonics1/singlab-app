@@ -6,49 +6,363 @@ import {
   requestMicrophoneStream,
   getMicrophoneErrorMessage
 } from '../../settings/preferences'
-import { detectPitch, estimateSongKey } from './keyDetection'
+import { trackPitch } from './pitchTracking'
+import { segmentNotes, buildChroma } from './noteSegmentation'
+import { estimateKey } from './keyEstimation'
+
+const TARGET_SAMPLE_RATE = 16000
+
+function selectMimeType() {
+  if (!window.MediaRecorder) return null
+
+  const candidates = [
+    'audio/webm;codecs=opus',
+    'audio/webm',
+    'audio/mp4',
+    'audio/ogg;codecs=opus'
+  ]
+
+  try {
+    return candidates.find(type => window.MediaRecorder.isTypeSupported(type)) || null
+  } catch {
+    return null
+  }
+}
+
+function createAbortError() {
+  const error = new Error('Analysis cancelled')
+  error.name = 'AbortError'
+  return error
+}
+
+async function resampleToMono(audioBuffer, targetSampleRate, isCancelled) {
+  const OfflineAudioContextClass =
+    window.OfflineAudioContext || window.webkitOfflineAudioContext
+
+  if (OfflineAudioContextClass) {
+    const chunkSeconds = 30
+    const chunks = []
+
+    for (let offset = 0; offset < audioBuffer.duration; offset += chunkSeconds) {
+      if (isCancelled()) throw createAbortError()
+
+      const chunkDuration = Math.min(chunkSeconds, audioBuffer.duration - offset)
+      const length = Math.max(1, Math.ceil(chunkDuration * targetSampleRate))
+      const offline = new OfflineAudioContextClass(1, length, targetSampleRate)
+      const source = offline.createBufferSource()
+      source.buffer = audioBuffer
+      source.connect(offline.destination)
+      source.start(0, offset, chunkDuration)
+
+      const rendered = await offline.startRendering()
+      chunks.push(rendered.getChannelData(0))
+    }
+
+    const total = chunks.reduce((sum, chunk) => sum + chunk.length, 0)
+    const output = new Float32Array(total)
+    let position = 0
+
+    chunks.forEach(chunk => {
+      output.set(chunk, position)
+      position += chunk.length
+    })
+
+    return output
+  }
+
+  const ratio = audioBuffer.sampleRate / targetSampleRate
+  const length = Math.floor(audioBuffer.duration * targetSampleRate)
+  const output = new Float32Array(length)
+  const channels = []
+
+  for (let channel = 0; channel < audioBuffer.numberOfChannels; channel += 1) {
+    channels.push(audioBuffer.getChannelData(channel))
+  }
+
+  for (let i = 0; i < length; i += 1) {
+    const position = i * ratio
+    const index = Math.floor(position)
+    const fraction = position - index
+    let sum = 0
+
+    channels.forEach(data => {
+      const a = data[index] || 0
+      const b = data[index + 1] || 0
+      sum += a + (b - a) * fraction
+    })
+
+    output[i] = sum / channels.length
+  }
+
+  return output
+}
 
 export default function useKeyFinder() {
   const [keyListening, setKeyListening] = useState(false)
   const [keyStarting, setKeyStarting] = useState(false)
+  const [keyAnalysing, setKeyAnalysing] = useState(false)
   const [keyElapsed, setKeyElapsed] = useState(0)
-  const [keyResult, setKeyResult] = useState('')
+  const [keyResult, setKeyResult] = useState(null)
+  const [keyCandidates, setKeyCandidates] = useState([])
+  const [keyStatus, setKeyStatus] = useState('')
+  const [keyMessage, setKeyMessage] = useState('')
   const [keyError, setKeyError] = useState('')
+  const [keyProgress, setKeyProgress] = useState(0)
+  const [audioUrl, setAudioUrl] = useState(null)
 
-  const keyStreamRef = useRef(null)
-  const audioContextRef = useRef(null)
-  const analyserRef = useRef(null)
-  const animationRef = useRef(null)
+  const audioPlaybackRef = useRef(null)
+  const recorderRef = useRef(null)
+  const streamRef = useRef(null)
+  const chunksRef = useRef([])
+  const decodeContextRef = useRef(null)
+  const analysisRunIdRef = useRef(0)
+  const suppressAnalysisRef = useRef(false)
   const keyListeningRef = useRef(false)
-  const keySamplesRef = useRef([])
-  const pendingKeyRef = useRef('')
-  const pendingCountRef = useRef(0)
-  const lastEstimateRef = useRef(0)
+  const audioUrlRef = useRef(null)
+
+  const formatKeyTime = seconds => {
+    const minutes = Math.floor(seconds / 60)
+    const remaining = seconds % 60
+    return `${String(minutes).padStart(2, '0')}:${String(remaining).padStart(2, '0')}`
+  }
+
+  const clearAudioUrl = () => {
+    if (audioUrlRef.current) {
+      URL.revokeObjectURL(audioUrlRef.current)
+      audioUrlRef.current = null
+    }
+    setAudioUrl(null)
+  }
+
+  const stopTracks = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop())
+      streamRef.current = null
+    }
+  }
+
+  const closeDecodeContext = () => {
+    if (decodeContextRef.current && decodeContextRef.current.state !== 'closed') {
+      decodeContextRef.current.close().catch(() => {})
+    }
+    decodeContextRef.current = null
+  }
+
+  const cancelKeyAnalysis = () => {
+    analysisRunIdRef.current += 1
+    setKeyAnalysing(false)
+    setKeyProgress(0)
+    keyListeningRef.current = false
+    closeDecodeContext()
+  }
+
+  const analyseRecording = async (blob, runId) => {
+    const isCancelled = () => analysisRunIdRef.current !== runId
+
+    try {
+      setKeyAnalysing(true)
+      setKeyProgress(0)
+      setKeyError('')
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext
+      if (!AudioContextClass) {
+        throw new Error('Audio analysis is not supported by this browser.')
+      }
+
+      const decodeContext = new AudioContextClass()
+      decodeContextRef.current = decodeContext
+
+      const arrayBuffer = await blob.arrayBuffer()
+      if (isCancelled()) throw createAbortError()
+
+      const audioBuffer = await decodeContext.decodeAudioData(arrayBuffer)
+      if (isCancelled()) throw createAbortError()
+
+      setKeyProgress(15)
+
+      const samples = await resampleToMono(audioBuffer, TARGET_SAMPLE_RATE, isCancelled)
+      if (isCancelled()) throw createAbortError()
+
+      setKeyProgress(25)
+
+      const frames = await trackPitch(samples, TARGET_SAMPLE_RATE, {
+        onProgress: value => {
+          if (!isCancelled()) setKeyProgress(25 + value * 50)
+        },
+        isCancelled
+      })
+
+      if (isCancelled()) throw createAbortError()
+
+      setKeyProgress(75)
+
+      const segmentation = segmentNotes(frames)
+      const chromaResult = buildChroma(frames, segmentation)
+
+      setKeyProgress(85)
+
+      const result = estimateKey(
+        {
+          chroma: chromaResult.chroma,
+          frameChroma: chromaResult.frameChroma,
+          noteChroma: chromaResult.noteChroma,
+          metrics: chromaResult.metrics
+        },
+        frames,
+        segmentation
+      )
+
+      if (isCancelled()) throw createAbortError()
+
+      setKeyProgress(100)
+      setKeyCandidates(result.candidates || [])
+      setKeyResult(result.candidates?.[0] || null)
+      setKeyStatus(result.status || '')
+      setKeyMessage(result.message || '')
+    } catch (err) {
+      if (err?.name === 'AbortError' || isCancelled()) return
+
+      setKeyResult(null)
+      setKeyCandidates([])
+      setKeyStatus('')
+      setKeyMessage('')
+      setKeyError(
+        err?.message || 'Unable to analyse the recording. Please try again.'
+      )
+    } finally {
+      if (!isCancelled()) {
+        setKeyAnalysing(false)
+        keyListeningRef.current = false
+      }
+      closeDecodeContext()
+    }
+  }
+
+  const startKeyListening = async () => {
+    if (keyListeningRef.current || keyStarting || keyAnalysing) return
+
+    try {
+      setKeyError('')
+      setKeyResult(null)
+      setKeyCandidates([])
+      setKeyStatus('')
+      setKeyMessage('')
+      setKeyProgress(0)
+      setKeyElapsed(0)
+      setKeyStarting(true)
+      suppressAnalysisRef.current = false
+      chunksRef.current = []
+
+      assertMicrophoneSupport()
+
+      if (!window.MediaRecorder) {
+        throw new Error(
+          'Audio recording is not supported by this browser. Try a current version of Chrome, Edge, Firefox, or Safari.'
+        )
+      }
+
+      clearAudioUrl()
+
+      const savedPreferences = readPreferences()
+      const preferredConstraints = {
+        audio: {
+          ...(savedPreferences.microphoneDeviceId
+            ? { deviceId: { exact: savedPreferences.microphoneDeviceId } }
+            : {}),
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        }
+      }
+
+      const stream = await requestMicrophoneStream(preferredConstraints)
+      streamRef.current = stream
+      await applyMicrophoneInputVolume(stream)
+
+      const mimeType = selectMimeType()
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream)
+
+      recorderRef.current = recorder
+
+      recorder.ondataavailable = event => {
+        if (event.data?.size > 0) chunksRef.current.push(event.data)
+      }
+
+      recorder.onerror = event => {
+        setKeyError(event.error?.message || 'Recording failed. Please try again.')
+        setKeyListening(false)
+        keyListeningRef.current = false
+        stopTracks()
+      }
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, {
+          type: recorder.mimeType || mimeType || 'audio/webm'
+        })
+
+        stopTracks()
+        setKeyListening(false)
+
+        if (suppressAnalysisRef.current) {
+          suppressAnalysisRef.current = false
+          keyListeningRef.current = false
+          return
+        }
+
+        if (blob.size > 0) {
+          const url = URL.createObjectURL(blob)
+          audioUrlRef.current = url
+          setAudioUrl(url)
+
+          const runId = analysisRunIdRef.current + 1
+          analysisRunIdRef.current = runId
+          keyListeningRef.current = true
+          analyseRecording(blob, runId)
+        } else {
+          keyListeningRef.current = false
+          setKeyError('No audio was captured. Please try again.')
+        }
+      }
+
+      recorder.start(250)
+      keyListeningRef.current = true
+      setKeyStarting(false)
+      setKeyListening(true)
+    } catch (err) {
+      stopTracks()
+      setKeyStarting(false)
+      keyListeningRef.current = false
+      setKeyError(
+        getMicrophoneErrorMessage(err, 'Unable to start recording.')
+      )
+    }
+  }
 
   const stopKeyListening = () => {
-    keyListeningRef.current = false
-
-    if (animationRef.current) {
-      cancelAnimationFrame(animationRef.current)
-      animationRef.current = null
+    const recorder = recorderRef.current
+    if (recorder && recorder.state !== 'inactive') {
+      recorder.stop()
+      return
     }
 
-    if (keyStreamRef.current) {
-      keyStreamRef.current.getTracks().forEach(track => track.stop())
-      keyStreamRef.current = null
+    if (keyAnalysing) cancelKeyAnalysis()
+  }
+
+  const cancelKeyFinder = () => {
+    suppressAnalysisRef.current = true
+    cancelKeyAnalysis()
+
+    const recorder = recorderRef.current
+    if (recorder && recorder.state !== 'inactive') {
+      recorder.stop()
     }
 
-    if (audioContextRef.current) {
-      const context = audioContextRef.current
-      audioContextRef.current = null
-
-      if (context.state !== 'closed') {
-        context.close().catch(() => {})
-      }
-    }
-
-    analyserRef.current = null
+    stopTracks()
     setKeyListening(false)
+    setKeyStarting(false)
+    keyListeningRef.current = false
   }
 
   useEffect(() => {
@@ -61,167 +375,27 @@ export default function useKeyFinder() {
     return () => clearInterval(timer)
   }, [keyListening])
 
-  const startKeyListening = async () => {
-    if (keyListeningRef.current || keyStarting) return
-
-    let microphonePromise = null
-
-    try {
-      setKeyError('')
-      setKeyResult('')
-      setKeyElapsed(0)
-      setKeyStarting(true)
-
-      keySamplesRef.current = []
-      pendingKeyRef.current = ''
-      pendingCountRef.current = 0
-      lastEstimateRef.current = 0
-
-      assertMicrophoneSupport()
-
-      const AudioContextClass =
-        window.AudioContext || window.webkitAudioContext
-
-      if (!AudioContextClass) {
-        throw new Error('Live audio analysis is not supported by this browser.')
-      }
-
-      const savedPreferences = readPreferences()
-
-      const preferredConstraints = {
-        audio: {
-          ...(savedPreferences.microphoneDeviceId
-            ? { deviceId: { exact: savedPreferences.microphoneDeviceId } }
-            : {}),
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false
-        }
-      }
-
-      // Start both operations without awaiting either one. The request helper
-      // calls getUserMedia synchronously, keeping both in the click gesture.
-      const audioContext = new AudioContextClass()
-      audioContextRef.current = audioContext
-      microphonePromise = requestMicrophoneStream(preferredConstraints)
-      const resumePromise = audioContext.resume()
-      const [stream] = await Promise.all([microphonePromise, resumePromise])
-
-      keyStreamRef.current = stream
-      await applyMicrophoneInputVolume(stream)
-
-      if (audioContext.state === 'suspended') {
-        throw new Error(
-          'Audio analysis is suspended by the browser. Tap the start button and try again.'
-        )
-      }
-
-      const analyser = audioContext.createAnalyser()
-      analyser.fftSize = 4096
-      analyser.smoothingTimeConstant = 0
-
-      const microphone = audioContext.createMediaStreamSource(stream)
-      microphone.connect(analyser)
-
-      analyserRef.current = analyser
-
-      const audioBuffer = new Float32Array(analyser.fftSize)
-
-      keyListeningRef.current = true
-      setKeyStarting(false)
-      setKeyListening(true)
-
-      const analyseAudio = timestamp => {
-        if (!keyListeningRef.current || !analyserRef.current) return
-
-        analyserRef.current.getFloatTimeDomainData(audioBuffer)
-
-        const lastSample =
-          keySamplesRef.current[keySamplesRef.current.length - 1]
-
-        if (!lastSample || timestamp - lastSample.time >= 150) {
-          const detected = detectPitch(
-            audioBuffer,
-            audioContext.sampleRate
-          )
-
-          if (detected) {
-            keySamplesRef.current.push({
-              pitchClass: detected.pitchClass,
-              weight: detected.confidence,
-              time: timestamp
-            })
-          }
-        }
-
-        keySamplesRef.current = keySamplesRef.current.filter(
-          sample => timestamp - sample.time <= 12000
-        )
-
-        if (timestamp - lastEstimateRef.current >= 900) {
-          lastEstimateRef.current = timestamp
-
-          const candidate = estimateSongKey(keySamplesRef.current)
-
-          if (candidate) {
-            if (candidate === pendingKeyRef.current) {
-              pendingCountRef.current += 1
-            } else {
-              pendingKeyRef.current = candidate
-              pendingCountRef.current = 1
-            }
-
-            if (pendingCountRef.current >= 2) {
-              setKeyResult(candidate)
-            }
-          } else {
-            pendingKeyRef.current = ''
-            pendingCountRef.current = 0
-          }
-        }
-
-        animationRef.current = requestAnimationFrame(analyseAudio)
-      }
-
-      animationRef.current = requestAnimationFrame(analyseAudio)
-    } catch (err) {
-      if (microphonePromise) {
-        microphonePromise
-          .then(stream => {
-            stream.getTracks().forEach(track => track.stop())
-          })
-          .catch(() => {})
-      }
-
-      stopKeyListening()
-      setKeyStarting(false)
-
-      setKeyError(
-        getMicrophoneErrorMessage(
-          err,
-          'Unable to start live key detection.'
-        )
-      )
+  useEffect(() => {
+    if (audioPlaybackRef.current) {
+      audioPlaybackRef.current.volume = readPreferences().playbackVolume / 100
     }
-  }
+  }, [audioUrl])
 
   useEffect(() => {
     return () => {
-      keyListeningRef.current = false
+      suppressAnalysisRef.current = true
+      analysisRunIdRef.current += 1
 
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current)
+      const recorder = recorderRef.current
+      if (recorder && recorder.state !== 'inactive') {
+        recorder.stop()
       }
 
-      if (keyStreamRef.current) {
-        keyStreamRef.current.getTracks().forEach(track => track.stop())
-      }
+      stopTracks()
+      closeDecodeContext()
 
-      if (
-        audioContextRef.current &&
-        audioContextRef.current.state !== 'closed'
-      ) {
-        audioContextRef.current.close().catch(() => {})
+      if (audioUrlRef.current) {
+        URL.revokeObjectURL(audioUrlRef.current)
       }
     }
   }, [])
@@ -229,11 +403,21 @@ export default function useKeyFinder() {
   return {
     keyListening,
     keyStarting,
+    keyAnalysing,
     keyElapsed,
     keyResult,
+    keyCandidates,
+    keyStatus,
+    keyMessage,
     keyError,
+    keyProgress,
+    audioUrl,
+    audioPlaybackRef,
     startKeyListening,
     stopKeyListening,
-    keyListeningRef
+    cancelKeyFinder,
+    cancelKeyAnalysis,
+    keyListeningRef,
+    formatKeyTime
   }
 }
