@@ -230,6 +230,19 @@ function normalizeItem(row) {
   }
 }
 
+function describeSupabaseError(error) {
+  return (
+    [
+      error?.message,
+      error?.code ? `code ${error.code}` : '',
+      error?.hint ? `hint: ${error.hint}` : '',
+      error?.details ? `details: ${error.details}` : ''
+    ]
+      .filter(Boolean)
+      .join(' | ') || 'unknown Supabase error'
+  )
+}
+
 export async function listMyMusicItems() {
   const { data, error } = await supabase
     .from('saved_music_items')
@@ -237,7 +250,9 @@ export async function listMyMusicItems() {
     .order('created_at', { ascending: false })
 
   if (error) {
-    throw new Error(`Could not load your library: ${error.message}`)
+    throw new Error(
+      `Could not load your library: ${describeSupabaseError(error)}`
+    )
   }
 
   return (data || []).filter(row => row.data?.r2Key).map(normalizeItem)
@@ -318,10 +333,12 @@ export async function uploadToMyMusic({
     .single()
 
   if (error) {
+    console.error('My Music: failed to insert saved_music_items row:', error)
     // The bytes reached storage but have no library row: clean up the orphan.
     await invokeMyMusic({ action: 'deleteObject', key }).catch(() => {})
     throw new Error(
       'The file uploaded, but could not be added to your library. ' +
+        `Supabase said: ${describeSupabaseError(error)}. ` +
         'The uploaded copy was cleaned up — please try again.'
     )
   }
@@ -347,7 +364,9 @@ export async function updateMyMusicItem(item, { title, collection, description, 
     .single()
 
   if (error) {
-    throw new Error(`Could not save changes: ${error.message}`)
+    throw new Error(
+      `Could not save changes: ${describeSupabaseError(error)}`
+    )
   }
 
   return normalizeItem(data)
