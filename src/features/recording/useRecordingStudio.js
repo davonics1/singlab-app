@@ -11,6 +11,8 @@ export default function useRecordingStudio(activePage) {
   const [recording, setRecording] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const [audioUrl, setAudioUrl] = useState(null)
+  const [audioBlob, setAudioBlob] = useState(null)
+  const [audioDurationSeconds, setAudioDurationSeconds] = useState(null)
   const audioPlaybackRef = useRef(null)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('READY')
@@ -18,6 +20,7 @@ export default function useRecordingStudio(activePage) {
   const recorderRef = useRef(null)
   const streamRef = useRef(null)
   const chunksRef = useRef([])
+  const elapsedRef = useRef(0)
 
   const formatTime = seconds => {
     const minutes = Math.floor(seconds / 60)
@@ -40,7 +43,10 @@ export default function useRecordingStudio(activePage) {
     if (!recording) return
 
     const timer = setInterval(() => {
-      setElapsed(value => value + 1)
+      setElapsed(value => {
+        elapsedRef.current = value + 1
+        return value + 1
+      })
     }, 1000)
 
     return () => clearInterval(timer)
@@ -61,10 +67,14 @@ export default function useRecordingStudio(activePage) {
         throw new Error('Audio recording is not supported by this browser.')
       }
 
+      elapsedRef.current = 0
+
       if (audioUrl) {
         URL.revokeObjectURL(audioUrl)
         setAudioUrl(null)
       }
+      setAudioBlob(null)
+      setAudioDurationSeconds(null)
 
       const savedPreferences = readPreferences()
 
@@ -121,6 +131,8 @@ export default function useRecordingStudio(activePage) {
 
         if (blob.size > 0) {
           setAudioUrl(URL.createObjectURL(blob))
+          setAudioBlob(blob)
+          setAudioDurationSeconds(elapsedRef.current || null)
           setStatus('COMPLETED')
         } else {
           setError('No audio was captured. Please try again.')
@@ -183,6 +195,8 @@ export default function useRecordingStudio(activePage) {
     recording,
     elapsed,
     audioUrl,
+    audioBlob,
+    audioDurationSeconds,
     audioPlaybackRef,
     error,
     status,
