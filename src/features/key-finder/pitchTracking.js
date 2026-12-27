@@ -117,79 +117,90 @@ function percentile(values, ratio) {
   return sorted[index]
 }
 
-function buildCandidates(correlation, sampleRate, options) {
-  const minLag = Math.max(2, Math.floor(sampleRate / options.maxFrequency))
+function buildCandidates(correlation, sampleRate, options, frame) {
+  const minLag = Math.max(2, Math.floor(sampleRate / options.maxFrequency));
   const maxLag = Math.min(
     correlation.length - 2,
     Math.ceil(sampleRate / options.minFrequency)
-  )
+  );
 
-  if (maxLag <= minLag) return []
+  if (maxLag <= minLag) return [];
 
-  // Approximate YIN difference from autocorrelation:
-  // d(tau) ~= 2 * (1 - r(tau)). CMNDF is d(tau) / mean(d(1..tau)).
-  const difference = new Float32Array(maxLag + 1)
-  const prefix = new Float32Array(maxLag + 1)
+  // Compute the actual YIN difference function. The previous shortcut,
+  // 2 * (1 - normalised autocorrelation), assumes equal energy in both
+  // overlapping windows. That assumption is not true at every lag and can
+  // create false minima, particularly when harmonics dominate a voice.
+  const energyPrefix = new Float64Array(frame.length + 1);
+  for (let i = 0; i < frame.length; i += 1) {
+    energyPrefix[i + 1] = energyPrefix[i] + frame[i] * frame[i];
+  }
+  const totalEnergy = energyPrefix[frame.length];
+  if (totalEnergy <= 1e-10) return [];
+
+  const difference = new Float64Array(maxLag + 1);
+  const cmndf = new Float64Array(maxLag + 1);
+  let cumulativeDifference = 0;
 
   for (let lag = 1; lag <= maxLag; lag += 1) {
-    difference[lag] = 2 * (1 - correlation[lag])
-    prefix[lag] = prefix[lag - 1] + difference[lag]
+    const leftEnergy = energyPrefix[frame.length - lag];
+    const rightEnergy = totalEnergy - energyPrefix[lag];
+    const rawCorrelation = correlation[lag] * totalEnergy;
+    const value = Math.max(0, leftEnergy + rightEnergy - 2 * rawCorrelation);
+
+    difference[lag] = value;
+    cumulativeDifference += value;
+    cmndf[lag] = cumulativeDifference > 0
+      ? (value * lag) / cumulativeDifference
+      : 1;
   }
 
-  const peaks = []
-
+  const troughs = [];
   for (let lag = minLag; lag <= maxLag; lag += 1) {
-    const value = correlation[lag]
     if (
-      value >= options.minCorrelation &&
-      value >= correlation[lag - 1] &&
-      value >= correlation[lag + 1]
+      cmndf[lag] <= cmndf[lag - 1] &&
+      cmndf[lag] <= cmndf[lag + 1]
     ) {
-      peaks.push({ lag, correlation: value })
+      troughs.push(lag);
     }
   }
 
-  peaks.sort((a, b) => b.correlation - a.correlation)
+  if (!troughs.length) return [];
 
-  const selected = []
-  for (const peak of peaks) {
-    if (selected.some(candidate => Math.abs(candidate.lag - peak.lag) < 3)) {
-      continue
-    }
+  // YIN selects the first convincing trough, not the deepest trough.
+  // Later troughs can be subharmonics and produce octave-too-low errors.
+  const threshold = 0.15;
+  const firstReliable = troughs.find(lag => cmndf[lag] < threshold);
+  const selectedLag = firstReliable ?? troughs.reduce(
+    (best, lag) => cmndf[lag] < cmndf[best] ? lag : best,
+    troughs[0]
+  );
 
-    const offset = parabolicOffset(
-      correlation[peak.lag - 1],
-      correlation[peak.lag],
-      correlation[peak.lag + 1]
-    )
-    const refinedLag = peak.lag + offset
-    const frequency = sampleRate / refinedLag
+  const offset = parabolicOffset(
+    cmndf[selectedLag - 1],
+    cmndf[selectedLag],
+    cmndf[selectedLag + 1]
+  );
+  const refinedLag = selectedLag + offset;
+  const frequency = sampleRate / refinedLag;
 
-    if (!Number.isFinite(frequency)) continue
-
-    const lagIndex = Math.max(1, Math.min(maxLag, Math.round(peak.lag)))
-    const meanDifference = prefix[lagIndex] / lagIndex
-    const cmndf = meanDifference > 0
-      ? difference[lagIndex] / meanDifference
-      : 1
-
-    const score = peak.correlation * Math.max(0, 1 - Math.min(cmndf, 1))
-
-    selected.push({
-      lag: refinedLag,
-      frequency,
-      midi: 69 + 12 * Math.log2(frequency / 440),
-      correlation: peak.correlation,
-      cmndf,
-      score
-    })
-
-    if (selected.length >= options.maxCandidates) break
+  if (
+    !Number.isFinite(frequency) ||
+    frequency < options.minFrequency ||
+    frequency > options.maxFrequency
+  ) {
+    return [];
   }
 
-  return selected
+  const confidence = Math.max(0, Math.min(1, 1 - cmndf[selectedLag]));
+  return [{
+    lag: refinedLag,
+    frequency,
+    midi: 69 + 12 * Math.log2(frequency / 440),
+    correlation: correlation[selectedLag],
+    cmndf: cmndf[selectedLag],
+    score: confidence
+  }];
 }
-
 function transitionPenalty(previous, current) {
   if (!previous && !current) return 0
   if (!previous || !current) return 0.05
@@ -264,7 +275,7 @@ export async function trackPitch(samples, sampleRate, userOptions = {}) {
       }
 
       const correlation = autocorrelation(meanRemoved, fftSize)
-      frame.candidates = buildCandidates(correlation, sampleRate, options)
+      frame.candidates = buildCandidates(correlation, sampleRate, options, meanRemoved)
     }
 
     if (onProgress && frameIndex % 250 === 0) {
