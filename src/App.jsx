@@ -352,7 +352,7 @@ function App() {
           {sidebarLink('circle-of-fifths', 'Circle of Fifths', '\u25CE')}
           {sidebarLink('academy', 'Music Theory Academy', '\u266C')}
           {!isPublic && authUser && sidebarLink('dashboard', 'My Learning', '\u25A3')}
-          {!isPublic && authUser && sidebarLink('my-music', 'My Music', '\u266B')}
+          {authUser && sidebarLink('my-music', 'My Music', '\u266B')}
           {sidebarLink('reference-library', 'Reference Library', '\u25A4')}
         </div>
 
