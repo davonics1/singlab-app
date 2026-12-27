@@ -52,7 +52,7 @@ export const ROUTES = [
   { id: 'studio', title: 'Recording Studio', navGroup: 'create', navOrder: 10, icon: '\u25C9' },
   { id: 'chord-progression', title: 'Chord Progression Player', navGroup: 'create', navOrder: 20, icon: '\u266C' },
   { id: 'find-key', title: 'Find Your Key', navGroup: 'create', navOrder: 30, icon: '\u2315' },
-  { id: 'note-finder', title: 'Note Finder', navGroup: 'create', navOrder: 40, icon: '\u266A' },
+  { id: 'chord-finder', title: 'Chord Finder', navGroup: 'create', navOrder: 40, icon: '\u266A' },
 
   // Standalone library destination, no group heading (always visible;
   // signed-out users get the sign-in prompt page)
@@ -112,7 +112,9 @@ export const LEGACY_ALIASES = {
   // Phase 1 Analyse workspace hashes -> standalone Create destinations
   analyse: { route: 'find-key', view: null },
   'analyse/find-key': { route: 'find-key', view: null },
-  'analyse/note-finder': { route: 'note-finder', view: null },
+  'analyse/note-finder': { route: 'chord-finder', view: null },
+  // Note Finder was replaced by Chord Finder; old links land there
+  'note-finder': { route: 'chord-finder', view: null },
   // Phase 1 Practice workspace hashes -> standalone Practice destinations
   'practice/exercises': { route: 'practice', view: null },
   'practice/rhythm': { route: 'rhythm-studio', view: null }
