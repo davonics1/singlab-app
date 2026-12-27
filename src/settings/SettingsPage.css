@@ -7,12 +7,12 @@
 }
 
 .settings-page .page-heading {
-  margin-bottom: 28px;
+  margin-bottom: calc(28px * var(--preference-spacing, 1));
 }
 
 .settings-page .page-heading h1 {
-  margin-top: 8px;
-  font-size: clamp(32px, 4vw, 46px);
+  margin-top: calc(8px * var(--preference-spacing, 1));
+  font-size: clamp(2rem, 4vw, 2.875rem);
   line-height: 1.12;
   letter-spacing: -1.8px;
 }
@@ -20,35 +20,35 @@
 .settings-page .back-link {
   display: inline-flex;
   align-items: center;
-  margin-bottom: 28px;
-  padding: 7px 0;
+  margin-bottom: calc(28px * var(--preference-spacing, 1));
+  padding: calc(7px * var(--preference-spacing, 1)) 0;
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
 .settings-page .back-link:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .settings-page .settings-section {
   display: grid;
   grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
   align-items: start;
-  gap: 24px;
-  margin-top: 16px;
-  padding: 24px;
+  gap: calc(24px * var(--preference-spacing, 1));
+  margin-top: calc(16px * var(--preference-spacing, 1));
+  padding: calc(24px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--surface);
 }
 
 .settings-page .settings-section h2 {
-  margin: 2px 0 0;
+  margin: calc(2px * var(--preference-spacing, 1)) 0 0;
   color: var(--text);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 750;
   letter-spacing: -0.2px;
 }
@@ -64,14 +64,14 @@
 .settings-page .settings-section > form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: calc(16px * var(--preference-spacing, 1));
 }
 
 .settings-page .settings-section label {
   display: grid;
-  gap: 8px;
+  gap: calc(8px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 650;
   line-height: 1.4;
 }
@@ -80,15 +80,15 @@
 .settings-page .settings-section select {
   width: 100%;
   min-height: 44px;
-  padding: 0 13px;
+  padding: 0 calc(13px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 9px;
   outline: none;
-  background: #111613;
+  background: var(--page);
   color: var(--text);
   font: inherit;
-  font-size: 13px;
-  color-scheme: dark;
+  font-size: 0.8125rem;
+  color-scheme: inherit;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -106,7 +106,7 @@
 .settings-page .settings-section form > p {
   grid-column: 1 / -1;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .settings-page .settings-section form > button {
@@ -134,23 +134,23 @@
 .settings-page .settings-section:has(input[type='checkbox']) > label {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: calc(11px * var(--preference-spacing, 1));
   min-height: 38px;
   color: var(--text);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .settings-page .settings-section button:not(.back-link),
 .settings-page .settings-section .primary-button {
   min-height: 40px;
   width: fit-content;
-  padding: 0 17px;
+  padding: 0 calc(17px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 9px;
   background: var(--surface-soft);
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
 }
@@ -175,7 +175,7 @@
 .settings-page .settings-section > p {
   grid-column: 2;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.65;
 }
 
@@ -190,25 +190,25 @@
 }
 
 .settings-page .settings-message {
-  margin: 0 0 16px;
-  padding: 12px 15px;
+  margin: 0 0 calc(16px * var(--preference-spacing, 1));
+  padding: calc(12px * var(--preference-spacing, 1)) calc(15px * var(--preference-spacing, 1));
   border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   border-radius: 10px;
   background: color-mix(in srgb, var(--accent) 8%, var(--surface));
   color: var(--text);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
 @media (max-width: 700px) {
   .settings-page {
-    padding: 24px 16px 40px;
+    padding: calc(24px * var(--preference-spacing, 1)) calc(16px * var(--preference-spacing, 1)) calc(40px * var(--preference-spacing, 1));
   }
 
   .settings-page .settings-section {
     grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 19px;
+    gap: calc(16px * var(--preference-spacing, 1));
+    padding: calc(19px * var(--preference-spacing, 1));
   }
 
   .settings-page .settings-section > p {

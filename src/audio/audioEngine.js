@@ -8,8 +8,27 @@ let instrumentOutputVolume = 0.8
 // prevented from clipping, instead of boosting each sound individually.
 const OUTPUT_GAIN = 2.0
 
+function normalizeOutputVolume(volume) {
+  const value = Number(volume)
+  return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0
+}
+
 export function setInstrumentOutputVolume(volume) {
-  instrumentOutputVolume = volume
+  instrumentOutputVolume = normalizeOutputVolume(volume)
+
+  // Apply the change to the shared master bus as well as to future notes,
+  // so sustained voices already playing follow the Settings slider live.
+  if (masterGain && sharedAudioContext?.state !== 'closed') {
+    masterGain.gain.setTargetAtTime(
+      OUTPUT_GAIN * instrumentOutputVolume,
+      sharedAudioContext.currentTime,
+      0.015
+    )
+  }
+}
+
+export function getInstrumentOutputVolume() {
+  return instrumentOutputVolume
 }
 
 function getAudioContext() {
@@ -26,7 +45,7 @@ function getAudioContext() {
     // Build the shared output chain once per AudioContext:
     // voices -> masterGain -> limiter (brick-wall) -> destination.
     masterGain = sharedAudioContext.createGain()
-    masterGain.gain.value = OUTPUT_GAIN
+    masterGain.gain.value = OUTPUT_GAIN * instrumentOutputVolume
 
     limiter = sharedAudioContext.createDynamicsCompressor()
     limiter.threshold.value = -10
@@ -81,7 +100,7 @@ export function playInstrumentNote(midiNote, instrument = 'piano') {
 
       const duration = 2.2
 
-      master.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.22 * instrumentOutputVolume), now + 0.012)
+      master.gain.exponentialRampToValueAtTime(0.22, now + 0.012)
       master.gain.exponentialRampToValueAtTime(0.0001, now + duration)
 
       partials.forEach(partial => {
@@ -112,7 +131,7 @@ export function playInstrumentNote(midiNote, instrument = 'piano') {
 
     const duration = 1.8
 
-    master.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.3 * instrumentOutputVolume), now + 0.004)
+    master.gain.exponentialRampToValueAtTime(0.3, now + 0.004)
     master.gain.exponentialRampToValueAtTime(0.0001, now + duration)
 
     const guitarPartials = [
@@ -188,8 +207,8 @@ export function playExpandedInstrumentNote(midiNote, instrument, options = {}) {
       filter.frequency.setValueAtTime(Math.min(9000, frequency * (5 + pressure * 3)), now)
       filter.Q.setValueAtTime(0.7, now)
       filter.connect(output)
-      output.gain.exponentialRampToValueAtTime(0.12 * pressure * instrumentOutputVolume, now + 0.12)
-      output.gain.setValueAtTime(0.12 * pressure * instrumentOutputVolume, now + duration - 0.35)
+      output.gain.exponentialRampToValueAtTime(0.12 * pressure, now + 0.12)
+      output.gain.setValueAtTime(0.12 * pressure, now + duration - 0.35)
       output.gain.exponentialRampToValueAtTime(0.0001, now + duration)
 
       const bowed = context.createOscillator()
@@ -260,7 +279,7 @@ export function playExpandedInstrumentNote(midiNote, instrument, options = {}) {
     feedback.connect(resonator)
     resonator.connect(output)
 
-    const peak = (isBass ? 0.34 : 0.28) * pressure * instrumentOutputVolume
+    const peak = (isBass ? 0.34 : 0.28) * pressure
     output.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak), now + 0.008)
     output.gain.exponentialRampToValueAtTime(0.0001, now + duration)
     burst.start(now)

@@ -3,11 +3,11 @@
 ======================================== */
 
 .studio-section {
-  padding-top: 55px;
+  padding-top: calc(55px * var(--preference-spacing, 1));
 }
 
 .studio {
-  padding: 28px;
+  padding: calc(28px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 22px;
   background: var(--surface);
@@ -18,50 +18,50 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
+  gap: calc(15px * var(--preference-spacing, 1));
   text-align: left;
 }
 
 .studio-top h3 {
-  margin-top: 8px;
-  font-size: 21px;
+  margin-top: calc(8px * var(--preference-spacing, 1));
+  font-size: 1.3125rem;
   font-weight: 800;
 }
 
 .live-dot {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: 1px;
 }
 
 .live-dot.active {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .microphone {
-  padding: 35px 10px 22px;
+  padding: calc(35px * var(--preference-spacing, 1)) calc(10px * var(--preference-spacing, 1)) calc(22px * var(--preference-spacing, 1));
 }
 
 .mic-icon {
   width: 80px;
   height: 80px;
-  margin: 0 auto 18px;
+  margin: 0 auto calc(18px * var(--preference-spacing, 1));
   display: grid;
   place-items: center;
   border: 1px solid var(--border);
   border-radius: 50%;
   background: var(--surface-soft);
-  font-size: 34px;
+  font-size: 2.125rem;
 }
 
 .mic-active {
-  box-shadow: 0 0 0 8px #c7f36b18;
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 9.4%, transparent);
 }
 
 .timer {
-  margin-top: 18px;
-  font-size: 30px;
+  margin-top: calc(18px * var(--preference-spacing, 1));
+  font-size: 1.875rem;
   font-weight: 800;
   letter-spacing: 2px;
   font-variant-numeric: tabular-nums;
@@ -70,11 +70,11 @@
 .waveform {
   max-width: 420px;
   height: 60px;
-  margin: 18px auto 8px;
+  margin: calc(18px * var(--preference-spacing, 1)) auto calc(8px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: calc(4px * var(--preference-spacing, 1));
 }
 
 .wave-bar {
@@ -87,12 +87,12 @@
 
 .record-button {
   min-height: 47px;
-  padding: 0 26px;
+  padding: 0 calc(26px * var(--preference-spacing, 1));
   border: none;
   border-radius: 30px;
   background: var(--accent);
   color: #111613;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 800;
   transition: 0.2s ease;
 }
@@ -115,12 +115,12 @@
 
 .playback {
   max-width: 520px;
-  margin: 25px auto 0;
-  padding: 20px;
+  margin: calc(25px * var(--preference-spacing, 1)) auto 0;
+  padding: calc(20px * var(--preference-spacing, 1));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 13px;
+  gap: calc(13px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 15px;
   background: var(--surface-soft);
@@ -131,20 +131,20 @@
 }
 
 .playback a {
-  color: var(--accent);
-  font-size: 11px;
+  color: var(--accent-text);
+  font-size: 0.6875rem;
   font-weight: 800;
   text-decoration: underline;
 }
 
 .error-message {
   max-width: 520px;
-  margin: 18px auto 0;
-  padding: 13px;
+  margin: calc(18px * var(--preference-spacing, 1)) auto 0;
+  padding: calc(13px * var(--preference-spacing, 1));
   border: 1px solid #a94e4e;
   border-radius: 10px;
   background: #3a2020;
   color: #ffaaaa;
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 

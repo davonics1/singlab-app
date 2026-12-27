@@ -2,17 +2,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { DRUM_PADS } from './drumKitSounds'
 import { createDrumKitAudioEngine } from './drumKitAudio'
+import {
+  readPreferences,
+  updatePreferences
+} from '../../../settings/preferences'
 import './DrumKit.css'
 
 export default function DrumKit() {
   const engineRef = useRef(null)
   const [activePads, setActivePads] = useState([])
-  const [masterVolume, setMasterVolume] = useState(0.8)
+  const [masterVolume, setMasterVolume] = useState(
+    () => readPreferences().playbackVolume / 100
+  )
   const [padVolumes, setPadVolumes] = useState({})
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    const engine = createDrumKitAudioEngine()
+    const engine = createDrumKitAudioEngine({
+      initialVolume: readPreferences().playbackVolume / 100
+    })
     engineRef.current = engine
     setReady(true)
 
@@ -79,9 +87,10 @@ export default function DrumKit() {
   }, [strikePad])
 
   const changeMasterVolume = value => {
-    const volume = Number(value)
+    const volume = Math.min(1, Math.max(0, Number(value) || 0))
     setMasterVolume(volume)
     engineRef.current?.setMasterVolume(volume)
+    updatePreferences({ playbackVolume: Math.round(volume * 100) })
   }
 
   const changePadVolume = (padId, value) => {

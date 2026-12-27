@@ -1,5 +1,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  applyMicrophoneInputVolume,
+  assertMicrophoneSupport,
+  getMicrophoneErrorMessage,
+  readPreferences
+} from '../../settings/preferences'
 import './GuitarTuner.css'
 
 const GUITAR_STRINGS = [
@@ -242,8 +248,14 @@ export default function GuitarTuner() {
     setStatus('starting')
 
     try {
+      assertMicrophoneSupport()
+
+      const { microphoneDeviceId } = readPreferences()
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
+          ...(microphoneDeviceId
+            ? { deviceId: { exact: microphoneDeviceId } }
+            : {}),
           echoCancellation: false,
           noiseSuppression: false,
           autoGainControl: false
@@ -251,6 +263,7 @@ export default function GuitarTuner() {
       })
 
       streamRef.current = stream
+      await applyMicrophoneInputVolume(stream)
 
       const context = new AudioContextClass()
       contextRef.current = context
@@ -276,26 +289,12 @@ export default function GuitarTuner() {
     } catch (err) {
       stopTuner()
 
-      if (
-        err?.name === 'NotAllowedError' ||
-        err?.name === 'PermissionDeniedError'
-      ) {
-        setError(
-          'Microphone permission was blocked. Allow microphone access in your browser settings and try again.'
-        )
-      } else if (
-        err?.name === 'NotFoundError' ||
-        err?.name === 'DevicesNotFoundError'
-      ) {
-        setError(
-          'No microphone was found. Connect a microphone and try again.'
-        )
-      } else {
-        setError(
-          err?.message ||
+      setError(
+        getMicrophoneErrorMessage(
+          err,
           'The tuner could not start. Check your microphone and try again.'
         )
-      }
+      )
     }
   }
 

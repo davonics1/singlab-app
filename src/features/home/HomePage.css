@@ -1,11 +1,11 @@
 
 .hero {
   min-height: 0;
-  padding: 35px 35px;
+  padding: calc(35px * var(--preference-spacing, 1)) calc(35px * var(--preference-spacing, 1));
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   align-items: center;
-  gap: 50px;
+  gap: calc(50px * var(--preference-spacing, 1));
 }
 
 .hero-content {
@@ -13,8 +13,8 @@
 }
 
 .hero h1 {
-  margin: 20px 0;
-  font-size: clamp(43px, 5.5vw, 65px);
+  margin: calc(20px * var(--preference-spacing, 1)) 0;
+  font-size: clamp(2.6875rem, 5.5vw, 4.0625rem);
   line-height: 1.13;
   letter-spacing: -2.8px;
   font-weight: 800;
@@ -22,27 +22,27 @@
 
 .hero h1 span {
   display: block;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .hero-actions {
-  margin-top: 25px;
+  margin-top: calc(25px * var(--preference-spacing, 1));
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: calc(12px * var(--preference-spacing, 1));
 }
 
 .primary-button {
   min-height: 47px;
-  padding: 0 22px;
+  padding: 0 calc(22px * var(--preference-spacing, 1));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 13px;
+  gap: calc(13px * var(--preference-spacing, 1));
   border-radius: 30px;
   background: var(--accent);
   color: #111613;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   transition: 0.2s ease;
 }
@@ -55,7 +55,7 @@
 .hero-art {
   position: relative;
   min-height: 300px;
-  padding: 25px;
+  padding: calc(25px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -94,7 +94,7 @@
 .hero-art-note {
   position: relative;
   z-index: 1;
-  color: var(--accent);
-  font-size: 105px;
+  color: var(--accent-text);
+  font-size: 6.5625rem;
   font-weight: 600;
 }

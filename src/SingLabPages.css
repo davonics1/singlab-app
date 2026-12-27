@@ -6,7 +6,7 @@
 /* NAVIGATION */
 
 .sl-navbar {
-  gap: 24px;
+  gap: calc(24px * var(--preference-spacing, 1));
 }
 
 .sl-logo-button,
@@ -31,24 +31,24 @@
 
 .sl-nav-links button {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 650;
   transition: color .2s ease;
 }
 
 .sl-nav-links button:hover,
 .sl-nav-links button.active {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .sl-header-cta {
   min-height: 39px;
-  padding: 0 17px;
+  padding: 0 calc(17px * var(--preference-spacing, 1));
   border: 0;
   border-radius: 24px;
   background: var(--accent);
   color: #111613;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
@@ -63,7 +63,7 @@
 }
 
 .sl-header-cta span {
-  margin-left: 8px;
+  margin-left: calc(8px * var(--preference-spacing, 1));
 }
 
 .sl-main {
@@ -87,11 +87,11 @@
 
 .sl-home-hero {
   min-height: 470px;
-  padding: 62px 0 55px;
+  padding: calc(62px * var(--preference-spacing, 1)) 0 calc(55px * var(--preference-spacing, 1));
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
   align-items: center;
-  gap: 70px;
+  gap: calc(70px * var(--preference-spacing, 1));
 }
 
 .sl-home-copy {
@@ -100,31 +100,31 @@
 }
 
 .sl-home-copy h1 {
-  margin-top: 19px;
-  font-size: clamp(48px, 6vw, 70px);
+  margin-top: calc(19px * var(--preference-spacing, 1));
+  font-size: clamp(3rem, 6vw, 4.375rem);
   line-height: 1.08;
   letter-spacing: -3.8px;
   font-weight: 800;
 }
 
 .sl-home-copy h1 span {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .sl-home-copy p {
   max-width: 475px;
-  margin-top: 20px;
+  margin-top: calc(20px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.9;
 }
 
 .sl-home-actions {
-  margin-top: 27px;
+  margin-top: calc(27px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 25px;
+  gap: calc(25px * var(--preference-spacing, 1));
 }
 
 .sl-home-actions .primary-button {
@@ -134,18 +134,18 @@
 
 .sl-text-button {
   color: var(--text);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   transition: color .2s ease;
 }
 
 .sl-text-button:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .sl-text-button span {
-  margin-left: 7px;
-  color: var(--accent);
+  margin-left: calc(7px * var(--preference-spacing, 1));
+  color: var(--accent-text);
 }
 
 /* HOMEPAGE ARTWORK */
@@ -189,27 +189,27 @@
   height: 190px;
   display: grid;
   place-items: center;
-  border: 1px solid #c7f36b66;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    #c7f36b22,
+    color-mix(in srgb, var(--accent) 13.3%, transparent),
     #11161355 70%
   );
-  box-shadow: 0 0 70px #c7f36b18;
+  box-shadow: 0 0 70px color-mix(in srgb, var(--accent) 9.4%, transparent);
 }
 
 .sl-sound-disc span {
-  color: var(--accent);
-  font-size: 112px;
+  color: var(--accent-text);
+  font-size: 7rem;
   line-height: 1;
 }
 
 .sl-floating-note {
   position: absolute;
   z-index: 3;
-  color: var(--accent);
-  font-size: 38px;
+  color: var(--accent-text);
+  font-size: 2.375rem;
   pointer-events: none;
 }
 
@@ -222,38 +222,38 @@
 .note-two {
   right: 17%;
   top: 28%;
-  font-size: 48px;
+  font-size: 3rem;
 }
 
 .note-three {
   bottom: 14%;
   left: 24%;
-  font-size: 30px;
+  font-size: 1.875rem;
 }
 
 /* HOMEPAGE CATEGORY CARDS */
 
 .sl-home-explore {
-  padding: 20px 0 65px;
+  padding: calc(20px * var(--preference-spacing, 1)) 0 calc(65px * var(--preference-spacing, 1));
 }
 
 .sl-section-top h2 {
-  margin-top: 10px;
-  font-size: clamp(24px, 3vw, 32px);
+  margin-top: calc(10px * var(--preference-spacing, 1));
+  font-size: clamp(1.5rem, 3vw, 2rem);
   letter-spacing: -1.2px;
 }
 
 .sl-category-grid {
-  margin-top: 25px;
+  margin-top: calc(25px * var(--preference-spacing, 1));
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: calc(14px * var(--preference-spacing, 1));
 }
 
 .sl-category-card {
   min-width: 0;
   min-height: 205px;
-  padding: 22px;
+  padding: calc(22px * var(--preference-spacing, 1));
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -282,45 +282,45 @@
   place-items: center;
   border-radius: 12px;
   background: color-mix(in srgb, var(--accent) 8%, transparent);
-  color: var(--accent);
-  font-size: 23px;
+  color: var(--accent-text);
+  font-size: 1.4375rem;
 }
 
 .sl-card-title {
-  margin-top: 19px;
-  font-size: 17px;
+  margin-top: calc(19px * var(--preference-spacing, 1));
+  font-size: 1.0625rem;
   font-weight: 800;
 }
 
 .sl-card-copy {
-  margin-top: 8px;
+  margin-top: calc(8px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.7;
 }
 
 .sl-card-arrow {
   margin-top: auto;
-  padding-top: 15px;
-  color: var(--accent);
-  font-size: 10px;
+  padding-top: calc(15px * var(--preference-spacing, 1));
+  color: var(--accent-text);
+  font-size: 0.625rem;
   font-weight: 800;
 }
 
 .sl-card-arrow b {
-  margin-left: 6px;
-  font-size: 14px;
+  margin-left: calc(6px * var(--preference-spacing, 1));
+  font-size: 0.875rem;
 }
 
 /* FEATURE STRIP */
 
 .sl-feature-strip {
-  margin-bottom: 70px;
-  padding: 27px 30px;
+  margin-bottom: calc(70px * var(--preference-spacing, 1));
+  padding: calc(27px * var(--preference-spacing, 1)) calc(30px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 25px;
+  gap: calc(25px * var(--preference-spacing, 1));
   border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   border-radius: 20px;
   background: linear-gradient(
@@ -331,15 +331,15 @@
 }
 
 .sl-feature-strip h2 {
-  margin-top: 8px;
-  font-size: clamp(19px, 2.5vw, 25px);
+  margin-top: calc(8px * var(--preference-spacing, 1));
+  font-size: clamp(1.1875rem, 2.5vw, 1.5625rem);
   letter-spacing: -.7px;
 }
 
 .sl-feature-strip p {
-  margin-top: 7px;
+  margin-top: calc(7px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.7;
 }
 
@@ -353,39 +353,39 @@
 /* INNER CATEGORY PAGES */
 
 .sl-inner-page {
-  padding: 55px 0 80px;
+  padding: calc(55px * var(--preference-spacing, 1)) 0 calc(80px * var(--preference-spacing, 1));
 }
 
 .sl-page-intro {
-  padding: 20px 0 35px;
+  padding: calc(20px * var(--preference-spacing, 1)) 0 calc(35px * var(--preference-spacing, 1));
 }
 
 .sl-page-intro h1 {
   max-width: 750px;
-  margin-top: 14px;
-  font-size: clamp(37px, 5vw, 55px);
+  margin-top: calc(14px * var(--preference-spacing, 1));
+  font-size: clamp(2.3125rem, 5vw, 3.4375rem);
   line-height: 1.12;
   letter-spacing: -2.5px;
 }
 
 .sl-page-intro p {
   max-width: 620px;
-  margin-top: 15px;
+  margin-top: calc(15px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.9;
 }
 
 .sl-topic-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 15px;
+  gap: calc(15px * var(--preference-spacing, 1));
 }
 
 .sl-topic-card {
   min-width: 0;
   min-height: 185px;
-  padding: 23px;
+  padding: calc(23px * var(--preference-spacing, 1));
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -412,57 +412,57 @@
 }
 
 .sl-topic-card h2 {
-  margin-top: 18px;
-  font-size: 17px;
+  margin-top: calc(18px * var(--preference-spacing, 1));
+  font-size: 1.0625rem;
   letter-spacing: -.4px;
 }
 
 .sl-topic-card p {
-  margin-top: 8px;
+  margin-top: calc(8px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.8;
 }
 
 .sl-inline-link {
   margin-top: auto;
-  padding-top: 16px;
-  color: var(--accent);
-  font-size: 10px;
+  padding-top: calc(16px * var(--preference-spacing, 1));
+  color: var(--accent-text);
+  font-size: 0.625rem;
   font-weight: 800;
 }
 
 .sl-inline-link span {
-  margin-left: 6px;
+  margin-left: calc(6px * var(--preference-spacing, 1));
 }
 
 /* HANGOUT PAGE */
 
 .sl-hangout-panel {
   max-width: 700px;
-  margin-top: 5px;
-  padding: 35px;
+  margin-top: calc(5px * var(--preference-spacing, 1));
+  padding: calc(35px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 22px;
   background: var(--surface);
 }
 
 .sl-hangout-panel h2 {
-  margin-top: 20px;
-  font-size: 25px;
+  margin-top: calc(20px * var(--preference-spacing, 1));
+  font-size: 1.5625rem;
   letter-spacing: -.8px;
 }
 
 .sl-hangout-panel p {
   max-width: 500px;
-  margin-top: 10px;
+  margin-top: calc(10px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.9;
 }
 
 .sl-hangout-panel .primary-button {
-  margin-top: 22px;
+  margin-top: calc(22px * var(--preference-spacing, 1));
   border: 0;
   cursor: pointer;
 }
@@ -470,29 +470,29 @@
 /* TOOL PAGE HEADER */
 
 .sl-inner-heading {
-  padding-bottom: 10px;
+  padding-bottom: calc(10px * var(--preference-spacing, 1));
 }
 
 .sl-inner-heading h1 {
-  margin-top: 17px;
-  font-size: clamp(34px, 4vw, 48px);
+  margin-top: calc(17px * var(--preference-spacing, 1));
+  font-size: clamp(2.125rem, 4vw, 3rem);
   letter-spacing: -2px;
 }
 
 .sl-back-link {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   transition: color .2s ease;
 }
 
 .sl-back-link:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .sl-tool-section {
   width: min(100% - 70px, 1130px);
-  padding: 15px 0 0;
+  padding: calc(15px * var(--preference-spacing, 1)) 0 0;
   border-top: 0;
 }
 
@@ -505,11 +505,11 @@
 
 .sl-footer {
   min-height: 82px;
-  padding: 20px max(5%, calc((100% - 1130px) / 2));
+  padding: calc(20px * var(--preference-spacing, 1)) max(5%, calc((100% - 1130px) / 2));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: calc(20px * var(--preference-spacing, 1));
   border-top: 1px solid var(--border);
   background: var(--surface);
 }
@@ -517,13 +517,13 @@
 .sl-footer nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 22px;
+  gap: calc(22px * var(--preference-spacing, 1));
 }
 
 .sl-footer nav button,
 .sl-footer > span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 600;
 }
 
@@ -532,7 +532,7 @@
 }
 
 .sl-footer nav button:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* KEYBOARD ACCESSIBILITY */
@@ -555,8 +555,8 @@
 @media (max-width: 850px) {
   .sl-home-hero {
     grid-template-columns: 1fr;
-    gap: 30px;
-    padding-top: 48px;
+    gap: calc(30px * var(--preference-spacing, 1));
+    padding-top: calc(48px * var(--preference-spacing, 1));
   }
 
   .sl-home-copy {
@@ -584,12 +584,12 @@
 
 @media (max-width: 600px) {
   .sl-navbar {
-    padding: 13px 20px;
-    gap: 13px;
+    padding: calc(13px * var(--preference-spacing, 1)) calc(20px * var(--preference-spacing, 1));
+    gap: calc(13px * var(--preference-spacing, 1));
   }
 
   .sl-logo-button {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 
   .sl-nav-links {
@@ -597,9 +597,9 @@
     width: 100%;
     margin: 0;
     justify-content: flex-start;
-    gap: 22px;
+    gap: calc(22px * var(--preference-spacing, 1));
     overflow-x: auto;
-    padding: 7px 0 3px;
+    padding: calc(7px * var(--preference-spacing, 1)) 0 calc(3px * var(--preference-spacing, 1));
     scrollbar-width: none;
   }
 
@@ -610,14 +610,14 @@
   .sl-nav-links button {
     flex-shrink: 0;
     white-space: nowrap;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   .sl-header-cta {
     margin-left: auto;
     min-height: 35px;
-    padding: 0 12px;
-    font-size: 10px;
+    padding: 0 calc(12px * var(--preference-spacing, 1));
+    font-size: 0.625rem;
   }
 
   .sl-home-hero,
@@ -632,21 +632,21 @@
 
   .sl-home-hero {
     min-height: 0;
-    padding: 43px 0 38px;
-    gap: 28px;
+    padding: calc(43px * var(--preference-spacing, 1)) 0 calc(38px * var(--preference-spacing, 1));
+    gap: calc(28px * var(--preference-spacing, 1));
   }
 
   .sl-home-copy h1 {
-    font-size: clamp(43px, 12vw, 58px);
+    font-size: clamp(2.6875rem, 12vw, 3.625rem);
     letter-spacing: -2.7px;
   }
 
   .sl-home-copy p {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 
   .sl-home-actions {
-    gap: 18px;
+    gap: calc(18px * var(--preference-spacing, 1));
   }
 
   .sl-home-art {
@@ -660,59 +660,59 @@
   }
 
   .sl-sound-disc span {
-    font-size: 88px;
+    font-size: 5.5rem;
   }
 
   .sl-floating-note {
-    font-size: 30px;
+    font-size: 1.875rem;
   }
 
   .note-two {
-    font-size: 38px;
+    font-size: 2.375rem;
   }
 
   .note-three {
-    font-size: 25px;
+    font-size: 1.5625rem;
   }
 
   .sl-home-explore {
-    padding-bottom: 42px;
+    padding-bottom: calc(42px * var(--preference-spacing, 1));
   }
 
   .sl-category-grid {
-    gap: 10px;
+    gap: calc(10px * var(--preference-spacing, 1));
   }
 
   .sl-category-card {
     min-height: 185px;
-    padding: 16px;
+    padding: calc(16px * var(--preference-spacing, 1));
   }
 
   .sl-card-title {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 
   .sl-card-copy {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
 
   .sl-feature-strip {
-    margin-bottom: 45px;
-    padding: 22px;
+    margin-bottom: calc(45px * var(--preference-spacing, 1));
+    padding: calc(22px * var(--preference-spacing, 1));
     align-items: flex-start;
     flex-direction: column;
   }
 
   .sl-inner-page {
-    padding: 35px 0 55px;
+    padding: calc(35px * var(--preference-spacing, 1)) 0 calc(55px * var(--preference-spacing, 1));
   }
 
   .sl-page-intro {
-    padding-top: 12px;
+    padding-top: calc(12px * var(--preference-spacing, 1));
   }
 
   .sl-page-intro h1 {
-    font-size: 39px;
+    font-size: 2.4375rem;
     letter-spacing: -1.8px;
   }
 
@@ -729,14 +729,14 @@
   }
 
   .sl-footer {
-    padding: 22px 20px;
+    padding: calc(22px * var(--preference-spacing, 1)) calc(20px * var(--preference-spacing, 1));
     flex-wrap: wrap;
   }
 
   .sl-footer nav {
     order: 3;
     width: 100%;
-    gap: 17px;
+    gap: calc(17px * var(--preference-spacing, 1));
   }
 
   .sl-footer > span {

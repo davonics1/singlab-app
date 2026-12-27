@@ -1,6 +1,11 @@
 
-import { readPreferences } from './settings/preferences'
-import { useEffect, useState } from 'react'
+import {
+  PREFERENCES_CHANGED_EVENT,
+  PREFERENCES_STORAGE_KEY,
+  applyPreferencesToDocument,
+  readPreferences
+} from './settings/preferences'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { setInstrumentOutputVolume } from './audio/audioEngine'
 import useKeyFinder from './features/key-finder/useKeyFinder'
@@ -83,8 +88,59 @@ function App() {
     formatKeyTime
   } = useKeyFinder()
 
+  // Apply saved appearance/audio preferences before first paint so the
+  // whole app (not just the Settings page) starts with the user's choices.
+  useLayoutEffect(() => {
+    const preferences = readPreferences()
+    applyPreferencesToDocument(preferences)
+    setInstrumentOutputVolume(preferences.playbackVolume / 100)
+  }, [])
+
   useEffect(() => {
-    setInstrumentOutputVolume(readPreferences().playbackVolume / 100)
+    const applyPlaybackVolume = volume => {
+      const safeVolume = Math.min(1, Math.max(0, Number(volume) || 0))
+      setInstrumentOutputVolume(safeVolume)
+      document.querySelectorAll('audio').forEach(element => {
+        try {
+          element.volume = safeVolume
+        } catch {
+          // A media element may be detached or restricted; ignore it.
+        }
+      })
+    }
+
+    const handlePreferencesChanged = event => {
+      const preferences = event.detail || readPreferences()
+      applyPreferencesToDocument(preferences)
+      applyPlaybackVolume(preferences.playbackVolume / 100)
+    }
+
+    const handleStorage = event => {
+      if (event.key !== PREFERENCES_STORAGE_KEY) return
+      handlePreferencesChanged({ detail: readPreferences() })
+    }
+
+    // Covers media elements created after a preference change (My Music,
+    // Academy recordings, Chord Finder previews, …) as they start playing.
+    const handlePlay = event => {
+      const element = event.target
+      if (!(element instanceof HTMLMediaElement)) return
+      try {
+        element.volume = readPreferences().playbackVolume / 100
+      } catch {
+        // Ignore detached/restricted media elements.
+      }
+    }
+
+    window.addEventListener(PREFERENCES_CHANGED_EVENT, handlePreferencesChanged)
+    window.addEventListener('storage', handleStorage)
+    window.addEventListener('play', handlePlay, true)
+
+    return () => {
+      window.removeEventListener(PREFERENCES_CHANGED_EVENT, handlePreferencesChanged)
+      window.removeEventListener('storage', handleStorage)
+      window.removeEventListener('play', handlePlay, true)
+    }
   }, [])
 
   useEffect(() => {

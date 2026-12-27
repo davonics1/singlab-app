@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { getPlaybackVolume } from '../../../settings/preferences'
 
 export default function useRhythmEngine() {
   const contextRef = useRef(null)
@@ -68,6 +69,8 @@ export default function useRhythmEngine() {
     nextTimeRef.current = context.currentTime + 0.08
 
     const scheduleClick = (time, beat, subdivision) => {
+      const playbackVolume = getPlaybackVolume()
+
       const settings = settingsRef.current
       const isAccent = subdivision === 0 && (
         settings.accents.length
@@ -81,7 +84,10 @@ export default function useRhythmEngine() {
       oscillator.frequency.value = isAccent ? 1200 : subdivision === 0 ? 850 : 620
 
       gain.gain.setValueAtTime(0.0001, time)
-      gain.gain.exponentialRampToValueAtTime(isAccent ? 0.65 : 0.35, time + 0.004)
+      gain.gain.exponentialRampToValueAtTime(
+        Math.max(0.0001, (isAccent ? 0.65 : 0.35) * playbackVolume),
+        time + 0.004
+      )
       gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.045)
       oscillator.connect(gain)
       gain.connect(context.destination)

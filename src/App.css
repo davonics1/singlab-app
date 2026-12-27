@@ -78,7 +78,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 25px;
+  gap: calc(25px * var(--preference-spacing, 1));
   background: rgba(17, 22, 19, 0.96);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(15px);
@@ -87,7 +87,7 @@ select:focus-visible {
 .logo {
   display: inline-flex;
   align-items: center;
-  font-size: 21px;
+  font-size: 1.3125rem;
   font-weight: 800;
   letter-spacing: -0.8px;
 }
@@ -95,19 +95,19 @@ select:focus-visible {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: calc(30px * var(--preference-spacing, 1));
 }
 
 .nav-links a {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
   transition: color 0.2s ease;
 }
 
 .nav-links a:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ========================================
@@ -132,29 +132,29 @@ main {
 .studio-section,
 .chord-section,
 .note-guide-section {
-  padding: 55px 35px;
+  padding: calc(55px * var(--preference-spacing, 1)) calc(35px * var(--preference-spacing, 1));
   border-top: 1px solid var(--border);
 }
 
 .section-heading {
-  margin-bottom: 25px;
+  margin-bottom: calc(25px * var(--preference-spacing, 1));
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px;
+  gap: calc(20px * var(--preference-spacing, 1));
 }
 
 .eyebrow {
   display: inline-block;
-  color: var(--accent);
-  font-size: 10px;
+  color: var(--accent-text);
+  font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: 1.5px;
 }
 
 .section-heading h2 {
-  margin-top: 8px;
-  font-size: clamp(26px, 3.5vw, 35px);
+  margin-top: calc(8px * var(--preference-spacing, 1));
+  font-size: clamp(1.625rem, 3.5vw, 2.1875rem);
   font-weight: 800;
   letter-spacing: -1.4px;
 }
@@ -169,8 +169,8 @@ main {
 
 .note-guide-section {
   min-height: 180px;
-  padding-top: 55px;
-  padding-bottom: 55px;
+  padding-top: calc(55px * var(--preference-spacing, 1));
+  padding-bottom: calc(55px * var(--preference-spacing, 1));
 }
 
 /* ========================================
@@ -179,7 +179,7 @@ main {
 
 .footer {
   min-height: 70px;
-  padding: 18px 20px;
+  padding: calc(18px * var(--preference-spacing, 1)) calc(20px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -209,7 +209,7 @@ main {
 .iw-workspace {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: calc(24px * var(--preference-spacing, 1));
   width: 100%;
 }
 
@@ -218,10 +218,10 @@ main {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 18px;
-  padding: 18px;
-  background: #171f1b;
-  border: 1px solid #29352d;
+  gap: calc(18px * var(--preference-spacing, 1));
+  padding: calc(18px * var(--preference-spacing, 1));
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 14px;
 }
 
@@ -229,26 +229,26 @@ main {
 .iw-control {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: calc(12px * var(--preference-spacing, 1));
 }
 
 .iw-control {
-  color: #a0ada4;
-  font-size: 13px;
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
 
 .iw-control strong {
-  color: #f1f5ef;
+  color: var(--text);
 }
 
 .iw-control select,
 .iw-stepper,
 .iw-toggle {
-  background: #1d2822;
-  color: #f1f5ef;
+  background: var(--surface-soft);
+  color: var(--text);
   border: 1px solid #35443a;
   border-radius: 8px;
-  padding: 9px 12px;
+  padding: calc(9px * var(--preference-spacing, 1)) calc(12px * var(--preference-spacing, 1));
 }
 
 .iw-toggle {
@@ -256,21 +256,21 @@ main {
 }
 
 .iw-toggle.active {
-  border-color: #c7f36b;
-  color: #c7f36b;
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 .iw-stepper {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: calc(16px * var(--preference-spacing, 1));
 }
 
 .iw-stepper button {
   background: transparent;
   border: 0;
-  color: #c7f36b;
-  font-size: 20px;
+  color: var(--accent-text);
+  font-size: 1.25rem;
   cursor: pointer;
 }
 
@@ -283,25 +283,25 @@ main {
   min-width: 160px;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: calc(8px * var(--preference-spacing, 1));
 }
 
 .iw-volume label {
   display: flex;
   justify-content: space-between;
   width: 100%;
-  gap: 12px;
+  gap: calc(12px * var(--preference-spacing, 1));
 }
 
 .iw-volume input {
   width: 100%;
-  accent-color: #c7f36b;
+  accent-color: var(--accent);
 }
 
 .iw-instrument-panel {
-  padding: 24px;
-  background: #171f1b;
-  border: 1px solid #29352d;
+  padding: calc(24px * var(--preference-spacing, 1));
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -310,42 +310,42 @@ main {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 28px;
+  gap: calc(16px * var(--preference-spacing, 1));
+  margin-bottom: calc(28px * var(--preference-spacing, 1));
 }
 
 .iw-panel-heading h2 {
-  margin: 8px 0;
-  color: #f1f5ef;
+  margin: calc(8px * var(--preference-spacing, 1)) 0;
+  color: var(--text);
 }
 
 .iw-panel-heading p {
   margin: 0;
-  color: #a0ada4;
-  font-size: 14px;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .iw-live-indicator {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 11px;
+  gap: calc(7px * var(--preference-spacing, 1));
+  font-size: 0.6875rem;
   letter-spacing: 1px;
-  color: #a0ada4;
+  color: var(--muted);
 }
 
 .iw-live-indicator span {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #c7f36b;
+  background: var(--accent);
 }
 
 .iw-piano-scroll,
 .iw-guitar-scroll {
   width: 100%;
   overflow-x: auto;
-  padding-bottom: 12px;
+  padding-bottom: calc(12px * var(--preference-spacing, 1));
 }
 
 .iw-piano {
@@ -354,7 +354,7 @@ main {
   width: max-content;
   height: 210px;
   background: #0b100d;
-  padding: 8px;
+  padding: calc(8px * var(--preference-spacing, 1));
   border-radius: 10px;
 }
 
@@ -376,8 +376,8 @@ main {
   background: #202a24;
   height: 120px;
   flex-basis: 28px;
-  margin-left: -14px;
-  margin-right: -14px;
+  margin-left: calc(-14px * var(--preference-spacing, 1));
+  margin-right: calc(-14px * var(--preference-spacing, 1));
   z-index: 2;
   border-color: #080c09;
 }
@@ -387,25 +387,25 @@ main {
   bottom: 8px;
   left: 0;
   right: 0;
-  font-size: 9px;
+  font-size: 0.5625rem;
   text-align: center;
   color: #26332a;
   pointer-events: none;
 }
 
 .iw-piano-key.black .iw-key-label {
-  color: #f1f5ef;
+  color: var(--text);
   bottom: 6px;
 }
 
 .iw-piano-key:active,
 .iw-fret:active {
-  background: #c7f36b;
+  background: var(--accent);
 }
 
 .iw-guitar {
   min-width: 850px;
-  padding: 12px;
+  padding: calc(12px * var(--preference-spacing, 1));
   background: #202b24;
   border-radius: 10px;
 }
@@ -417,9 +417,9 @@ main {
 }
 
 .iw-fret-numbers {
-  margin-bottom: 10px;
-  color: #a0ada4;
-  font-size: 11px;
+  margin-bottom: calc(10px * var(--preference-spacing, 1));
+  color: var(--muted);
+  font-size: 0.6875rem;
   text-align: center;
 }
 
@@ -443,7 +443,7 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #c7f36b;
+  color: var(--accent-text);
   font-weight: 700;
   z-index: 1;
 }
@@ -454,9 +454,9 @@ main {
   background: transparent;
   border: 0;
   border-right: 2px solid #69776c;
-  color: #f1f5ef;
+  color: var(--text);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .iw-fret:first-of-type {
@@ -475,8 +475,8 @@ main {
 }
 
 .iw-hint {
-  color: #a0ada4;
-  font-size: 13px;
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
 
 @media (max-width: 700px) {
@@ -491,7 +491,7 @@ main {
   }
 
   .iw-instrument-panel {
-    padding: 16px;
+    padding: calc(16px * var(--preference-spacing, 1));
   }
 
   .iw-panel-heading {
@@ -504,8 +504,8 @@ main {
 
   .iw-piano-key.black {
     flex-basis: 24px;
-    margin-left: -12px;
-    margin-right: -12px;
+    margin-left: calc(-12px * var(--preference-spacing, 1));
+    margin-right: calc(-12px * var(--preference-spacing, 1));
   }
 }
 
@@ -514,9 +514,9 @@ main {
 ======================================== */
 
 .iw-recording-panel {
-  margin-top: 22px;
-  padding: 22px;
-  background: #171f1b;
+  margin-top: calc(22px * var(--preference-spacing, 1));
+  padding: calc(22px * var(--preference-spacing, 1));
+  background: var(--surface);
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 16px;
 }
@@ -525,31 +525,31 @@ main {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 22px;
+  gap: calc(16px * var(--preference-spacing, 1));
+  margin-bottom: calc(22px * var(--preference-spacing, 1));
 }
 
 .iw-recording-heading h3 {
-  margin: 7px 0;
-  color: #f1f5ef;
-  font-size: 18px;
+  margin: calc(7px * var(--preference-spacing, 1)) 0;
+  color: var(--text);
+  font-size: 1.125rem;
 }
 
 .iw-recording-heading p,
 .iw-recording-hint {
   margin: 0;
-  color: #a0ada4;
-  font-size: 13px;
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
 
 .iw-recording-status {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 10px;
+  gap: calc(7px * var(--preference-spacing, 1));
+  font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #a0ada4;
+  color: var(--muted);
   white-space: nowrap;
 }
 
@@ -570,11 +570,11 @@ main {
 }
 
 .iw-recording-status.ready {
-  color: #c7f36b;
+  color: var(--accent-text);
 }
 
 .iw-recording-status.ready span {
-  background: #c7f36b;
+  background: var(--accent);
 }
 
 @keyframes iw-record-pulse {
@@ -587,24 +587,24 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: calc(20px * var(--preference-spacing, 1));
   flex-wrap: wrap;
 }
 
 .iw-recording-timer {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: calc(4px * var(--preference-spacing, 1));
 }
 
 .iw-recording-timer span {
-  color: #a0ada4;
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 
 .iw-recording-timer strong {
-  color: #f1f5ef;
-  font-size: 27px;
+  color: var(--text);
+  font-size: 1.6875rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -612,15 +612,15 @@ main {
 .iw-recording-buttons {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: calc(9px * var(--preference-spacing, 1));
   flex-wrap: wrap;
 }
 
 .iw-recording-buttons button {
   min-height: 39px;
-  padding: 0 14px;
+  padding: 0 calc(14px * var(--preference-spacing, 1));
   border-radius: 9px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   transition: opacity 0.2s, background 0.2s;
@@ -629,10 +629,10 @@ main {
 .iw-record-button {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(8px * var(--preference-spacing, 1));
   color: #171f1b;
-  background: #c7f36b;
-  border: 1px solid #c7f36b;
+  background: var(--accent);
+  border: 1px solid var(--accent);
 }
 
 .iw-record-button span {
@@ -645,7 +645,7 @@ main {
 .iw-stop-button {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(8px * var(--preference-spacing, 1));
   color: white;
   background: #a63e3e;
   border: 1px solid #a63e3e;
@@ -659,9 +659,9 @@ main {
 }
 
 .iw-secondary-button {
-  color: #f1f5ef;
-  background: #25312a;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
 }
 
 .iw-recording-buttons button:hover:not(:disabled) {
@@ -674,14 +674,14 @@ main {
 }
 
 .iw-recording-hint {
-  margin-top: 17px;
+  margin-top: calc(17px * var(--preference-spacing, 1));
   line-height: 1.5;
 }
 
 .iw-recording-error {
-  margin: 12px 0 0;
+  margin: calc(12px * var(--preference-spacing, 1)) 0 0;
   color: #ff8585;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .iw-hidden-audio {
@@ -690,7 +690,7 @@ main {
 
 @media (max-width: 600px) {
   .iw-recording-panel {
-    padding: 16px;
+    padding: calc(16px * var(--preference-spacing, 1));
   }
 
   .iw-recording-controls {

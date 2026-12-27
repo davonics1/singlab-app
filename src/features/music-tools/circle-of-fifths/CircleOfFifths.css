@@ -2,12 +2,12 @@
 .circle-of-fifths {
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: calc(26px * var(--preference-spacing, 1));
   width: 100%;
 }
 
 .circle-of-fifths-intro h2 {
-  margin: 8px 0;
+  margin: calc(8px * var(--preference-spacing, 1)) 0;
   font-size: clamp(1.5rem, 3vw, 2rem);
 }
 
@@ -22,13 +22,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(250px, 0.8fr);
   align-items: center;
-  gap: 24px;
+  gap: calc(24px * var(--preference-spacing, 1));
 }
 
 .circle-visual,
 .circle-key-details,
 .circle-scale-section {
-  padding: 24px;
+  padding: calc(24px * var(--preference-spacing, 1));
   background: var(--surface, #171f1b);
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 16px;
@@ -58,8 +58,8 @@
   justify-content: center;
   width: 68px;
   height: 68px;
-  padding: 4px;
-  color: var(--text, #f1f5ef);
+  padding: calc(4px * var(--preference-spacing, 1));
+  color: #f1f5ef;
   background: #26332b;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 50%;
@@ -74,7 +74,7 @@
 }
 
 .circle-key span {
-  margin-top: 2px;
+  margin-top: calc(2px * var(--preference-spacing, 1));
   color: var(--text-muted, #a0ada4);
   font-size: 0.7rem;
 }
@@ -85,8 +85,8 @@
 
 .circle-key.selected {
   color: #111613;
-  background: var(--accent, #c7f36b);
-  border-color: var(--accent, #c7f36b);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .circle-key.selected span {
@@ -117,26 +117,26 @@
 }
 
 .circle-centre strong {
-  margin-top: 5px;
-  color: var(--accent, #c7f36b);
+  margin-top: calc(5px * var(--preference-spacing, 1));
+  color: var(--accent-text);
   font-size: 1.7rem;
 }
 
 .circle-hint {
-  margin: 20px 0 0;
+  margin: calc(20px * var(--preference-spacing, 1)) 0 0;
   color: var(--text-muted, #a0ada4);
   font-size: 0.85rem;
   text-align: center;
 }
 
 .circle-key-details h2 {
-  margin: 12px 0;
-  color: var(--accent, #c7f36b);
+  margin: calc(12px * var(--preference-spacing, 1)) 0;
+  color: var(--accent-text);
   font-size: 1.9rem;
 }
 
 .circle-relative {
-  margin-bottom: 22px;
+  margin-bottom: calc(22px * var(--preference-spacing, 1));
 }
 
 .circle-relative strong {
@@ -146,13 +146,13 @@
 .circle-related-keys {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: calc(12px * var(--preference-spacing, 1));
 }
 
 .circle-related-keys > div {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: calc(10px * var(--preference-spacing, 1));
 }
 
 .circle-related-keys span,
@@ -164,7 +164,7 @@
 .circle-related-keys button,
 .circle-octave-control select {
   min-height: 42px;
-  padding: 9px 12px;
+  padding: calc(9px * var(--preference-spacing, 1)) calc(12px * var(--preference-spacing, 1));
   color: var(--text, #f1f5ef);
   background: var(--surface-soft, #1d2822);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -175,33 +175,33 @@
 .circle-octave-control {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 24px;
+  gap: calc(8px * var(--preference-spacing, 1));
+  margin-top: calc(24px * var(--preference-spacing, 1));
 }
 
 .circle-scale-section {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: calc(20px * var(--preference-spacing, 1));
 }
 
 .circle-scale-section h3 {
-  margin: 0 0 6px;
+  margin: 0 0 calc(6px * var(--preference-spacing, 1));
 }
 
 .circle-scale-notes {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 10px;
+  gap: calc(10px * var(--preference-spacing, 1));
 }
 
 .circle-scale-notes button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: calc(8px * var(--preference-spacing, 1));
   min-width: 0;
-  padding: 14px 6px;
+  padding: calc(14px * var(--preference-spacing, 1)) calc(6px * var(--preference-spacing, 1));
   color: var(--text, #f1f5ef);
   background: var(--surface-soft, #1d2822);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -215,20 +215,20 @@
 }
 
 .circle-scale-notes button strong {
-  color: var(--accent, #c7f36b);
+  color: var(--accent-text);
   font-size: 1.1rem;
 }
 
 .circle-playback-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: calc(12px * var(--preference-spacing, 1));
 }
 
 .circle-playback-buttons button {
-  padding: 12px 18px;
+  padding: calc(12px * var(--preference-spacing, 1)) calc(18px * var(--preference-spacing, 1));
   color: #111613;
-  background: var(--accent, #c7f36b);
+  background: var(--accent);
   border: none;
   border-radius: 8px;
   font-weight: 600;
@@ -249,11 +249,11 @@
   }
 
   .circle-scale-notes {
-    gap: 5px;
+    gap: calc(5px * var(--preference-spacing, 1));
   }
 
   .circle-scale-notes button {
-    padding: 12px 3px;
+    padding: calc(12px * var(--preference-spacing, 1)) calc(3px * var(--preference-spacing, 1));
   }
 
   .circle-scale-notes button strong {
@@ -265,7 +265,7 @@
   .circle-visual,
   .circle-key-details,
   .circle-scale-section {
-    padding: 16px;
+    padding: calc(16px * var(--preference-spacing, 1));
   }
 
   .circle-key {

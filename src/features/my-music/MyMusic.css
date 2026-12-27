@@ -5,11 +5,11 @@
 
 .mm-eyebrow {
   display: inline-block;
-  color: var(--accent, #c7f36b);
-  font-size: 11px;
+  color: var(--accent-text);
+  font-size: 0.6875rem;
   font-weight: 750;
   letter-spacing: 1.5px;
-  margin-bottom: 10px;
+  margin-bottom: calc(10px * var(--preference-spacing, 1));
 }
 
 .mm-upload-card,
@@ -17,29 +17,29 @@
   background: var(--surface, #171f1b);
   border: 1px solid var(--border, #2d3931);
   border-radius: var(--radius, 18px);
-  padding: 22px;
+  padding: calc(22px * var(--preference-spacing, 1));
 }
 
 .mm-upload-card h2,
 .mm-list-heading h2 {
-  font-size: clamp(21px, 3vw, 27px);
+  font-size: clamp(1.3125rem, 3vw, 1.6875rem);
   line-height: 1.2;
-  margin: 0 0 8px;
+  margin: 0 0 calc(8px * var(--preference-spacing, 1));
 }
 
 .mm-upload-card p,
 .mm-muted {
   color: var(--muted, #a0ada4);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 
 .mm-field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  margin: 14px 0;
-  font-size: 13px;
+  gap: calc(7px * var(--preference-spacing, 1));
+  margin: calc(14px * var(--preference-spacing, 1)) 0;
+  font-size: 0.8125rem;
   font-weight: 650;
 }
 
@@ -57,8 +57,8 @@
   border-radius: 10px;
   color: var(--text, #f1f5ef);
   font: inherit;
-  font-size: 14px;
-  padding: 10px 12px;
+  font-size: 0.875rem;
+  padding: calc(10px * var(--preference-spacing, 1)) calc(12px * var(--preference-spacing, 1));
   width: 100%;
 }
 
@@ -69,18 +69,18 @@
 .mm-form-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 16px;
+  gap: calc(16px * var(--preference-spacing, 1));
 }
 
 .mm-file-list {
   color: var(--text, #f1f5ef);
-  font-size: 13px;
+  font-size: 0.8125rem;
   overflow-wrap: anywhere;
 }
 
 .mm-progress-wrap {
-  margin: 16px 0;
-  font-size: 13px;
+  margin: calc(16px * var(--preference-spacing, 1)) 0;
+  font-size: 0.8125rem;
   color: var(--muted, #a0ada4);
 }
 
@@ -89,43 +89,43 @@
   border: 1px solid var(--border, #2d3931);
   border-radius: 999px;
   height: 10px;
-  margin-bottom: 8px;
+  margin-bottom: calc(8px * var(--preference-spacing, 1));
   overflow: hidden;
 }
 
 .mm-progress-fill {
-  background: var(--accent, #c7f36b);
+  background: var(--accent);
   height: 100%;
   transition: width 0.2s ease;
 }
 
 .mm-success {
-  color: var(--accent, #c7f36b);
-  font-size: 14px;
+  color: var(--accent-text);
+  font-size: 0.875rem;
   font-weight: 650;
 }
 
 .mm-errors,
 .mm-error {
   color: var(--danger, #e47777);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 
 .mm-errors p {
-  margin: 6px 0;
+  margin: calc(6px * var(--preference-spacing, 1)) 0;
 }
 
 .mm-primary-button {
-  background: var(--accent, #c7f36b);
+  background: var(--accent);
   border: 0;
   border-radius: 999px;
   color: #111613;
   cursor: pointer;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 750;
-  padding: 11px 20px;
+  padding: calc(11px * var(--preference-spacing, 1)) calc(20px * var(--preference-spacing, 1));
   text-decoration: none;
 }
 
@@ -141,9 +141,9 @@
   color: var(--text, #f1f5ef);
   cursor: pointer;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 650;
-  padding: 10px 18px;
+  padding: calc(10px * var(--preference-spacing, 1)) calc(18px * var(--preference-spacing, 1));
   text-decoration: none;
 }
 
@@ -154,28 +154,28 @@
   color: var(--danger, #e47777);
   cursor: pointer;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
-  padding: 10px 18px;
+  padding: calc(10px * var(--preference-spacing, 1)) calc(18px * var(--preference-spacing, 1));
 }
 
 .mm-list-section {
-  margin-top: 34px;
+  margin-top: calc(34px * var(--preference-spacing, 1));
 }
 
 .mm-list-heading {
   align-items: end;
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
+  gap: calc(18px * var(--preference-spacing, 1));
   justify-content: space-between;
-  margin-bottom: 18px;
+  margin-bottom: calc(18px * var(--preference-spacing, 1));
 }
 
 .mm-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: calc(10px * var(--preference-spacing, 1));
 }
 
 .mm-filters input {
@@ -190,7 +190,7 @@
 .mm-items {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: calc(14px * var(--preference-spacing, 1));
   list-style: none;
   margin: 0;
   padding: 0;
@@ -200,11 +200,11 @@
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: calc(10px * var(--preference-spacing, 1));
 }
 
 .mm-item-title-row h3 {
-  font-size: 18px;
+  font-size: 1.125rem;
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -214,38 +214,38 @@
   border: 1px solid var(--border, #2d3931);
   border-radius: 999px;
   color: var(--muted, #a0ada4);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.4px;
-  padding: 3px 10px;
+  padding: calc(3px * var(--preference-spacing, 1)) calc(10px * var(--preference-spacing, 1));
 }
 
 .mm-kind-badge {
-  color: var(--accent, #c7f36b);
+  color: var(--accent-text);
 }
 
 .mm-meta {
   color: var(--muted, #a0ada4);
-  font-size: 13px;
-  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  margin: calc(8px * var(--preference-spacing, 1)) 0 0;
 }
 
 .mm-description {
-  margin: 10px 0 0;
-  font-size: 14px;
+  margin: calc(10px * var(--preference-spacing, 1)) 0 0;
+  font-size: 0.875rem;
   line-height: 1.55;
 }
 
 .mm-notes {
   color: var(--muted, #a0ada4);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.55;
-  margin: 6px 0 0;
+  margin: calc(6px * var(--preference-spacing, 1)) 0 0;
   white-space: pre-wrap;
 }
 
 .mm-player {
-  margin-top: 14px;
+  margin-top: calc(14px * var(--preference-spacing, 1));
 }
 
 .mm-player audio {
@@ -262,21 +262,21 @@
 .mm-item-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
+  gap: calc(10px * var(--preference-spacing, 1));
+  margin-top: calc(16px * var(--preference-spacing, 1));
 }
 
 .mm-edit-form {
-  margin-top: 14px;
+  margin-top: calc(14px * var(--preference-spacing, 1));
 }
 
 .mm-save-recording {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: calc(12px * var(--preference-spacing, 1));
   justify-content: center;
-  margin-top: 14px;
+  margin-top: calc(14px * var(--preference-spacing, 1));
 }
 
 .mm-save-recording .mm-error {

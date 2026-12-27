@@ -6,7 +6,7 @@
   width: 100%;
   height: 220px;
   overflow: hidden;
-  background: #111613;
+  background: var(--page);
   border-radius: 10px;
   padding: 0;
   box-sizing: border-box;
@@ -52,7 +52,7 @@
 }
 
 .sl-organ-key.white.playing {
-  background: #c7f36b;
+  background: var(--accent);
 }
 
 .sl-organ-key.black.playing {
@@ -61,6 +61,6 @@
 }
 
 .sl-organ-key:focus-visible {
-  outline: 2px solid #c7f36b;
+  outline: 2px solid var(--accent);
   outline-offset: -3px;
 }

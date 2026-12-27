@@ -3,17 +3,17 @@
 ======================================== */
 
 .key-section {
-  padding-top: 38px;
-  padding-bottom: 38px;
+  padding-top: calc(38px * var(--preference-spacing, 1));
+  padding-bottom: calc(38px * var(--preference-spacing, 1));
 }
 
 .find-key-card {
   min-height: 190px;
-  padding: 25px 32px;
+  padding: calc(25px * var(--preference-spacing, 1)) calc(32px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 30px;
+  gap: calc(30px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 22px;
   background: var(--surface);
@@ -25,32 +25,32 @@
 }
 
 .key-controls h2 {
-  margin-top: 8px;
-  font-size: 26px;
+  margin-top: calc(8px * var(--preference-spacing, 1));
+  font-size: 1.625rem;
   font-weight: 800;
   letter-spacing: -1px;
 }
 
 .key-controls p {
-  margin-top: 7px;
+  margin-top: calc(7px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.7;
 }
 
 .find-key-button {
   min-height: 45px;
-  margin-top: 17px;
-  padding: 0 22px;
+  margin-top: calc(17px * var(--preference-spacing, 1));
+  padding: 0 calc(22px * var(--preference-spacing, 1));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: calc(10px * var(--preference-spacing, 1));
   border: none;
   border-radius: 30px;
   background: var(--accent);
   color: #111613;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   transition: background 0.2s ease, transform 0.2s ease;
 }
@@ -73,9 +73,9 @@
 
 .key-recording-time {
   display: block;
-  margin-top: 12px;
+  margin-top: calc(12px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -89,7 +89,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: calc(5px * var(--preference-spacing, 1));
   border: 1px solid #718b4d70;
   border-radius: 50%;
   background:
@@ -101,14 +101,14 @@
 
 .orb-label {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 0.5625rem;
   font-weight: 800;
   letter-spacing: 1.5px;
 }
 
 .key-result-orb strong {
-  color: var(--accent);
-  font-size: 42px;
+  color: var(--accent-text);
+  font-size: 2.625rem;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -1.5px;
@@ -116,86 +116,86 @@
 
 .orb-mode {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 600;
 }
 
 .key-result-orb.is-listening {
   border-color: var(--accent);
-  box-shadow: 0 0 0 5px #c7f36b12;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 7.1%, transparent);
   animation: listening-pulse 2s ease-in-out infinite;
 }
 
 .key-result-orb.is-listening .orb-label {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .key-result-orb.has-result {
-  border-color: #a8d64e;
-  box-shadow: 0 0 20px #c7f36b12;
+  border-color: var(--accent-dark);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 7.1%, transparent);
 }
 
 @keyframes listening-pulse {
   0%, 100% {
-    box-shadow: 0 0 0 4px #c7f36b0d;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 5.1%, transparent);
   }
 
   50% {
-    box-shadow: 0 0 0 9px #c7f36b1c;
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 11%, transparent);
   }
 }
 
 .key-error {
   max-width: 360px;
-  margin-top: 12px;
+  margin-top: calc(12px * var(--preference-spacing, 1));
   color: var(--danger);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.6;
 }
 
 .key-message {
   max-width: 360px;
-  margin-top: 12px;
+  margin-top: calc(12px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.6;
 }
 
 .key-confidence {
   display: inline-block;
-  margin-top: 12px;
-  padding: 4px 10px;
-  border: 1px solid #a8d64e55;
+  margin-top: calc(12px * var(--preference-spacing, 1));
+  padding: calc(4px * var(--preference-spacing, 1)) calc(10px * var(--preference-spacing, 1));
+  border: 1px solid color-mix(in srgb, var(--accent-dark) 33%, transparent);
   border-radius: 999px;
-  color: var(--accent);
-  font-size: 10px;
+  color: var(--accent-text);
+  font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: 0.4px;
 }
 
 .key-alternatives {
-  margin-top: 12px;
+  margin-top: calc(12px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.6;
 }
 
 .key-alternatives ul {
-  margin: 4px 0 0;
-  padding-left: 16px;
+  margin: calc(4px * var(--preference-spacing, 1)) 0 0;
+  padding-left: calc(16px * var(--preference-spacing, 1));
 }
 
 .key-analysis-progress {
   max-width: 360px;
-  margin-top: 14px;
+  margin-top: calc(14px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.6;
 }
 
 .key-progress-track {
   height: 6px;
-  margin-bottom: 8px;
+  margin-bottom: calc(8px * var(--preference-spacing, 1));
   overflow: hidden;
   border-radius: 999px;
   background: var(--surface-soft);
@@ -209,13 +209,13 @@
 }
 
 .key-cancel-button {
-  margin-top: 8px;
-  padding: 6px 12px;
+  margin-top: calc(8px * var(--preference-spacing, 1));
+  padding: calc(6px * var(--preference-spacing, 1)) calc(12px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -227,14 +227,14 @@
 
 .key-playback {
   max-width: 360px;
-  margin-top: 16px;
+  margin-top: calc(16px * var(--preference-spacing, 1));
 }
 
 .key-playback span {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: calc(6px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: 1px;
 }

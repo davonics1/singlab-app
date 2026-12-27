@@ -2,23 +2,23 @@
    Sample pads, browser panel and labels use the dm- prefix. */
 
 .dm-machine .dm-section-label {
-  color: #a0ada4;
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 0.6875rem;
   font-weight: 800;
   letter-spacing: 2px;
-  margin: 26px 0 0;
+  margin: calc(26px * var(--preference-spacing, 1)) 0 0;
   text-transform: uppercase;
 }
 
 .dm-machine .dm-builtin-pads {
-  padding-bottom: 4px;
+  padding-bottom: calc(4px * var(--preference-spacing, 1));
 }
 
 .dm-sample-pads {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  padding: 18px 0 6px;
+  gap: calc(16px * var(--preference-spacing, 1));
+  padding: calc(18px * var(--preference-spacing, 1)) 0 calc(6px * var(--preference-spacing, 1));
 }
 
 .dm-sample-pad {
@@ -42,77 +42,77 @@
 .dm-pad-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 10px;
+  gap: calc(8px * var(--preference-spacing, 1));
+  padding-top: calc(10px * var(--preference-spacing, 1));
 }
 
 .dm-pad-action {
   background: transparent;
-  border: 1px solid #2d3931;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  color: #c7f36b;
+  color: var(--accent-text);
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
-  padding: 7px 13px;
+  padding: calc(7px * var(--preference-spacing, 1)) calc(13px * var(--preference-spacing, 1));
 }
 
 .dm-pad-action--clear {
-  color: #a0ada4;
+  color: var(--muted);
 }
 
 .dm-error {
   color: #e47777;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
-  margin: 12px 0 0;
+  margin: calc(12px * var(--preference-spacing, 1)) 0 0;
 }
 
 .dm-muted {
-  color: #a0ada4;
-  font-size: 14px;
+  color: var(--muted);
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 
 .dm-quiet-button {
   background: transparent;
-  border: 1px solid #2d3931;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  color: #f1f5ef;
+  color: var(--text);
   cursor: pointer;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 650;
-  padding: 8px 15px;
+  padding: calc(8px * var(--preference-spacing, 1)) calc(15px * var(--preference-spacing, 1));
   text-decoration: none;
   white-space: nowrap;
 }
 
 .dm-browser {
-  background: #1d2822;
-  border: 1px solid #2d3931;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
   border-radius: 14px;
-  margin-top: 22px;
-  padding: 20px;
+  margin-top: calc(22px * var(--preference-spacing, 1));
+  padding: calc(20px * var(--preference-spacing, 1));
 }
 
 .dm-browser-header {
   align-items: center;
   display: flex;
-  gap: 14px;
+  gap: calc(14px * var(--preference-spacing, 1));
   justify-content: space-between;
 }
 
 .dm-browser-header h4 {
-  font-size: 17px;
+  font-size: 1.0625rem;
   margin: 0;
 }
 
 .dm-browser-header-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: calc(9px * var(--preference-spacing, 1));
 }
 
 .dm-quiet-button:disabled {
@@ -122,18 +122,18 @@
 
 .dm-browser-signin p,
 .dm-browser-empty p {
-  margin-bottom: 14px;
+  margin-bottom: calc(14px * var(--preference-spacing, 1));
 }
 
 .dm-browser-search {
-  background: #171f1b;
-  border: 1px solid #2d3931;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
-  color: #f1f5ef;
+  color: var(--text);
   font: inherit;
-  font-size: 14px;
-  margin: 14px 0 4px;
-  padding: 10px 12px;
+  font-size: 0.875rem;
+  margin: calc(14px * var(--preference-spacing, 1)) 0 calc(4px * var(--preference-spacing, 1));
+  padding: calc(10px * var(--preference-spacing, 1)) calc(12px * var(--preference-spacing, 1));
   width: 100%;
 }
 
@@ -141,35 +141,35 @@
   align-items: flex-start;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 10px;
+  gap: calc(10px * var(--preference-spacing, 1));
+  margin-top: calc(10px * var(--preference-spacing, 1));
 }
 
 .dm-library-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: calc(10px * var(--preference-spacing, 1));
   list-style: none;
-  margin: 14px 0 0;
+  margin: calc(14px * var(--preference-spacing, 1)) 0 0;
   padding: 0;
 }
 
 .dm-library-row {
   align-items: center;
-  background: #171f1b;
-  border: 1px solid #2d3931;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: calc(12px * var(--preference-spacing, 1));
   justify-content: space-between;
-  padding: 13px 16px;
+  padding: calc(13px * var(--preference-spacing, 1)) calc(16px * var(--preference-spacing, 1));
 }
 
 .dm-library-meta {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: calc(3px * var(--preference-spacing, 1));
   min-width: 0;
 }
 
@@ -178,24 +178,24 @@
 }
 
 .dm-library-meta span {
-  color: #a0ada4;
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 
 .dm-library-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: calc(9px * var(--preference-spacing, 1));
 }
 
 @media (max-width: 650px) {
   .dm-sample-pads {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: calc(10px * var(--preference-spacing, 1));
   }
 
   .dm-browser {
-    padding: 16px;
+    padding: calc(16px * var(--preference-spacing, 1));
   }
 
   .dm-library-row {

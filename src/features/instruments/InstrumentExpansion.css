@@ -4,55 +4,55 @@
 
 .instrument-intro {
   max-width: 620px;
-  margin-top: 12px;
+  margin-top: calc(12px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.7;
 }
 
 .expanded-instrument-card {
   overflow: hidden;
-  margin-top: 28px;
+  margin-top: calc(28px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 22px;
   background: var(--surface);
 }
 
 .expanded-instrument-toolbar {
-  padding: 26px 30px;
+  padding: calc(26px * var(--preference-spacing, 1)) calc(30px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: calc(20px * var(--preference-spacing, 1));
   border-bottom: 1px solid var(--border);
 }
 
 .expanded-current-note {
-  margin-top: 5px;
-  color: var(--accent);
-  font-size: 38px;
+  margin-top: calc(5px * var(--preference-spacing, 1));
+  color: var(--accent-text);
+  font-size: 2.375rem;
   font-weight: 800;
   letter-spacing: -1.5px;
 }
 
 .expanded-instrument-toolbar p {
-  margin-top: 5px;
+  margin-top: calc(5px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .expanded-play-button {
   min-height: 44px;
-  padding: 0 20px;
+  padding: 0 calc(20px * var(--preference-spacing, 1));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: calc(9px * var(--preference-spacing, 1));
   border: 0;
   border-radius: 12px;
   background: var(--accent);
   color: #111613;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 800;
   cursor: pointer;
 }
@@ -62,18 +62,18 @@
 }
 
 .expanded-string-picker {
-  padding: 20px 30px 0;
+  padding: calc(20px * var(--preference-spacing, 1)) calc(30px * var(--preference-spacing, 1)) 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: calc(9px * var(--preference-spacing, 1));
 }
 
 .expanded-string-picker button {
   min-width: 76px;
-  padding: 10px 14px;
+  padding: calc(10px * var(--preference-spacing, 1)) calc(14px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: calc(9px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 11px;
   background: var(--surface-soft);
@@ -83,25 +83,25 @@
 
 .expanded-string-picker button strong {
   color: var(--text);
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .expanded-string-picker button span {
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .expanded-string-picker button.is-selected {
   border-color: var(--accent);
-  background: #c7f36b12;
-  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7.1%, transparent);
+  color: var(--accent-text);
 }
 
 .expanded-string-picker button.is-selected strong {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .expanded-fretboard-wrap {
-  padding: 25px 30px 30px;
+  padding: calc(25px * var(--preference-spacing, 1)) calc(30px * var(--preference-spacing, 1)) calc(30px * var(--preference-spacing, 1));
   overflow-x: auto;
 }
 
@@ -113,9 +113,9 @@
 }
 
 .expanded-fret-labels span {
-  padding: 0 2px 10px;
+  padding: 0 calc(2px * var(--preference-spacing, 1)) calc(10px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 700;
   text-align: center;
 }
@@ -148,20 +148,20 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  gap: 2px;
+  gap: calc(2px * var(--preference-spacing, 1));
   color: var(--text);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 
 .expanded-fret-string-label small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 0.5625rem;
   font-weight: 500;
 }
 
 .expanded-fret-string-label.is-selected {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .expanded-fret {
@@ -183,16 +183,16 @@
 }
 
 .expanded-fret:hover {
-  background: #c7f36b0d;
+  background: color-mix(in srgb, var(--accent) 5.1%, transparent);
 }
 
 .expanded-fret.is-active {
-  background: #c7f36b18;
+  background: color-mix(in srgb, var(--accent) 9.4%, transparent);
 }
 
 .expanded-fret-note {
   color: #d5ddd5;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 600;
 }
 
@@ -206,42 +206,42 @@
   border: 2px solid #111613;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 2px #c7f36b88;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 53.3%, transparent);
 }
 
 .expanded-playing-tip {
-  margin: 0 30px 25px;
-  padding: 13px 15px;
+  margin: 0 calc(30px * var(--preference-spacing, 1)) calc(25px * var(--preference-spacing, 1));
+  padding: calc(13px * var(--preference-spacing, 1)) calc(15px * var(--preference-spacing, 1));
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: calc(10px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface-soft);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.6;
 }
 
 .expanded-playing-tip span {
-  color: var(--accent);
-  font-size: 17px;
+  color: var(--accent-text);
+  font-size: 1.0625rem;
 }
 
 .expanded-expression-controls {
-  padding: 0 30px 24px;
+  padding: 0 calc(30px * var(--preference-spacing, 1)) calc(24px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: calc(30px * var(--preference-spacing, 1));
 }
 
 .expanded-range-control {
   width: min(340px, 100%);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: calc(10px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .expanded-range-control span {
@@ -250,7 +250,7 @@
 }
 
 .expanded-range-control strong {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .expanded-range-control input {
@@ -261,9 +261,9 @@
 .expanded-toggle-control {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(8px * var(--preference-spacing, 1));
   color: var(--text);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .expanded-toggle-control input {
@@ -272,14 +272,14 @@
 
 .expanded-instrument-footer {
   min-height: 48px;
-  padding: 12px 30px;
+  padding: calc(12px * var(--preference-spacing, 1)) calc(30px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
+  gap: calc(15px * var(--preference-spacing, 1));
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .expanded-tuning-label {
@@ -289,34 +289,34 @@
 
 @media (max-width: 700px) {
   .expanded-instrument-toolbar {
-    padding: 22px 18px;
+    padding: calc(22px * var(--preference-spacing, 1)) calc(18px * var(--preference-spacing, 1));
     align-items: flex-start;
     flex-direction: column;
   }
 
   .expanded-string-picker {
-    padding: 18px 18px 0;
+    padding: calc(18px * var(--preference-spacing, 1)) calc(18px * var(--preference-spacing, 1)) 0;
   }
 
   .expanded-fretboard-wrap {
-    padding: 22px 18px 25px;
+    padding: calc(22px * var(--preference-spacing, 1)) calc(18px * var(--preference-spacing, 1)) calc(25px * var(--preference-spacing, 1));
   }
 
   .expanded-playing-tip {
-    margin-right: 18px;
-    margin-left: 18px;
+    margin-right: calc(18px * var(--preference-spacing, 1));
+    margin-left: calc(18px * var(--preference-spacing, 1));
   }
 
   .expanded-expression-controls {
-    padding: 0 18px 22px;
+    padding: 0 calc(18px * var(--preference-spacing, 1)) calc(22px * var(--preference-spacing, 1));
     align-items: flex-start;
     flex-direction: column;
-    gap: 16px;
+    gap: calc(16px * var(--preference-spacing, 1));
   }
 
   .expanded-instrument-footer {
-    padding-right: 18px;
-    padding-left: 18px;
+    padding-right: calc(18px * var(--preference-spacing, 1));
+    padding-left: calc(18px * var(--preference-spacing, 1));
     align-items: flex-start;
     flex-direction: column;
   }

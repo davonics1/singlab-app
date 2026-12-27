@@ -4,7 +4,7 @@
 
 @media (max-width: 850px) {
   .navbar {
-    padding: 15px 5%;
+    padding: calc(15px * var(--preference-spacing, 1)) 5%;
     flex-wrap: wrap;
   }
 
@@ -12,14 +12,14 @@
     order: 3;
     width: 100%;
     justify-content: center;
-    gap: 22px;
+    gap: calc(22px * var(--preference-spacing, 1));
   }
 
   .hero {
     min-height: auto;
     grid-template-columns: 1fr;
-    padding-top: 55px;
-    gap: 30px;
+    padding-top: calc(55px * var(--preference-spacing, 1));
+    gap: calc(30px * var(--preference-spacing, 1));
   }
 
   .hero-content {
@@ -37,7 +37,7 @@
   }
 
   .key-result-orb strong {
-    font-size: 38px;
+    font-size: 2.375rem;
   }
 
   .chord-content {
@@ -51,38 +51,38 @@
 
 @media (max-width: 600px) {
   .navbar {
-    padding: 13px 20px;
+    padding: calc(13px * var(--preference-spacing, 1)) calc(20px * var(--preference-spacing, 1));
   }
 
   .logo {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 
   .nav-links {
     justify-content: flex-start;
-    gap: 20px;
+    gap: calc(20px * var(--preference-spacing, 1));
     overflow-x: auto;
-    padding: 6px 0;
+    padding: calc(6px * var(--preference-spacing, 1)) 0;
   }
 
   .nav-links a {
     white-space: nowrap;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   .hero {
-    padding: 48px 22px;
-    gap: 25px;
+    padding: calc(48px * var(--preference-spacing, 1)) calc(22px * var(--preference-spacing, 1));
+    gap: calc(25px * var(--preference-spacing, 1));
   }
 
   .hero h1 {
-    font-size: clamp(40px, 11vw, 53px);
+    font-size: clamp(2.5rem, 11vw, 3.3125rem);
     letter-spacing: -2px;
   }
 
   .hero-art {
     min-height: 215px;
-    padding: 15px;
+    padding: calc(15px * var(--preference-spacing, 1));
   }
 
   .hero-art-center {
@@ -100,39 +100,39 @@
   }
 
   .hero-art-note {
-    font-size: 90px;
+    font-size: 5.625rem;
   }
 
   .key-section,
   .studio-section,
   .chord-section,
   .note-guide-section {
-    padding: 38px 20px;
+    padding: calc(38px * var(--preference-spacing, 1)) calc(20px * var(--preference-spacing, 1));
   }
 
   .key-section {
-    padding-top: 28px;
-    padding-bottom: 28px;
+    padding-top: calc(28px * var(--preference-spacing, 1));
+    padding-bottom: calc(28px * var(--preference-spacing, 1));
   }
 
   .find-key-card {
     min-height: 155px;
-    padding: 19px;
-    gap: 12px;
+    padding: calc(19px * var(--preference-spacing, 1));
+    gap: calc(12px * var(--preference-spacing, 1));
   }
 
   .key-controls h2 {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
 
   .key-controls p {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   .find-key-button {
     min-height: 42px;
-    padding: 0 17px;
-    font-size: 11px;
+    padding: 0 calc(17px * var(--preference-spacing, 1));
+    font-size: 0.6875rem;
   }
 
   .key-result-orb {
@@ -142,31 +142,31 @@
   }
 
   .key-result-orb strong {
-    font-size: 34px;
+    font-size: 2.125rem;
   }
 
   .orb-label {
-    font-size: 8px;
+    font-size: 0.5rem;
   }
 
   .orb-mode {
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
 
   .section-heading h2 {
-    font-size: 27px;
+    font-size: 1.6875rem;
   }
 
   .studio {
-    padding: 22px 15px;
+    padding: calc(22px * var(--preference-spacing, 1)) calc(15px * var(--preference-spacing, 1));
   }
 
   .studio-top h3 {
-    font-size: 19px;
+    font-size: 1.1875rem;
   }
 
   .microphone {
-    padding-top: 30px;
+    padding-top: calc(30px * var(--preference-spacing, 1));
   }
 
   .chord-toolbar {
@@ -193,12 +193,12 @@
   }
 
   .chord-content {
-    padding: 20px;
-    gap: 25px;
+    padding: calc(20px * var(--preference-spacing, 1));
+    gap: calc(25px * var(--preference-spacing, 1));
   }
 
   .instrument-display {
-    padding: 14px;
+    padding: calc(14px * var(--preference-spacing, 1));
   }
 
   .guitar-vertical {
@@ -223,12 +223,12 @@
   .guitar-dot {
     width: 25px;
     height: 25px;
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
 
   .guitar-diagram-legend {
-    gap: 10px;
-    font-size: 10px;
+    gap: calc(10px * var(--preference-spacing, 1));
+    font-size: 0.625rem;
   }
 
   .piano-keys {
@@ -236,7 +236,7 @@
   }
 
   .piano-white-key span {
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
 }
 
@@ -263,19 +263,19 @@
   .guitar-dot {
     width: 25px;
     height: 25px;
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
 
   .guitar-diagram-legend {
-    gap: 10px;
-    font-size: 10px;
+    gap: calc(10px * var(--preference-spacing, 1));
+    font-size: 0.625rem;
   }
 }
 
 @media (max-width: 380px) {
   .find-key-card {
-    padding: 15px;
-    gap: 8px;
+    padding: calc(15px * var(--preference-spacing, 1));
+    gap: calc(8px * var(--preference-spacing, 1));
   }
 
   .key-result-orb {
@@ -285,19 +285,19 @@
   }
 
   .key-result-orb strong {
-    font-size: 30px;
+    font-size: 1.875rem;
   }
 
   .key-controls h2 {
-    font-size: 19px;
+    font-size: 1.1875rem;
   }
 
   .chord-content {
-    padding: 14px;
+    padding: calc(14px * var(--preference-spacing, 1));
   }
 
   .instrument-display {
-    padding: 10px;
+    padding: calc(10px * var(--preference-spacing, 1));
   }
 }
 
