@@ -1,0 +1,2 @@
+[functions.my-music]
+verify_jwt = false
