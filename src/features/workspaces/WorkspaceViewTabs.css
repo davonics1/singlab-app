@@ -1,0 +1,56 @@
+/* Segmented view switcher for grouped workspaces (Drums, Analyse, Learn,
+   Theory Tools, Practice). Uses the existing theme tokens only. */
+
+.sl-ws-tabs {
+  background: var(--surface-soft, #1d2822);
+  border: 1px solid var(--border, #2d3931);
+  border-radius: 999px;
+  display: inline-flex;
+  gap: 4px;
+  margin: 0 0 20px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 4px;
+  scrollbar-width: none;
+}
+
+.sl-ws-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sl-ws-tab {
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--muted, #a0ada4);
+  cursor: pointer;
+  flex: 1 0 auto;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 40px;
+  padding: 9px 18px;
+  white-space: nowrap;
+}
+
+.sl-ws-tab:hover {
+  color: var(--text, #f1f5ef);
+}
+
+.sl-ws-tab.is-active {
+  background: var(--accent, #c7f36b);
+  color: #14210f;
+}
+
+@media (max-width: 600px) {
+  .sl-ws-tabs {
+    display: flex;
+    margin-bottom: 16px;
+    width: 100%;
+  }
+
+  .sl-ws-tab {
+    flex: 1 1 0;
+    padding: 9px 10px;
+  }
+}

@@ -9,12 +9,14 @@ import PageContent from './features/PageContent'
 import {
   DEFAULT_PAGE,
   ROUTE_GROUPS,
+  buildRouteHash,
+  getBreadcrumbTitle,
   getFeaturedRoutes,
   getNavRoutes,
-  getRouteTitle,
-  isValidPageId,
-  resolvePageId
+  getRouteFromHash,
+  parseRouteTarget
 } from './routing/routeRegistry'
+import MobileTabBar from './features/navigation/MobileTabBar'
 import './App.css'
 import './features/home/HomePage.css'
 import './features/key-finder/FindYourKey.css'
@@ -27,13 +29,12 @@ import './AppShell.css'
 import './SingLabPages.css'
 
 function getPageFromHash() {
-  const requested = resolvePageId(window.location.hash.replace('#', ''))
-
-  return isValidPageId(requested) ? requested : DEFAULT_PAGE
+  return getRouteFromHash(window.location.hash)
 }
 
 function App() {
-  const [activePage, setActivePage] = useState(getPageFromHash)
+  const [activePage, setActivePage] = useState(() => getPageFromHash().routeId)
+  const [activeView, setActiveView] = useState(() => getPageFromHash().viewId)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [authMode, setAuthMode] = useState(
     new URLSearchParams(window.location.search).get('auth') === 'signup'
@@ -117,11 +118,15 @@ function App() {
     }
   }, [])
 
-  const navigateTo = page => {
-    const canonicalPage = resolvePageId(page)
-    const nextPage = isValidPageId(canonicalPage)
-      ? canonicalPage
-      : DEFAULT_PAGE
+  // Accepts a canonical route id, a `route/view` pair, a legacy alias
+  // (e.g. 'drum-machine'), or a route id plus an explicit view.
+  const navigateTo = (page, view) => {
+    const target = parseRouteTarget(page, view) || {
+      routeId: DEFAULT_PAGE,
+      viewId: null
+    }
+    const nextPage = target.routeId
+    const nextView = target.viewId
 
     if (nextPage !== activePage) {
       if (keyListeningRef.current) cancelKeyFinder()
@@ -129,13 +134,14 @@ function App() {
     }
 
     setActivePage(nextPage)
+    setActiveView(nextView)
 
     window.history.pushState(
       {},
       '',
       nextPage === 'home'
         ? window.location.pathname
-        : `${window.location.pathname}#${nextPage}`
+        : `${window.location.pathname}#${buildRouteHash(nextPage, nextView)}`
     )
 
     setMobileNavOpen(false)
@@ -145,6 +151,7 @@ function App() {
   const navigateToAuth = mode => {
     setAuthMode(mode)
     setActivePage('account')
+    setActiveView(null)
 
     window.history.pushState(
       {},
@@ -158,7 +165,9 @@ function App() {
 
   useEffect(() => {
     const syncPage = () => {
-      setActivePage(getPageFromHash())
+      const { routeId, viewId } = getPageFromHash()
+      setActivePage(routeId)
+      setActiveView(viewId)
 
       const requestedAuth = new URLSearchParams(window.location.search).get('auth')
       setAuthMode(requestedAuth === 'signup' ? 'signup' : 'login')
@@ -178,7 +187,7 @@ function App() {
     id: route.id,
     number: String(index + 1).padStart(2, '0'),
     title: route.title,
-    description: route.homeDescription
+    description: route.description
   }))
 
   const accountInitial = (
@@ -191,6 +200,7 @@ function App() {
 
   const pageContentProps = {
     activePage,
+    activeView,
     navigateTo,
     featureCards,
     keyListening,
@@ -433,7 +443,7 @@ function App() {
               <div className="sl-breadcrumb">
                 <span>SingLab</span>
                 <span aria-hidden="true">/</span>
-                <strong>{getRouteTitle(activePage)}</strong>
+                <strong>{getBreadcrumbTitle(activePage, activeView)}</strong>
               </div>
 
               <div className="sl-header-actions">
@@ -472,6 +482,12 @@ function App() {
               <PageContent {...pageContentProps} />
             </main>
           </div>
+
+          <MobileTabBar
+            activePage={activePage}
+            navigateTo={navigateTo}
+            onMore={() => setMobileNavOpen(true)}
+          />
         </div>
       )}
     </div>
