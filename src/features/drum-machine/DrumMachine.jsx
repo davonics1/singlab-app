@@ -43,6 +43,12 @@ export default function DrumMachine({ user, navigateTo }) {
   // Bumped by stopPreview so an in-flight preview fetch started before a
   // close/stop cannot begin playing afterwards.
   const previewGenRef = useRef(0)
+  // True while mounted. Set false in the unmount cleanup (and true again
+  // if Strict Mode re-runs the mount effect) so async work that resolves
+  // after unmount can neither cache audio nor start playback. Generation
+  // tokens are still bumped on cleanup, so requests captured before a
+  // Strict Mode remount stay invalidated even after mounted flips back.
+  const mountedRef = useRef(false)
 
   const [sampleError, setSampleError] = useState('')
 
@@ -99,11 +105,22 @@ export default function DrumMachine({ user, navigateTo }) {
     masterVolumeRef.current = masterVolume
   }, [masterVolume])
 
-  // Release every pad's audio and any browser preview on unmount.
+  // Mounted-state lifecycle: on unmount (including Strict Mode's
+  // simulated unmount) invalidate every pending pad request and preview
+  // request, then release all audio. Tokens are bumped for all pads —
+  // not just cached ones — so triggers awaiting a signed URL for a pad
+  // with no cache entry yet are invalidated too.
   useEffect(() => {
+    mountedRef.current = true
     const cache = sampleCacheRef.current
+    const padTokens = padTokensRef.current
     const preview = previewRef
     return () => {
+      mountedRef.current = false
+      for (let padIndex = 0; padIndex < SAMPLE_PAD_COUNT; padIndex += 1) {
+        padTokens.set(padIndex, (padTokens.get(padIndex) || 0) + 1)
+      }
+      previewGenRef.current += 1
       cache.forEach(entry => {
         try {
           entry.audio.pause()
@@ -164,9 +181,13 @@ export default function DrumMachine({ user, navigateTo }) {
     if (isFresh && !force) return cached
 
     const url = await getMyMusicPlaybackUrl(assignment.itemId)
-    // The pad may have been reassigned/cleared while the signed URL was
-    // in flight; never cache or hand back a stale sample.
-    if (assignmentsRef.current[padIndex]?.itemId !== assignment.itemId) {
+    // The component may have unmounted, or the pad may have been
+    // reassigned/cleared, while the signed URL was in flight; never
+    // cache (or hand back as cached) a stale/new Audio in that case.
+    if (
+      !mountedRef.current ||
+      assignmentsRef.current[padIndex]?.itemId !== assignment.itemId
+    ) {
       return { itemId: assignment.itemId, url, fetchedAt: Date.now(), audio: new Audio() }
     }
     const entry = {
@@ -208,6 +229,7 @@ export default function DrumMachine({ user, navigateTo }) {
 
       const token = padTokensRef.current.get(padIndex) || 0
       const isCurrent = () =>
+        mountedRef.current &&
         (padTokensRef.current.get(padIndex) || 0) === token &&
         assignmentsRef.current[padIndex]?.itemId === assignment.itemId
 
@@ -364,9 +386,9 @@ export default function DrumMachine({ user, navigateTo }) {
 
     try {
       const url = await getMyMusicPlaybackUrl(item.id)
-      // Browser closed / preview stopped while the signed URL was in
-      // flight: do not start playing.
-      if (previewGenRef.current !== generation) return
+      // Browser closed / preview stopped / component unmounted while
+      // the signed URL was in flight: do not start playing.
+      if (!mountedRef.current || previewGenRef.current !== generation) return
       const audio = new Audio()
       audio.preload = 'none'
       audio.volume = masterVolumeRef.current
@@ -375,7 +397,7 @@ export default function DrumMachine({ user, navigateTo }) {
       setPreviewingId(item.id)
       await audio.play()
     } catch (error) {
-      if (previewGenRef.current !== generation) return
+      if (!mountedRef.current || previewGenRef.current !== generation) return
       setPreviewingId(null)
       setLibraryError(
         `Could not preview "${item.title}": ${error.message}`
