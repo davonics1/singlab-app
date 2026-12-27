@@ -1,7 +1,7 @@
 // SingLab "My Music" Edge Function — secure bridge between the app and Cloudflare R2.
 //
 // Security model:
-// - Every request must carry a valid Supabase user JWT (gateway verify_jwt + explicit getUser check).
+// - Every POST must carry a valid Supabase user JWT, verified explicitly with getUser(). The gateway JWT check is disabled for this function so browser OPTIONS preflight requests can reach the CORS handler.
 // - R2 credentials live ONLY in Edge Function secrets; they are never sent to the browser.
 // - The R2 bucket stays private: the browser only receives short-lived presigned URLs.
 // - Every object key is prefixed with the owner's user id ("<user_id>/<uuid>.<ext>") and the
@@ -15,7 +15,7 @@
 //   { action: "deleteFile", itemId }        (deletes the R2 object, then the DB row)
 //   { action: "deleteObject", key }         (orphan cleanup after a failed DB insert)
 
-import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const MAX_AUDIO_BYTES = 200 * 1024 * 1024
 const MAX_VIDEO_BYTES = 500 * 1024 * 1024
