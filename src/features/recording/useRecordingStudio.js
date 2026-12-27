@@ -13,6 +13,7 @@ export default function useRecordingStudio(activePage) {
   const [audioUrl, setAudioUrl] = useState(null)
   const [audioBlob, setAudioBlob] = useState(null)
   const [audioDurationSeconds, setAudioDurationSeconds] = useState(null)
+  const [audioSourceLabel, setAudioSourceLabel] = useState(null)
   const audioPlaybackRef = useRef(null)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('READY')
@@ -75,6 +76,7 @@ export default function useRecordingStudio(activePage) {
       }
       setAudioBlob(null)
       setAudioDurationSeconds(null)
+      setAudioSourceLabel(null)
 
       const savedPreferences = readPreferences()
 
@@ -184,6 +186,21 @@ export default function useRecordingStudio(activePage) {
     }
   }, [audioUrl])
 
+  // Import a My Music recording as the studio playback source. The
+  // signed URL is used for playback only: audioBlob stays null, so the
+  // imported take is never re-saved and the My Music original is never
+  // modified or overwritten. Starting a new recording clears the label.
+  const importLibraryAudio = ({ item, url }) => {
+    if (recording || !url) return
+
+    setError('')
+    setAudioUrl(url)
+    setAudioBlob(null)
+    setAudioDurationSeconds(item?.durationSeconds ?? null)
+    setAudioSourceLabel(item?.title || 'My Music recording')
+    setStatus('IMPORTED')
+  }
+
   useEffect(() => {
     if (audioPlaybackRef.current) {
       audioPlaybackRef.current.volume = readPreferences().playbackVolume / 100
@@ -197,11 +214,13 @@ export default function useRecordingStudio(activePage) {
     audioUrl,
     audioBlob,
     audioDurationSeconds,
+    audioSourceLabel,
     audioPlaybackRef,
     error,
     status,
     formatTime,
     stopRecording,
-    startRecording
+    startRecording,
+    importLibraryAudio
   }
 }

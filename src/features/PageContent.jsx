@@ -16,6 +16,8 @@ import CircleOfFifths from './music-tools/circle-of-fifths/CircleOfFifths'
 import ReferenceLibrary from './reference-library/ReferenceLibrary'
 import RhythmStudio from './rhythm-studio'
 import MyMusic from './my-music/MyMusic'
+import MyMusicAudioPicker from './my-music/MyMusicAudioPicker'
+import { downloadMyMusicAudio } from './my-music/myMusicApi'
 import SaveRecordingToMyMusic from './my-music/SaveRecordingToMyMusic'
 import './my-music/MyMusic.css'
 
@@ -35,6 +37,7 @@ export default function PageContent({
   keyProgress,
   keyAudioUrl,
   keyAudioPlaybackRef,
+  analyseAudioBlob,
   startKeyListening,
   stopKeyListening,
   cancelKeyAnalysis,
@@ -49,6 +52,8 @@ export default function PageContent({
   audioUrl,
   audioBlob,
   audioDurationSeconds,
+  audioSourceLabel,
+  importLibraryAudio,
   audioPlaybackRef,
   authMode,
   authUser,
@@ -200,6 +205,18 @@ export default function PageContent({
                   </span>
                 )}
 
+                <MyMusicAudioPicker
+                  user={authUser}
+                  onSignIn={() => navigateTo('account')}
+                  heading="…or analyse a recording from My Music"
+                  selectLabel="Analyse this recording"
+                  disabled={keyListening || keyStarting || keyAnalysing}
+                  onSelect={async ({ item, url }) => {
+                    const blob = await downloadMyMusicAudio(item, url)
+                    analyseAudioBlob(blob)
+                  }}
+                />
+
                 {keyAnalysing && (
                   <div className="key-analysis-progress">
                     <div className="key-progress-track">
@@ -343,12 +360,28 @@ export default function PageContent({
                 {recording ? '■ Stop Recording' : '● Start Recording'}
               </button>
 
+              <MyMusicAudioPicker
+                user={authUser}
+                onSignIn={() => navigateTo('account')}
+                heading="Import a recording from My Music"
+                selectLabel="Import to studio"
+                disabled={recording}
+                onSelect={({ item, url }) => importLibraryAudio({ item, url })}
+              />
+
               {error && (
                 <div className="error-message" role="alert">{error}</div>
               )}
 
               {audioUrl && (
                 <div className="playback">
+                  {audioSourceLabel && (
+                    <p className="mm-save-recording">
+                      Imported from My Music:{' '}
+                      <strong>{audioSourceLabel}</strong> — your original
+                      stays untouched in My Music.
+                    </p>
+                  )}
                   <audio ref={audioPlaybackRef} controls src={audioUrl} />
                   <a href={audioUrl} download="singlab-recording.webm">
                     Download Recording
@@ -394,7 +427,7 @@ export default function PageContent({
 
       {activePage === 'academy' && (
         authUser ? (
-          <Academy user={authUser} />
+          <Academy user={authUser} onSignIn={() => navigateTo('account')} />
         ) : (
           <AuthPage
             initialMode={authMode || 'login'}
@@ -454,7 +487,7 @@ export default function PageContent({
           <button className="back-link" onClick={() => navigateTo('home')}>
             ← Home
           </button>
-          <NoteFinder />
+          <NoteFinder user={authUser} onSignIn={() => navigateTo('account')} />
         </section>
       )}
 

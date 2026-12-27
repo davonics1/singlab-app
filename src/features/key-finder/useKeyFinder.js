@@ -97,6 +97,30 @@ async function resampleToMono(audioBuffer, targetSampleRate, isCancelled) {
   return output
 }
 
+// Decode any audio Blob to mono samples at the analysis sample rate,
+// reusing the same resampling as full-recording key analysis. Used by
+// features that run the existing pitch pipeline on selected recordings
+// (e.g. Note Finder). The decode context is always closed.
+export async function decodeAudioBlobToMonoSamples(
+  blob,
+  targetSampleRate = TARGET_SAMPLE_RATE
+) {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext
+  if (!AudioContextClass) {
+    throw new Error('Audio decoding is not supported by this browser.')
+  }
+
+  const decodeContext = new AudioContextClass()
+  try {
+    const audioBuffer = await decodeContext.decodeAudioData(
+      await blob.arrayBuffer()
+    )
+    return await resampleToMono(audioBuffer, targetSampleRate, () => false)
+  } finally {
+    decodeContext.close().catch(() => {})
+  }
+}
+
 export default function useKeyFinder() {
   const [keyListening, setKeyListening] = useState(false)
   const [keyStarting, setKeyStarting] = useState(false)
@@ -236,6 +260,37 @@ export default function useKeyFinder() {
       }
       closeDecodeContext()
     }
+  }
+
+  // Analyse an existing audio Blob (e.g. a My Music recording downloaded
+  // via its signed URL) through the exact same pipeline as a fresh mic
+  // recording: playback URL for the result card, then decode → pitch
+  // tracking → segmentation/chroma → key estimation.
+  const analyseAudioBlob = blob => {
+    if (keyListeningRef.current || keyStarting || keyAnalysing) return
+
+    if (!blob || blob.size === 0) {
+      setKeyError('No audio was provided to analyse. Please try again.')
+      return
+    }
+
+    setKeyError('')
+    setKeyResult(null)
+    setKeyCandidates([])
+    setKeyStatus('')
+    setKeyMessage('')
+    setKeyProgress(0)
+    setKeyElapsed(0)
+    clearAudioUrl()
+
+    const url = URL.createObjectURL(blob)
+    audioUrlRef.current = url
+    setAudioUrl(url)
+
+    const runId = analysisRunIdRef.current + 1
+    analysisRunIdRef.current = runId
+    keyListeningRef.current = true
+    analyseRecording(blob, runId)
   }
 
   const startKeyListening = async () => {
@@ -413,6 +468,7 @@ export default function useKeyFinder() {
     keyProgress,
     audioUrl,
     audioPlaybackRef,
+    analyseAudioBlob,
     startKeyListening,
     stopKeyListening,
     cancelKeyFinder,

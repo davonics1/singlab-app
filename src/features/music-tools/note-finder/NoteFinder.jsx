@@ -1,11 +1,16 @@
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NOTE_NAMES } from '../../instruments/instrumentData'
 import { playInstrumentNote } from '../../../audio/audioEngine'
 import {
   getNoteMidiNumber,
   getNoteNameFromMidi
 } from './noteFinderUtils'
+import MyMusicAudioPicker from '../../my-music/MyMusicAudioPicker'
+import { downloadMyMusicAudio } from '../../my-music/myMusicApi'
+import { decodeAudioBlobToMonoSamples } from '../../key-finder/useKeyFinder'
+import { trackPitch } from '../../key-finder/pitchTracking'
+import { segmentNotes } from '../../key-finder/noteSegmentation'
 import './NoteFinder.css'
 
 const GUITAR_STRINGS = [
@@ -20,9 +25,85 @@ const GUITAR_STRINGS = [
 const WHITE_KEYS = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
 const BLACK_KEYS = ['C#', 'D#', 'F#', 'G#', 'A#']
 
-export default function NoteFinder() {
+export default function NoteFinder({ user, onSignIn }) {
   const [selectedNote, setSelectedNote] = useState('C')
   const [octave, setOctave] = useState(4)
+
+  const [detectedNotes, setDetectedNotes] = useState([])
+  const [detectedSource, setDetectedSource] = useState('')
+  const [identifying, setIdentifying] = useState(false)
+  const [identifyProgress, setIdentifyProgress] = useState(0)
+  const [identifyError, setIdentifyError] = useState('')
+
+  const runRef = useRef(0)
+  const mountedRef = useRef(false)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      runRef.current += 1
+    }
+  }, [])
+
+  const selectMidi = midi => {
+    const info = getNoteNameFromMidi(Math.round(midi))
+    if (info) {
+      setSelectedNote(info.note)
+      setOctave(info.octave)
+    }
+  }
+
+  // Identify notes/pitches in a selected My Music recording using the
+  // existing Find Your Key pitch-tracking pipeline (decode → trackPitch
+  // → segmentNotes). Tapping a detected note selects it below.
+  const identifyFromRecording = async ({ item, url }) => {
+    const run = runRef.current + 1
+    runRef.current = run
+    const isCurrent = () => mountedRef.current && runRef.current === run
+
+    setIdentifying(true)
+    setIdentifyError('')
+    setIdentifyProgress(0)
+    setDetectedNotes([])
+    setDetectedSource(item.title)
+
+    try {
+      const blob = await downloadMyMusicAudio(item, url)
+      if (!isCurrent()) return
+
+      const samples = await decodeAudioBlobToMonoSamples(blob, 16000)
+      if (!isCurrent()) return
+
+      const frames = await trackPitch(samples, 16000, {
+        onProgress: value => {
+          if (isCurrent()) setIdentifyProgress(Math.round(value * 100))
+        },
+        isCancelled: () => !isCurrent()
+      })
+      if (!isCurrent()) return
+
+      const { notes } = segmentNotes(frames)
+      const usable = notes.filter(note => note.duration >= 0.1)
+      setDetectedNotes(usable)
+
+      if (usable.length > 0) {
+        selectMidi(usable[0].medianMidi)
+      } else {
+        setIdentifyError(
+          'No clear pitched notes were detected. Pitch tracking works best on a single melodic line — voice or one instrument.'
+        )
+      }
+    } catch (error) {
+      if (isCurrent()) {
+        setIdentifyError(
+          error.message || 'Could not identify notes in that recording.'
+        )
+      }
+    } finally {
+      if (isCurrent()) setIdentifying(false)
+    }
+  }
 
   const midiNumber = getNoteMidiNumber(selectedNote, octave)
   const noteInfo = getNoteNameFromMidi(midiNumber)
@@ -95,6 +176,62 @@ export default function NoteFinder() {
             ▶ Play Guitar
           </button>
         </div>
+      </section>
+
+      <section className="note-finder-selector">
+        <div className="note-finder-heading">
+          <div>
+            <span className="eyebrow">YOUR RECORDINGS</span>
+            <h3>Identify notes in a recording</h3>
+          </div>
+          <small>Pick a My Music recording; detected notes appear here.</small>
+        </div>
+
+        <MyMusicAudioPicker
+          user={user}
+          onSignIn={onSignIn}
+          heading="Choose a recording from My Music"
+          selectLabel="Identify notes"
+          disabled={identifying}
+          onSelect={identifyFromRecording}
+        />
+
+        {identifying && (
+          <p className="note-finder-library-status">
+            Identifying notes… {identifyProgress}%
+          </p>
+        )}
+
+        {identifyError && (
+          <p className="note-finder-library-error" role="alert">
+            {identifyError}
+          </p>
+        )}
+
+        {detectedNotes.length > 0 && (
+          <div>
+            <p className="note-finder-library-status">
+              Detected in “{detectedSource}” ({detectedNotes.length} notes) —
+              tap a note to find it on the piano and guitar below:
+            </p>
+            <div className="note-finder-detected">
+              {detectedNotes.slice(0, 48).map((note, index) => {
+                const info = getNoteNameFromMidi(Math.round(note.medianMidi))
+                return (
+                  <button
+                    type="button"
+                    key={`${note.id}-${index}`}
+                    onClick={() => selectMidi(note.medianMidi)}
+                    aria-label={`Select detected note ${info?.fullName || ''} at ${note.start.toFixed(1)} seconds`}
+                  >
+                    {info?.fullName || '?'}
+                    <small>{note.start.toFixed(1)}s</small>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="note-finder-instrument">

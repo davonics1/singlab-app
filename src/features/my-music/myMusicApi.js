@@ -381,6 +381,34 @@ export async function getMyMusicPlaybackUrl(itemId) {
   return result.url
 }
 
+// Download a My Music audio item as a Blob via a fresh short-lived signed
+// URL (ownership is verified server-side by the my-music Edge Function).
+// Pass a signed URL already obtained (e.g. by a picker select action) to
+// avoid a second round trip.
+export async function downloadMyMusicAudio(item, signedUrl) {
+  const url = signedUrl || (await getMyMusicPlaybackUrl(item.id))
+
+  let response
+  try {
+    response = await fetch(url)
+  } catch {
+    throw new Error(
+      `Could not download "${item.title}". Check your connection and try again.`
+    )
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not download "${item.title}" (HTTP ${response.status}). Please try again.`
+    )
+  }
+
+  const blob = await response.blob()
+  return blob.type
+    ? blob
+    : new Blob([blob], { type: item.mimeType || 'audio/webm' })
+}
+
 export function formatFileSize(bytes) {
   if (bytes === null || bytes === undefined) return 'Unknown size'
   if (bytes < 1024) return `${bytes} B`

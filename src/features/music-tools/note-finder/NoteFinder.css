@@ -262,6 +262,48 @@
   font-size: 0.85rem;
 }
 
+.note-finder-library-status {
+  color: var(--text-muted, #a0ada4);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 10px 0 0;
+}
+
+.note-finder-library-error {
+  color: #e0655f;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 10px 0 0;
+}
+
+.note-finder-detected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.note-finder-detected button {
+  align-items: baseline;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  gap: 6px;
+  padding: 7px 12px;
+}
+
+.note-finder-detected button small {
+  color: var(--text-muted, #a0ada4);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
 @media (max-width: 600px) {
   .note-finder-selector,
   .note-finder-instrument {
