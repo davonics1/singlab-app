@@ -13,7 +13,6 @@ import NoteFinder from './music-tools/note-finder/NoteFinder'
 import IntervalFinder from './music-tools/interval-finder/IntervalFinder'
 import CircleOfFifths from './music-tools/circle-of-fifths/CircleOfFifths'
 import ReferenceLibrary from './reference-library/ReferenceLibrary'
-import EarTraining from './music-tools/ear-training/EarTraining'
 import RhythmStudio from './rhythm-studio'
 
 export default function PageContent({
@@ -362,19 +361,6 @@ export default function PageContent({
         )
       )}
 
-      {activePage === 'chord-library' && (
-        <section className="feature-page chord-page">
-          <div className="page-heading">
-            <button className="back-link" onClick={() => navigateTo('home')}>
-              ← Home
-            </button>
-            <span className="eyebrow">SINGLAB REFERENCE</span>
-            <h1>Chord Library</h1>
-          </div>
-          <ChordLibrary />
-        </section>
-      )}
-
       {activePage === 'chord-progression' && (
         <section className="feature-page">
           <div className="page-heading">
@@ -454,15 +440,6 @@ export default function PageContent({
             ← Home
           </button>
           <ReferenceLibrary />
-        </section>
-      )}
-
-      {activePage === 'ear-training' && (
-        <section className="feature-page">
-          <button className="back-link" onClick={() => navigateTo('home')}>
-            ← Home
-          </button>
-          <EarTraining />
         </section>
       )}
 

@@ -28,13 +28,11 @@ function getPageFromHash() {
     'find-key',
     'studio',
     'rhythm-studio',
-    'chord-library',
     'chord-progression',
     'note-finder',
     'interval-finder',
     'scale-finder',
     'circle-of-fifths',
-    'ear-training',
     'academy',
     'reference-library',
     'dashboard',
@@ -219,12 +217,6 @@ function App() {
       title: 'Recording Studio',
       description: 'Record your voice, listen back, and save your takes.'
     },
-    {
-      id: 'chord-library',
-      number: '03',
-      title: 'Chord Library',
-      description: 'Explore chords with interactive piano and guitar diagrams.'
-    }
   ]
 
   const accountInitial = (
@@ -241,13 +233,11 @@ function App() {
     'find-key': 'Find Your Key',
     studio: 'Recording Studio',
     'rhythm-studio': 'Rhythm & Tempo Studio',
-    'chord-library': 'Chord Library',
     'chord-progression': 'Chord Progression Player',
     'note-finder': 'Note Finder',
     'interval-finder': 'Interval Finder',
     'scale-finder': 'Scale Finder',
     'circle-of-fifths': 'Circle of Fifths',
-    'ear-training': 'Ear Training',
     academy: 'Music Theory Academy',
     dashboard: 'My Learning',
     'my-music': 'My Music',
@@ -354,7 +344,6 @@ function App() {
         <div className="sl-sidebar-section">
           <span className="sl-sidebar-label">LEARN</span>
           {sidebarLink('find-key', 'Find Your Key', '\u2315')}
-          {sidebarLink('chord-library', 'Chord Library', '\u266B')}
           {sidebarLink('note-finder', 'Note Finder', '\u266A')}
           {sidebarLink('interval-finder', 'Interval Finder', '\u2194')}
           {sidebarLink('scale-finder', 'Scale Finder', '\u266F')}
@@ -367,7 +356,6 @@ function App() {
 
         <div className="sl-sidebar-section">
           <span className="sl-sidebar-label">PRACTICE</span>
-          {sidebarLink('ear-training', 'Ear Training', '\u266B')}
           {sidebarLink('practice', 'Interactive Exercises', '\u2727')}
           {sidebarLink('rhythm-studio', 'Rhythm & Tempo Studio', '\u266A')}
         </div>
@@ -488,9 +476,6 @@ function App() {
             <nav aria-label="Footer navigation">
               <button type="button" onClick={() => navigateTo('find-key')}>
                 Find Your Key
-              </button>
-              <button type="button" onClick={() => navigateTo('chord-library')}>
-                Chord Library
               </button>
               <button type="button" onClick={() => navigateTo('settings')}>
                 Settings
