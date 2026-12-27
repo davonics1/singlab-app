@@ -1,19 +1,18 @@
-// Central route registry for SingLab (Phase 0 of the navigation redesign).
+// Central route registry for SingLab.
 //
-// This is the single source of truth for page ids, titles, sidebar
-// grouping/ordering/icons, Home-page feature discovery, and validation.
-// `App.jsx` consumes it for hash validation, navigation, breadcrumbs and
-// the sidebar; `PageContent.jsx` still renders pages by id as before.
+// Single source of truth for page ids, titles, sidebar grouping/ordering/
+// icons, grouped workspaces with nested views, legacy hash aliases, and
+// Home-page feature discovery. `App.jsx` consumes it for hash parsing,
+// navigation, breadcrumbs, the sidebar and the mobile tab bar;
+// `PageContent.jsx` renders the selected route/view.
 //
-// Every production route, hash URL and navigation behaviour is preserved
-// exactly. The shape is intentionally extensible for later phases:
-// - `aliases`: alternate ids that resolve to a canonical route.
-// - `views`: optional nested views inside a grouped workspace route
-//   (consumed by later phases; no behaviour yet).
-// - `navGroup` / `navOrder`: sidebar placement (null = no sidebar entry).
-// - `requiresAuth`: entry only shown when signed in.
-// - `hideInPublicNav`: entry hidden in the public (home/account) sidebar.
-// - `featured` / `featuredOrder` / `homeDescription`: Home feature cards.
+// Routing model:
+// - Canonical routes may define `views` (nested tools inside one
+//   workspace, e.g. Drums -> Drum Kit | Drum Machine). The hash for a
+//   view is `#<route>/<view>`; `#<route>` opens the route's default view.
+// - `LEGACY_ALIASES` maps every pre-workspace page id to the route+view
+//   that now hosts it, so old links (#drum-machine, #scale-finder, ...)
+//   keep working and select the correct view.
 
 export const DEFAULT_PAGE = 'home'
 
@@ -21,6 +20,8 @@ export const ROUTE_GROUPS = [
   { id: 'top', label: null },
   { id: 'instruments', label: 'INSTRUMENTS' },
   { id: 'create', label: 'CREATE' },
+  { id: 'library', label: 'LIBRARY' },
+  { id: 'analyse', label: 'ANALYSE' },
   { id: 'learn', label: 'LEARN' },
   { id: 'practice', label: 'PRACTICE' },
   { id: 'bottom', label: null }
@@ -34,60 +35,81 @@ export const ROUTES = [
   { id: 'piano', title: 'Piano', navGroup: 'instruments', navOrder: 10, icon: '\u25A5' },
   { id: 'guitar', title: 'Guitar', navGroup: 'instruments', navOrder: 20, icon: '\u266B' },
   { id: 'bass', title: 'Bass Guitar', navGroup: 'instruments', navOrder: 30, icon: '\u266C' },
-  { id: 'drum-kit', title: 'Drum Kit', navGroup: 'instruments', navOrder: 40, icon: '🥁' },
-  { id: 'drum-machine', title: 'Drum Machine', navGroup: 'instruments', navOrder: 50, icon: '🎛️' },
+  {
+    id: 'drums',
+    title: 'Drums',
+    navGroup: 'instruments',
+    navOrder: 40,
+    icon: '🥁',
+    defaultView: 'kit',
+    views: [
+      { id: 'kit', title: 'Drum Kit' },
+      { id: 'machine', title: 'Drum Machine' }
+    ]
+  },
 
   // Create
-  {
-    id: 'studio',
-    title: 'Recording Studio',
-    navGroup: 'create',
-    navOrder: 10,
-    icon: '\u25C9',
-    featured: true,
-    featuredOrder: 2,
-    homeDescription: 'Record your voice, listen back, and save your takes.'
-  },
+  { id: 'studio', title: 'Recording Studio', navGroup: 'create', navOrder: 10, icon: '\u25C9' },
   { id: 'chord-progression', title: 'Chord Progression Player', navGroup: 'create', navOrder: 20, icon: '\u266C' },
 
-  // Learn (current production grouping; regrouped in a later phase)
+  // Library (always visible; signed-out users get the sign-in prompt page)
+  { id: 'my-music', title: 'My Music', navGroup: 'library', navOrder: 10, icon: '\u266B' },
+
+  // Analyse workspace
   {
-    id: 'find-key',
-    title: 'Find Your Key',
-    navGroup: 'learn',
+    id: 'analyse',
+    title: 'Analyse',
+    navGroup: 'analyse',
     navOrder: 10,
     icon: '\u2315',
-    featured: true,
-    featuredOrder: 1,
-    homeDescription: 'Discover the key of the song you are singing.'
+    defaultView: 'find-key',
+    views: [
+      { id: 'find-key', title: 'Find Your Key' },
+      { id: 'note-finder', title: 'Note Finder' }
+    ]
   },
-  { id: 'note-finder', title: 'Note Finder', navGroup: 'learn', navOrder: 20, icon: '\u266A' },
-  { id: 'interval-finder', title: 'Interval Finder', navGroup: 'learn', navOrder: 30, icon: '\u2194' },
-  { id: 'scale-finder', title: 'Scale Finder', navGroup: 'learn', navOrder: 40, icon: '\u266F' },
-  { id: 'circle-of-fifths', title: 'Circle of Fifths', navGroup: 'learn', navOrder: 50, icon: '\u25CE' },
-  { id: 'academy', title: 'Music Theory Academy', navGroup: 'learn', navOrder: 60, icon: '\u266C' },
-  {
-    id: 'dashboard',
-    title: 'My Learning',
-    navGroup: 'learn',
-    navOrder: 70,
-    icon: '\u25A3',
-    requiresAuth: true,
-    hideInPublicNav: true
-  },
-  {
-    id: 'my-music',
-    title: 'My Music',
-    navGroup: 'learn',
-    navOrder: 80,
-    icon: '\u266B',
-    requiresAuth: true
-  },
-  { id: 'reference-library', title: 'Reference Library', navGroup: 'learn', navOrder: 90, icon: '\u25A4' },
 
-  // Practice
-  { id: 'practice', title: 'Interactive Exercises', navGroup: 'practice', navOrder: 10, icon: '\u2727' },
-  { id: 'rhythm-studio', title: 'Rhythm & Tempo Studio', navGroup: 'practice', navOrder: 20, icon: '\u266A' },
+  // Learn workspace + Theory Tools workspace
+  {
+    id: 'learn',
+    title: 'Learn',
+    navGroup: 'learn',
+    navOrder: 10,
+    icon: '\u266C',
+    defaultView: 'academy',
+    views: [
+      { id: 'academy', title: 'Music Theory Academy' },
+      { id: 'my-learning', title: 'My Learning' },
+      { id: 'reference', title: 'Reference Library' }
+    ]
+  },
+  {
+    id: 'theory-tools',
+    title: 'Theory Tools',
+    navGroup: 'learn',
+    navOrder: 20,
+    icon: '\u266F',
+    defaultView: 'scales',
+    views: [
+      { id: 'scales', title: 'Scale Finder' },
+      { id: 'intervals', title: 'Interval Finder' },
+      { id: 'circle', title: 'Circle of Fifths' }
+    ]
+  },
+
+  // Practice workspace
+  {
+    id: 'practice',
+    title: 'Practice',
+    navGroup: 'practice',
+    navOrder: 10,
+    icon: '\u2727',
+    defaultView: 'exercises',
+    views: [
+      { id: 'exercises', title: 'Interactive Exercises' },
+      { id: 'rhythm', title: 'Rhythm & Tempo Studio' }
+    ]
+  },
 
   // Bottom of the sidebar (account button itself is rendered separately)
   { id: 'settings', title: 'Settings', navGroup: 'bottom', navOrder: 10, icon: '\u2699' },
@@ -96,36 +118,131 @@ export const ROUTES = [
   { id: 'account', title: 'Your Account', navGroup: null, navOrder: null, icon: null }
 ]
 
+// Pre-workspace page ids -> hosted route + view. Opening an old link
+// lands in the correct workspace with the correct view selected.
+export const LEGACY_ALIASES = {
+  'drum-kit': { route: 'drums', view: 'kit' },
+  'drum-machine': { route: 'drums', view: 'machine' },
+  'find-key': { route: 'analyse', view: 'find-key' },
+  'note-finder': { route: 'analyse', view: 'note-finder' },
+  academy: { route: 'learn', view: 'academy' },
+  dashboard: { route: 'learn', view: 'my-learning' },
+  'reference-library': { route: 'learn', view: 'reference' },
+  'scale-finder': { route: 'theory-tools', view: 'scales' },
+  'interval-finder': { route: 'theory-tools', view: 'intervals' },
+  'circle-of-fifths': { route: 'theory-tools', view: 'circle' },
+  'rhythm-studio': { route: 'practice', view: 'rhythm' }
+}
+
+// Home-page feature cards (target is a canonical route or `route/view`).
+export const HOME_FEATURES = [
+  {
+    target: 'analyse/find-key',
+    title: 'Find Your Key',
+    description: 'Discover the key of the song you are singing.',
+    featuredOrder: 1
+  },
+  {
+    target: 'studio',
+    title: 'Recording Studio',
+    description: 'Record your voice, listen back, and save your takes.',
+    featuredOrder: 2
+  }
+]
+
 export const ROUTE_BY_ID = new Map(ROUTES.map(route => [route.id, route]))
 
+// Canonical route ids (legacy aliases resolve separately, see below).
 export const VALID_PAGE_IDS = new Set(ROUTES.map(route => route.id))
 
-const ALIAS_TO_ROUTE_ID = new Map(
-  ROUTES.flatMap(route =>
-    (route.aliases || []).map(alias => [alias, route.id])
-  )
-)
-
-// Resolve an alias to its canonical page id; unknown ids pass through.
-export function resolvePageId(pageId) {
-  return ALIAS_TO_ROUTE_ID.get(pageId) || pageId
-}
-
-export function isValidPageId(pageId) {
-  return VALID_PAGE_IDS.has(resolvePageId(pageId))
-}
-
 export function getRoute(pageId) {
-  return ROUTE_BY_ID.get(resolvePageId(pageId)) || null
+  return ROUTE_BY_ID.get(pageId) || null
+}
+
+export function isValidView(routeId, viewId) {
+  const route = ROUTE_BY_ID.get(routeId)
+  return Boolean(route?.views?.some(view => view.id === viewId))
+}
+
+export function getRouteViews(pageId) {
+  return getRoute(pageId)?.views || []
+}
+
+export function getViewTitle(routeId, viewId) {
+  const view = getRouteViews(routeId).find(entry => entry.id === viewId)
+  return view?.title || null
 }
 
 export function getRouteTitle(pageId, fallback = 'Workspace') {
   return getRoute(pageId)?.title || fallback
 }
 
-// Nested views of a grouped workspace route (later phases; [] today).
-export function getRouteViews(pageId) {
-  return getRoute(pageId)?.views || []
+// "Drums · Drum Machine" style breadcrumb title.
+export function getBreadcrumbTitle(routeId, viewId) {
+  const routeTitle = getRouteTitle(routeId)
+  const viewTitle = viewId ? getViewTitle(routeId, viewId) : null
+  return viewTitle && viewTitle !== routeTitle
+    ? `${routeTitle} \u00B7 ${viewTitle}`
+    : routeTitle
+}
+
+// Parse a navigation target — a canonical id, a `route/view` pair, a
+// legacy alias, or a canonical id plus an explicit view — into
+// `{ routeId, viewId }`. Returns null when nothing matches.
+export function parseRouteTarget(target, viewHint) {
+  if (!target) return null
+
+  const clean = String(target).replace(/^#/, '')
+
+  const legacy = LEGACY_ALIASES[clean]
+  if (legacy) {
+    return {
+      routeId: legacy.route,
+      viewId:
+        viewHint && isValidView(legacy.route, viewHint)
+          ? viewHint
+          : legacy.view
+    }
+  }
+
+  const [head, viewPart] = clean.split('/')
+  const route = ROUTE_BY_ID.get(head)
+  if (!route) return null
+
+  if (route.views?.length) {
+    const wanted = viewHint || viewPart
+    return {
+      routeId: route.id,
+      viewId: isValidView(route.id, wanted) ? wanted : route.defaultView
+    }
+  }
+
+  return { routeId: route.id, viewId: null }
+}
+
+// Parse `window.location.hash` into the route/view to show.
+export function getRouteFromHash(hash) {
+  const raw = String(hash || '').replace(/^#/, '')
+  return (
+    parseRouteTarget(raw) || { routeId: DEFAULT_PAGE, viewId: null }
+  )
+}
+
+// Canonical id for a target (aliases resolve to their workspace route).
+export function resolvePageId(pageId) {
+  return parseRouteTarget(pageId)?.routeId || pageId
+}
+
+export function isValidPageId(pageId) {
+  return Boolean(parseRouteTarget(pageId))
+}
+
+// Hash fragment for a route/view pair, e.g. `drums/machine`.
+export function buildRouteHash(routeId, viewId) {
+  if (viewId && isValidView(routeId, viewId)) {
+    return `${routeId}/${viewId}`
+  }
+  return routeId
 }
 
 // Sidebar entries for a group, in display order.
@@ -135,9 +252,14 @@ export function getNavRoutes(groupId) {
   )
 }
 
-// Routes featured on the Home page, in display order.
+// Home-page feature cards, in display order: { id, title, description }
+// where `id` is a navigation target accepted by navigateTo().
 export function getFeaturedRoutes() {
-  return ROUTES.filter(route => route.featured).sort(
-    (a, b) => (a.featuredOrder || 0) - (b.featuredOrder || 0)
-  )
+  return [...HOME_FEATURES]
+    .sort((a, b) => a.featuredOrder - b.featuredOrder)
+    .map(feature => ({
+      id: feature.target,
+      title: feature.title,
+      description: feature.description
+    }))
 }

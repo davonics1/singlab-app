@@ -20,9 +20,12 @@ import MyMusicAudioPicker from './my-music/MyMusicAudioPicker'
 import { downloadMyMusicAudio } from './my-music/myMusicApi'
 import SaveRecordingToMyMusic from './my-music/SaveRecordingToMyMusic'
 import './my-music/MyMusic.css'
+import WorkspaceViewTabs from './workspaces/WorkspaceViewTabs'
+import { getRouteViews } from '../routing/routeRegistry'
 
 export default function PageContent({
   activePage,
+  activeView,
   navigateTo,
   featureCards,
   keyListening,
@@ -157,16 +160,38 @@ export default function PageContent({
         <InstrumentExpansion key={activePage} instrument={activePage} />
       )}
 
-      {activePage === 'drum-kit' && (
-        <DrumKit />
+      {activePage === 'drums' && activeView === 'kit' && (
+        <>
+          <WorkspaceViewTabs
+            views={getRouteViews('drums')}
+            activeView={activeView}
+            onSelect={viewId => navigateTo('drums', viewId)}
+            label="Drums"
+          />
+          <DrumKit />
+        </>
       )}
 
-      {activePage === 'drum-machine' && (
-        <DrumMachine user={authUser} navigateTo={navigateTo} />
+      {activePage === 'drums' && activeView === 'machine' && (
+        <>
+          <WorkspaceViewTabs
+            views={getRouteViews('drums')}
+            activeView={activeView}
+            onSelect={viewId => navigateTo('drums', viewId)}
+            label="Drums"
+          />
+          <DrumMachine user={authUser} navigateTo={navigateTo} />
+        </>
       )}
 
-      {activePage === 'find-key' && (
+      {activePage === 'analyse' && activeView === 'find-key' && (
         <section className="feature-page">
+          <WorkspaceViewTabs
+            views={getRouteViews('analyse')}
+            activeView={activeView}
+            onSelect={viewId => navigateTo('analyse', viewId)}
+            label="Analyse"
+          />
           <div className="page-heading">
             <button className="back-link" onClick={() => navigateTo('home')}>
               ← Home
@@ -425,15 +450,44 @@ export default function PageContent({
         )
       )}
 
-      {activePage === 'academy' && (
-        authUser ? (
-          <Academy user={authUser} onSignIn={() => navigateTo('account')} />
-        ) : (
-          <AuthPage
-            initialMode={authMode || 'login'}
-            onBack={() => navigateTo('home')}
+      {activePage === 'learn' && (
+        <>
+          <WorkspaceViewTabs
+            views={getRouteViews('learn')}
+            activeView={activeView}
+            onSelect={viewId => navigateTo('learn', viewId)}
+            label="Learn"
           />
-        )
+
+          {activeView === 'academy' &&
+            (authUser ? (
+              <Academy user={authUser} onSignIn={() => navigateTo('account')} />
+            ) : (
+              <AuthPage
+                initialMode={authMode || 'login'}
+                onBack={() => navigateTo('home')}
+              />
+            ))}
+
+          {activeView === 'my-learning' &&
+            (authUser ? (
+              <Dashboard user={authUser} navigateTo={navigateTo} />
+            ) : (
+              <AuthPage
+                initialMode={authMode || 'login'}
+                onBack={() => navigateTo('home')}
+              />
+            ))}
+
+          {activeView === 'reference' && (
+            <section className="feature-page">
+              <button className="back-link" onClick={() => navigateTo('home')}>
+                ← Home
+              </button>
+              <ReferenceLibrary />
+            </section>
+          )}
+        </>
       )}
 
       {activePage === 'chord-progression' && (
@@ -449,81 +503,89 @@ export default function PageContent({
         </section>
       )}
 
-      {activePage === 'scale-finder' && (
-        <section className="feature-page">
-          <div className="page-heading">
-            <button className="back-link" onClick={() => navigateTo('home')}>
-              ← Home
-            </button>
-            <span className="eyebrow">SINGLAB MUSIC TOOLS</span>
-            <h1>Scale Finder</h1>
-          </div>
-          <ScaleFinder />
-        </section>
-      )}
-
-      {activePage === 'dashboard' && (
-        authUser ? (
-          <Dashboard user={authUser} navigateTo={navigateTo} />
-        ) : (
-          <AuthPage
-            initialMode={authMode || 'login'}
-            onBack={() => navigateTo('home')}
+      {activePage === 'theory-tools' && (
+        <>
+          <WorkspaceViewTabs
+            views={getRouteViews('theory-tools')}
+            activeView={activeView}
+            onSelect={viewId => navigateTo('theory-tools', viewId)}
+            label="Theory Tools"
           />
-        )
+
+          {activeView === 'scales' && (
+            <section className="feature-page">
+              <div className="page-heading">
+                <button className="back-link" onClick={() => navigateTo('home')}>
+                  ← Home
+                </button>
+                <span className="eyebrow">SINGLAB MUSIC TOOLS</span>
+                <h1>Scale Finder</h1>
+              </div>
+              <ScaleFinder />
+            </section>
+          )}
+
+          {activeView === 'intervals' && (
+            <section className="feature-page">
+              <button className="back-link" onClick={() => navigateTo('home')}>
+                ← Home
+              </button>
+              <IntervalFinder />
+            </section>
+          )}
+
+          {activeView === 'circle' && (
+            <section className="feature-page">
+              <button className="back-link" onClick={() => navigateTo('home')}>
+                ← Home
+              </button>
+              <CircleOfFifths />
+            </section>
+          )}
+        </>
       )}
 
       {activePage === 'practice' && (
-        <section className="feature-page">
-          <button className="back-link" onClick={() => navigateTo('home')}>
-            ← Home
-          </button>
-          <Practice user={authUser} />
-        </section>
+        <>
+          <WorkspaceViewTabs
+            views={getRouteViews('practice')}
+            activeView={activeView}
+            onSelect={viewId => navigateTo('practice', viewId)}
+            label="Practice"
+          />
+
+          {activeView === 'exercises' && (
+            <section className="feature-page">
+              <button className="back-link" onClick={() => navigateTo('home')}>
+                ← Home
+              </button>
+              <Practice user={authUser} />
+            </section>
+          )}
+
+          {activeView === 'rhythm' && (
+            <section className="feature-page">
+              <button className="back-link" onClick={() => navigateTo('home')}>
+                ← Home
+              </button>
+              <RhythmStudio />
+            </section>
+          )}
+        </>
       )}
 
-      {activePage === 'note-finder' && (
+      {activePage === 'analyse' && activeView === 'note-finder' && (
         <section className="feature-page">
+          <WorkspaceViewTabs
+            views={getRouteViews('analyse')}
+            activeView={activeView}
+            onSelect={viewId => navigateTo('analyse', viewId)}
+            label="Analyse"
+          />
           <button className="back-link" onClick={() => navigateTo('home')}>
             ← Home
           </button>
           <NoteFinder user={authUser} onSignIn={() => navigateTo('account')} />
-        </section>
-      )}
-
-      {activePage === 'interval-finder' && (
-        <section className="feature-page">
-          <button className="back-link" onClick={() => navigateTo('home')}>
-            ← Home
-          </button>
-          <IntervalFinder />
-        </section>
-      )}
-
-      {activePage === 'circle-of-fifths' && (
-        <section className="feature-page">
-          <button className="back-link" onClick={() => navigateTo('home')}>
-            ← Home
-          </button>
-          <CircleOfFifths />
-        </section>
-      )}
-
-      {activePage === 'reference-library' && (
-        <section className="feature-page">
-          <button className="back-link" onClick={() => navigateTo('home')}>
-            ← Home
-          </button>
-          <ReferenceLibrary />
-        </section>
-      )}
-
-      {activePage === 'rhythm-studio' && (
-        <section className="feature-page">
-          <button className="back-link" onClick={() => navigateTo('home')}>
-            ← Home
-          </button>
-          <RhythmStudio />
         </section>
       )}
 

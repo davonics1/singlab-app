@@ -347,6 +347,7 @@
 .sl-nav-link.is-active {
   border-color: #c7f36b24;
   background: #c7f36b12;
+  box-shadow: inset 3px 0 0 var(--accent);
   color: var(--accent);
 }
 
