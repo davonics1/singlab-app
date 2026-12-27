@@ -137,7 +137,6 @@ function buildCandidates(correlation, sampleRate, options, frame) {
   const totalEnergy = energyPrefix[frame.length];
   if (totalEnergy <= 1e-10) return [];
 
-  const difference = new Float64Array(maxLag + 1);
   const cmndf = new Float64Array(maxLag + 1);
   let cumulativeDifference = 0;
 
@@ -147,7 +146,6 @@ function buildCandidates(correlation, sampleRate, options, frame) {
     const rawCorrelation = correlation[lag] * totalEnergy;
     const value = Math.max(0, leftEnergy + rightEnergy - 2 * rawCorrelation);
 
-    difference[lag] = value;
     cumulativeDifference += value;
     cmndf[lag] = cumulativeDifference > 0
       ? (value * lag) / cumulativeDifference
