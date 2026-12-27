@@ -1,7 +1,10 @@
-
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../supabase'
-import { playInstrumentNote } from '../../audio/audioEngine'
+import {
+  playInstrumentNote,
+  playExpandedInstrumentNote
+} from '../../audio/audioEngine'
+import { createDrumKitAudioEngine } from '../instruments/drum-kit/drumKitAudio'
 import MyMusicAudioPicker from '../my-music/MyMusicAudioPicker'
 import { downloadMyMusicAudio } from '../my-music/myMusicApi'
 import { decodeAudioBlobToMonoSamples } from '../key-finder/useKeyFinder'
@@ -12,232 +15,63 @@ import {
 } from '../key-finder/noteSegmentation'
 import { estimateKey } from '../key-finder/keyEstimation'
 import { NOTE_NAMES } from '../instruments/instrumentData'
+import {
+  ACADEMY_LEVELS,
+  ACADEMY_LESSON_TOTAL,
+  ACADEMY_TRACKS,
+  getAdjacentLessons,
+  getCompletedLessonIds,
+  getLessonModule,
+  getLessonsByModule,
+  getNextLesson,
+  getTrackById,
+  getTrackModules,
+  getTrackProgress
+} from './curriculum'
+import { LessonVisual } from './AcademyVisuals'
 import './Academy.css'
 
-const LESSONS = [
-  {
-    id: 'notes',
-    level: 'Beginner',
-    category: 'Foundations',
-    title: 'Meet the 12 musical notes',
-    duration: '4 min',
-    summary: 'Get familiar with the note names used in most Western music.',
-    idea: 'The musical alphabet uses seven letter names: A, B, C, D, E, F and G. After G, the names begin again. Sharps and flats fill the spaces between some notes, giving us twelve distinct notes before the pattern repeats.',
-    example: 'Listen to this short climb through the notes. Notice how the pattern arrives back at C.',
-    notes: [60, 62, 64, 65, 67, 69, 71, 72],
-    question: 'How many distinct notes are in this system before the pattern repeats?',
-    answers: ['Seven', 'Twelve', 'Fourteen'],
-    correct: 1,
-    explanation: 'There are twelve distinct pitch classes. The seven letter names combine with sharps or flats to name them.'
-  },
-  {
-    id: 'pitch',
-    level: 'Beginner',
-    category: 'Foundations',
-    title: 'High notes and low notes',
-    duration: '3 min',
-    summary: 'Understand pitch by listening, not by reading notation.',
-    idea: 'Pitch describes how high or low a sound feels. Faster vibration produces a higher pitch, while slower vibration produces a lower pitch. The same note name can appear in different octaves.',
-    example: 'Hear the same note in three octaves. The note name stays the same while the pitch rises.',
-    notes: [48, 60, 72],
-    question: 'What changes when the same note is played one octave higher?',
-    answers: ['Its note name changes', 'Its pitch becomes higher', 'It only becomes louder'],
-    correct: 1,
-    explanation: 'An octave is the distance between one note and the next occurrence of that note at a higher or lower pitch.'
-  },
-  {
-    id: 'steps',
-    level: 'Beginner',
-    category: 'Foundations',
-    title: 'Semitones and whole tones',
-    duration: '5 min',
-    summary: 'Hear the small and larger steps that build scales.',
-    idea: 'A semitone is the smallest step commonly used between adjacent piano keys. A whole tone is two semitones. These distances help us understand how scales and melodies are built.',
-    example: 'First hear two notes a semitone apart, then hear two notes a whole tone apart.',
-    notes: [60, 61, 60, 62],
-    question: 'How many semitones make one whole tone?',
-    answers: ['One', 'Two', 'Three'],
-    correct: 1,
-    explanation: 'A whole tone is made of two semitones.'
-  },
-  {
-    id: 'sharps-flats',
-    level: 'Beginner',
-    category: 'Foundations',
-    title: 'Understanding sharps and flats',
-    duration: '5 min',
-    summary: 'Learn how sharps and flats change the pitch of a note.',
-    idea: 'A sharp raises a note by one semitone. A flat lowers a note by one semitone. For example, C-sharp is one semitone higher than C, while C-flat is one semitone lower than C. On a piano, these notes often correspond to the black keys, although some white-key notes can also have sharp or flat names.',
-    example: 'Listen to C, then C-sharp, then return to C. Notice the small change in pitch.',
-    notes: [60, 61, 60],
-    question: 'What does a sharp do to a note?',
-    answers: ['Raises it by one semitone', 'Lowers it by one semitone', 'Makes it louder'],
-    correct: 0,
-    explanation: 'A sharp raises a note by one semitone. A flat lowers a note by one semitone.'
-  },
-  {
-    id: 'rhythm-time',
-    level: 'Beginner',
-    category: 'Rhythm',
-    title: 'Rhythm, beats and time signatures',
-    duration: '6 min',
-    summary: 'Understand the beat, tempo and how music is counted.',
-    idea: 'A beat is the steady pulse you can tap along to in music. Tempo describes how fast or slow those beats happen. A time signature tells musicians how beats are grouped into bars. In 4/4 time, for example, each bar contains four quarter-note beats. In 3/4 time, each bar contains three quarter-note beats.',
-    example: 'Listen to a steady sequence of notes and imagine counting 1, 2, 3, 4 along with the pulse.',
-    notes: [60, 60, 60, 60, 60, 60, 60, 60],
-    question: 'In a 4/4 time signature, how many quarter-note beats are in each bar?',
-    answers: ['Two', 'Three', 'Four'],
-    correct: 2,
-    explanation: 'The 4/4 time signature groups four quarter-note beats into each bar.'
-  },
-  {
-    id: 'major-scale',
-    level: 'Beginner',
-    category: 'Scales',
-    title: 'The major scale',
-    duration: '5 min',
-    summary: 'Discover the familiar sound and pattern of a major scale.',
-    idea: 'The major scale follows this sequence of steps: whole, whole, half, whole, whole, whole, half. You do not need to memorise it immediately. Listen to the sound and notice how it settles at the top.',
-    example: 'This is the C major scale, moving upward and returning to its starting note.',
-    notes: [60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 65, 64, 62, 60],
-    question: 'Which sequence describes the major scale?',
-    answers: ['W-W-H-W-W-W-H', 'W-H-W-W-H-W-W', 'H-W-W-H-W-W-W'],
-    correct: 0,
-    explanation: 'The major scale pattern is whole, whole, half, whole, whole, whole, half.'
-  },
-  {
-    id: 'minor-scale',
-    level: 'Beginner',
-    category: 'Scales',
-    title: 'The natural minor scale',
-    duration: '5 min',
-    summary: 'Hear the character of the natural minor scale.',
-    idea: 'The natural minor scale has a different pattern from the major scale. Its sound is often described as darker or more reflective, although mood also depends on rhythm, tempo, harmony and context.',
-    example: 'Listen to A natural minor. It uses the same white-key notes as C major, but A is the home note.',
-    notes: [57, 59, 60, 62, 64, 65, 67, 69],
-    question: 'Which note begins the A natural minor scale?',
-    answers: ['C', 'A', 'G'],
-    correct: 1,
-    explanation: 'A natural minor begins on A and uses the notes A, B, C, D, E, F and G.'
-  },
-  {
-    id: 'intervals',
-    level: 'Intermediate',
-    category: 'Intervals',
-    title: 'What is an interval?',
-    duration: '5 min',
-    summary: 'Understand the distance between two notes.',
-    idea: 'An interval is the distance in pitch between two notes. Intervals can be heard melodically, one note after another, or harmonically, when both notes sound together.',
-    example: 'Listen to a note followed by notes at different distances. Notice how each interval has its own sound.',
-    notes: [60, 61, 64, 67, 72],
-    question: 'What does an interval describe?',
-    answers: ['The distance between two pitches', 'The speed of a song', 'The loudness of a note'],
-    correct: 0,
-    explanation: 'An interval describes the pitch distance between two notes.'
-  },
-  {
-    id: 'triads',
-    level: 'Intermediate',
-    category: 'Chords',
-    title: 'Build your first triad',
-    duration: '6 min',
-    summary: 'See how three notes combine to create a basic chord.',
-    idea: 'A triad is a chord made from three different note names: a root, a third and a fifth. The distances between these notes determine whether the triad is major, minor, diminished or augmented.',
-    example: 'Listen to a C major triad. Its notes are C, E and G.',
-    notes: [60, 64, 67],
-    question: 'How many different notes are in a basic triad?',
-    answers: ['Two', 'Three', 'Four'],
-    correct: 1,
-    explanation: 'A triad contains three notes: root, third and fifth.'
-  },
-  {
-    id: 'major-minor',
-    level: 'Intermediate',
-    category: 'Chords',
-    title: 'Major and minor chords',
-    duration: '6 min',
-    summary: 'Train your ear to notice the difference between major and minor.',
-    idea: 'A major triad has a major third above its root and a perfect fifth. A minor triad has a minor third above its root and the same perfect fifth. That middle note changes the chord character.',
-    example: 'Listen to C major, then C minor. Focus on the middle note changing from E to E-flat.',
-    notes: [60, 64, 67, 60, 63, 67],
-    question: 'Which note changes when C major becomes C minor?',
-    answers: ['C', 'E becomes E-flat', 'G becomes G-flat'],
-    correct: 1,
-    explanation: 'The third is lowered by one semitone: E becomes E-flat.'
-  },
-  {
-    id: 'progressions',
-    level: 'Intermediate',
-    category: 'Chords',
-    title: 'How chord progressions work',
-    duration: '6 min',
-    summary: 'Understand how chords move and create a sense of direction.',
-    idea: 'A chord progression is a sequence of chords. Some chords feel settled, while others create movement or tension. A progression gives a song harmonic direction and supports its melody.',
-    example: 'Listen to a simple C, F, G, C progression. Notice how the final C chord feels like a return.',
-    notes: [60, 64, 67, 65, 69, 72, 67, 71, 74, 60, 64, 67],
-    question: 'What is a chord progression?',
-    answers: ['A sequence of chords', 'A single sustained note', 'A type of drum pattern'],
-    correct: 0,
-    explanation: 'A chord progression is a sequence of chords arranged to support a piece of music.'
-  },
-  {
-    id: 'musical-terms',
-    level: 'Beginner',
-    category: 'Musical language',
-    title: 'Essential musical terms',
-    duration: '5 min',
-    summary: 'Get familiar with words musicians use when talking about music.',
-    idea: 'Melody is the main sequence of notes you can often sing or hum. Harmony is the combination of notes that supports a melody. Dynamics describe how loud or soft music is played. Timbre describes the tone colour that makes one instrument or voice sound different from another. Tempo describes the speed of the beat.',
-    example: 'Listen to a short musical phrase. Think of its notes as a melody, then imagine other notes supporting it as harmony.',
-    notes: [60, 64, 67, 64, 60],
-    question: 'What does dynamics describe in music?',
-    answers: ['How loud or soft music is', 'How high a note is', 'How many instruments are playing'],
-    correct: 0,
-    explanation: 'Dynamics describe the volume of music, including changes between soft and loud.'
-  },
-  {
-    id: 'keys',
-    level: 'Advanced',
-    category: 'Keys and harmony',
-    title: 'What does musical key mean?',
-    duration: '6 min',
-    summary: 'Connect scales, home notes and the feeling of resolution.',
-    idea: 'A song’s key describes its tonal centre and the scale or collection of notes that forms its main harmonic language. The tonic is the home note. Melodies and chords often move away from and return towards it.',
-    example: 'Hear a short phrase resolve first on C, then on A. The same note collection can feel centred around a different home note.',
-    notes: [60, 62, 64, 67, 65, 64, 62, 60, 60, 62, 64, 67, 65, 64, 62, 57],
-    question: 'What is the tonic?',
-    answers: ['The home note of a key', 'The loudest note', 'The first note played by any instrument'],
-    correct: 0,
-    explanation: 'The tonic is the central or home note that gives a key its sense of resolution.'
-  },
-  {
-    id: 'transpose',
-    level: 'Advanced',
-    category: 'Keys and harmony',
-    title: 'Transposing a song',
-    duration: '5 min',
-    summary: 'Learn what it means to move a song into another key.',
-    idea: 'Transposition means moving a piece of music to a different key. The intervals between notes stay the same, but every note moves by the same distance. Singers often transpose songs to find a comfortable vocal range.',
-    example: 'Hear a short phrase, then hear the same phrase moved up by two semitones.',
-    notes: [60, 62, 64, 67, 62, 64, 66, 69],
-    question: 'When a melody is transposed, what stays the same?',
-    answers: ['The exact note names', 'The intervals between notes', 'The original key'],
-    correct: 1,
-    explanation: 'Transposition preserves the relationships between notes while moving the whole piece to a new pitch level.'
-  }
-]
+const LEVEL_FILTERS = ['All', ...ACADEMY_LEVELS]
 
-const LEVELS = ['All', 'Beginner', 'Intermediate', 'Advanced']
-
-function playSequence(notes) {
-  notes.forEach((note, index) => {
-    window.setTimeout(() => playInstrumentNote(note, 'piano'), index * 430)
-  })
+function playPitchedNote(midi, instrument = 'piano') {
+  if (instrument === 'bass') return playExpandedInstrumentNote(midi, 'bass')
+  return playInstrumentNote(midi, instrument === 'guitar' ? 'guitar' : 'piano')
 }
 
-function LessonView({ lesson, onBack, isCompleted, onComplete, isSaving, isLoadingProgress, saveError, user, onSignIn }) {
+function LessonView({
+  lesson,
+  onBack,
+  onOpenLesson,
+  isCompleted,
+  onComplete,
+  isSaving,
+  isLoadingProgress,
+  saveError,
+  user,
+  onSignIn
+}) {
+  const track = getTrackById(lesson.trackId)
+  const module = getLessonModule(lesson)
+  const { previous, next } = getAdjacentLessons(lesson)
+
   const [answer, setAnswer] = useState(null)
   const [checked, setChecked] = useState(false)
+  const [exerciseDone, setExerciseDone] = useState(() =>
+    lesson.exercise.steps.map(() => false)
+  )
+  const [challengeDone, setChallengeDone] = useState(() =>
+    lesson.challenge.steps.map(() => false)
+  )
+
+  // Audio demonstration playback. Timers are tracked so changing lesson,
+  // pressing stop, or unmounting cannot leave a demo playing behind.
+  const timersRef = useRef([])
+  const demoRunRef = useRef(0)
+  const drumEngineRef = useRef(null)
+  const [isPlayingDemo, setIsPlayingDemo] = useState(false)
+  const [activeStep, setActiveStep] = useState(null)
+  const [activePadId, setActivePadId] = useState(null)
+  const [demoError, setDemoError] = useState('')
 
   // Learner's own recording (My Music): listen back to it alongside the
   // lesson example and run the existing pitch/key pipeline on it.
@@ -255,8 +89,122 @@ function LessonView({ lesson, onBack, isCompleted, onComplete, isSaving, isLoadi
     return () => {
       mountedRef.current = false
       runRef.current += 1
+      demoRunRef.current += 1
+      timersRef.current.forEach(id => window.clearTimeout(id))
+      timersRef.current = []
+      const engine = drumEngineRef.current
+      drumEngineRef.current = null
+      if (engine) engine.dispose().catch(() => {})
     }
   }, [])
+
+  function schedule(callback, delay) {
+    const id = window.setTimeout(callback, delay)
+    timersRef.current.push(id)
+    return id
+  }
+
+  function stopDemo() {
+    demoRunRef.current += 1
+    timersRef.current.forEach(id => window.clearTimeout(id))
+    timersRef.current = []
+    setIsPlayingDemo(false)
+    setActiveStep(null)
+    setActivePadId(null)
+  }
+
+  function ensureDrumEngine() {
+    if (!drumEngineRef.current) {
+      const engine = createDrumKitAudioEngine()
+      drumEngineRef.current = engine
+      engine.preloadAll().catch(() => {})
+    }
+    return drumEngineRef.current
+  }
+
+  async function playPad(padId, velocity = 0.85) {
+    const engine = ensureDrumEngine()
+    if (!engine) return
+
+    if (mountedRef.current) setActivePadId(padId)
+    schedule(() => {
+      if (mountedRef.current) setActivePadId(null)
+    }, 180)
+
+    try {
+      await engine.play(padId, velocity)
+    } catch (error) {
+      console.error(`Could not play drum pad ${padId}:`, error)
+      if (mountedRef.current) {
+        setDemoError('Drum sounds could not be loaded in this browser right now.')
+      }
+    }
+  }
+
+  async function playDemo() {
+    const demo = lesson.demo
+    if (!demo) return
+
+    stopDemo()
+    const run = demoRunRef.current + 1
+    demoRunRef.current = run
+    setDemoError('')
+    setIsPlayingDemo(true)
+
+    if (demo.kind === 'pattern') {
+      const engine = ensureDrumEngine()
+      const stepMs = 60000 / (demo.bpm || 90) / 4
+      const steps = demo.steps || 16
+
+      try {
+        await engine.resume()
+        await Promise.all(
+          [...new Set(demo.events.map(event => event.padId))].map(padId =>
+            engine.preloadPad(padId)
+          )
+        )
+      } catch (error) {
+        console.error('Could not prepare drum demo:', error)
+        if (mountedRef.current && demoRunRef.current === run) {
+          setDemoError('Drum sounds could not be loaded in this browser right now.')
+          setIsPlayingDemo(false)
+        }
+        return
+      }
+
+      if (!mountedRef.current || demoRunRef.current !== run) return
+
+      for (let step = 0; step < steps; step += 1) {
+        schedule(() => setActiveStep(step), step * stepMs)
+      }
+      demo.events.forEach(event => {
+        schedule(
+          () => playPad(event.padId, event.velocity || 0.85),
+          event.step * stepMs
+        )
+      })
+      schedule(() => {
+        setIsPlayingDemo(false)
+        setActiveStep(null)
+      }, steps * stepMs + 120)
+      return
+    }
+
+    const stepMs = demo.stepMs || 460
+    if (demo.kind === 'chords') {
+      demo.chords.forEach((chord, index) => {
+        schedule(() => {
+          chord.forEach(note => playPitchedNote(note, demo.instrument))
+        }, index * stepMs)
+      })
+      schedule(() => setIsPlayingDemo(false), demo.chords.length * stepMs + 120)
+    } else {
+      demo.notes.forEach((note, index) => {
+        schedule(() => playPitchedNote(note, demo.instrument), index * stepMs)
+      })
+      schedule(() => setIsPlayingDemo(false), demo.notes.length * stepMs + 120)
+    }
+  }
 
   function chooseOwnRecording({ item, url }) {
     runRef.current += 1
@@ -338,33 +286,97 @@ function LessonView({ lesson, onBack, isCompleted, onComplete, isSaving, isLoadi
     setChecked(false)
   }
 
+  function toggleStep(setter, index) {
+    setter(current =>
+      current.map((value, itemIndex) => (itemIndex === index ? !value : value))
+    )
+  }
+
+  const exerciseCompleteCount = exerciseDone.filter(Boolean).length
+  const challengeCompleteCount = challengeDone.filter(Boolean).length
+
   return (
     <div className="sl-academy-lesson">
       <button className="sl-academy-back" type="button" onClick={onBack}>← All lessons</button>
       <div className="sl-academy-lesson-heading">
-        <span className="sl-academy-eyebrow">{lesson.level} · {lesson.category}</span>
+        <span className="sl-academy-eyebrow">
+          {track?.shortTitle || 'Academy'} · {lesson.level} · {module?.title || lesson.category}
+        </span>
         <h2>{lesson.title}</h2>
         <p>{lesson.summary}</p>
+        <div className="sl-academy-lesson-meta">
+          <span>{lesson.duration}</span>
+          <span>{track?.title}</span>
+          {isCompleted && <span className="is-complete">✓ Completed</span>}
+        </div>
       </div>
 
       <section className="sl-academy-learning-card">
         <span className="sl-academy-section-kicker">THE IDEA</span>
         <p>{lesson.idea}</p>
+        <ul className="sl-academy-key-points">
+          {lesson.keyPoints.map(point => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
       </section>
+
+      <LessonVisual
+        lesson={lesson}
+        onPlayPitched={playPitchedNote}
+        onPlayPad={playPad}
+        activeStep={activeStep}
+        activePadId={activePadId}
+      />
 
       <section className="sl-academy-listen-card">
         <div>
-          <span className="sl-academy-section-kicker">LISTEN AND EXPLORE</span>
-          <h3>Hear the example</h3>
-          <p>{lesson.example}</p>
+          <span className="sl-academy-section-kicker">LISTEN AND PLAY</span>
+          <h3>{lesson.demo.label}</h3>
+          <p>
+            Follow the diagram while the example plays. On a keyboard,
+            fretboard or drum pad, repeat the same actions by hand.
+          </p>
+          {demoError && <p className="sl-academy-demo-error" role="alert">{demoError}</p>}
         </div>
-        <button type="button" className="sl-academy-play" onClick={() => playSequence(lesson.notes)}>▶ Play example</button>
+        <button
+          type="button"
+          className="sl-academy-play"
+          onClick={isPlayingDemo ? stopDemo : playDemo}
+          aria-pressed={isPlayingDemo}
+        >
+          {isPlayingDemo ? '■ Stop demo' : '▶ Play demo'}
+        </button>
+      </section>
+
+      <section className="sl-academy-learning-card sl-academy-practice-card">
+        <div className="sl-academy-card-title-row">
+          <div>
+            <span className="sl-academy-section-kicker">GUIDED PRACTICE</span>
+            <h3>{lesson.exercise.title}</h3>
+          </div>
+          <span className="sl-academy-step-count">
+            {exerciseCompleteCount}/{lesson.exercise.steps.length} tried
+          </span>
+        </div>
+        <div className="sl-academy-step-list">
+          {lesson.exercise.steps.map((step, index) => (
+            <label key={step} className="sl-academy-step">
+              <input
+                type="checkbox"
+                checked={exerciseDone[index]}
+                onChange={() => toggleStep(setExerciseDone, index)}
+              />
+              <span>{step}</span>
+            </label>
+          ))}
+        </div>
       </section>
 
       <section className="sl-academy-listen-card sl-academy-own">
         <div>
           <span className="sl-academy-section-kicker">WITH YOUR OWN RECORDING</span>
-          <h3>Hear this idea in your voice</h3>
+          <h3>Hear this idea in your music</h3>
           <p>
             Pick a recording from your My Music library, listen back to it
             next to the lesson example, and analyse it to see its key and
@@ -416,7 +428,7 @@ function LessonView({ lesson, onBack, isCompleted, onComplete, isSaving, isLoadi
       </section>
 
       <section className="sl-academy-quiz">
-        <span className="sl-academy-section-kicker">QUICK CHECK</span>
+        <span className="sl-academy-section-kicker">KNOWLEDGE CHECK</span>
         <h3>{lesson.question}</h3>
         <div className="sl-academy-answers">
           {lesson.answers.map((item, index) => (
@@ -425,6 +437,7 @@ function LessonView({ lesson, onBack, isCompleted, onComplete, isSaving, isLoadi
               key={item}
               className={`sl-academy-answer ${answer === index ? 'selected' : ''} ${checked && index === lesson.correct ? 'correct' : ''} ${checked && answer === index && index !== lesson.correct ? 'incorrect' : ''}`}
               onClick={() => chooseAnswer(index)}
+              aria-pressed={answer === index}
             >
               <span>{String.fromCharCode(65 + index)}</span>{item}
             </button>
@@ -436,6 +449,32 @@ function LessonView({ lesson, onBack, isCompleted, onComplete, isSaving, isLoadi
             {answer === lesson.correct ? 'Correct. ' : 'Not quite. '}{lesson.explanation}
           </p>
         )}
+      </section>
+
+      <section className="sl-academy-learning-card sl-academy-practice-card">
+        <div className="sl-academy-card-title-row">
+          <div>
+            <span className="sl-academy-section-kicker">APPLIED CHALLENGE</span>
+            <h3>{lesson.challenge.title}</h3>
+          </div>
+          <span className="sl-academy-step-count">
+            {challengeCompleteCount}/{lesson.challenge.steps.length} tried
+          </span>
+        </div>
+        <p className="sl-academy-challenge-prompt">{lesson.challenge.prompt}</p>
+        <div className="sl-academy-step-list">
+          {lesson.challenge.steps.map((step, index) => (
+            <label key={step} className="sl-academy-step">
+              <input
+                type="checkbox"
+                checked={challengeDone[index]}
+                onChange={() => toggleStep(setChallengeDone, index)}
+              />
+              <span>{step}</span>
+            </label>
+          ))}
+        </div>
+
         {checked && answer === lesson.correct && !isCompleted && (
           <button type="button" className="sl-academy-complete" onClick={onComplete} disabled={isSaving || isLoadingProgress}>
             {isLoadingProgress ? 'Loading progress…' : isSaving ? 'Saving progress…' : 'Mark lesson complete'}
@@ -444,11 +483,27 @@ function LessonView({ lesson, onBack, isCompleted, onComplete, isSaving, isLoadi
         {saveError && <p className="sl-academy-feedback is-incorrect" role="alert">{saveError}</p>}
         {isCompleted && <p className="sl-academy-completed-note">✓ Lesson completed</p>}
       </section>
+
+      <nav className="sl-academy-lesson-nav" aria-label="Adjacent lessons in this track">
+        {previous ? (
+          <button type="button" onClick={() => onOpenLesson(previous)}>
+            <span>← Previous lesson</span>
+            <strong>{previous.title}</strong>
+          </button>
+        ) : <span />}
+        {next ? (
+          <button type="button" onClick={() => onOpenLesson(next)}>
+            <span>Next lesson →</span>
+            <strong>{next.title}</strong>
+          </button>
+        ) : <span />}
+      </nav>
     </div>
   )
 }
 
 export default function Academy({ user, onSignIn }) {
+  const [selectedTrack, setSelectedTrack] = useState('all')
   const [level, setLevel] = useState('All')
   const [selectedLesson, setSelectedLesson] = useState(null)
   const [completed, setCompleted] = useState([])
@@ -498,6 +553,8 @@ export default function Academy({ user, onSignIn }) {
     setSavingLesson(true)
     setProgressError('')
 
+    const module = getLessonModule(lesson)
+
     const { error } = await supabase
       .from('learning_activity')
       .insert({
@@ -506,7 +563,13 @@ export default function Academy({ user, onSignIn }) {
         source: 'academy',
         item_id: lesson.id,
         title: lesson.title,
-        metadata: { level: lesson.level, category: lesson.category }
+        metadata: {
+          level: lesson.level,
+          category: module?.title || lesson.category || lesson.trackId,
+          trackId: lesson.trackId,
+          moduleId: lesson.moduleId,
+          moduleTitle: module?.title || null
+        }
       })
 
     if (error && error.code !== '23505') {
@@ -519,18 +582,46 @@ export default function Academy({ user, onSignIn }) {
     setSavingLesson(false)
   }
 
-  const visibleLessons = useMemo(
-    () => LESSONS.filter(lesson => level === 'All' || lesson.level === level),
-    [level]
+  const completedIds = useMemo(() => getCompletedLessonIds(completed), [completed])
+  const completedSet = useMemo(() => new Set(completedIds), [completedIds])
+  const globalProgress = useMemo(
+    () => getTrackProgress(completed, 'all'),
+    [completed]
   )
+  const nextLesson = useMemo(
+    () => getNextLesson(completed, selectedTrack),
+    [completed, selectedTrack]
+  )
+
+  const moduleGroups = useMemo(() => {
+    const tracksToShow =
+      selectedTrack === 'all'
+        ? ACADEMY_TRACKS
+        : [getTrackById(selectedTrack)].filter(Boolean)
+
+    return tracksToShow.flatMap(track =>
+      getTrackModules(track.id).map(module => {
+        const lessons = getLessonsByModule(module.id).filter(
+          lesson => level === 'All' || lesson.level === level
+        )
+        if (!lessons.length) return null
+        const moduleCompleted = lessons.filter(lesson =>
+          completedSet.has(lesson.id)
+        ).length
+        return { track, module, lessons, completed: moduleCompleted }
+      }).filter(Boolean)
+    )
+  }, [selectedTrack, level, completedSet])
 
   if (selectedLesson) {
     return (
       <main className="sl-academy">
         <LessonView
+          key={selectedLesson.id}
           lesson={selectedLesson}
           onBack={() => setSelectedLesson(null)}
-          isCompleted={completed.includes(selectedLesson.id)}
+          onOpenLesson={setSelectedLesson}
+          isCompleted={completedSet.has(selectedLesson.id)}
           onComplete={() => completeLesson(selectedLesson)}
           isSaving={savingLesson}
           isLoadingProgress={progressLoading}
@@ -548,52 +639,192 @@ export default function Academy({ user, onSignIn }) {
         <div>
           <span className="sl-academy-eyebrow">SINGLAB LEARN</span>
           <h1>Music, made understandable.</h1>
-          <p>Short lessons to help you hear, understand and use the building blocks of music.</p>
+          <p>
+            Structured tracks for fundamentals, piano, guitar, bass and drums.
+            Learn through sound, interactive diagrams, guided practice and
+            short applied challenges.
+          </p>
         </div>
         <div className="sl-academy-progress">
-          <span className="sl-academy-progress-number">{progressLoading ? '…' : `${completed.length}/${LESSONS.length}`}</span>
+          <span className="sl-academy-progress-number">
+            {progressLoading ? '…' : `${globalProgress.completed}/${ACADEMY_LESSON_TOTAL}`}
+          </span>
           <span>Lessons completed</span>
-          <div className="sl-academy-progress-track"><span style={{ width: `${(completed.length / LESSONS.length) * 100}%` }} /></div>
+          <div className="sl-academy-progress-track">
+            <span style={{ width: `${progressLoading ? 0 : globalProgress.percent}%` }} />
+          </div>
+          <small>Across all Academy tracks</small>
         </div>
       </header>
 
       {progressError && <p className="sl-academy-feedback is-incorrect" role="alert">{progressError}</p>}
 
-      <section className="sl-academy-start">
+      <section className="sl-academy-start" aria-label="Continue learning">
         <div className="sl-academy-start-icon" aria-hidden="true">♫</div>
         <div>
-          <span className="sl-academy-section-kicker">LEARN AT YOUR PACE</span>
-          <h2>Understand the sound, not just the theory.</h2>
-          <p>Explore a concept, listen to an example and try a quick question. No sheet music or instrument required.</p>
+          <span className="sl-academy-section-kicker">CONTINUE YOUR PATH</span>
+          {nextLesson ? (
+            <>
+              <h2>{nextLesson.title}</h2>
+              <p>
+                {getTrackById(nextLesson.trackId)?.title} · {nextLesson.level} ·{' '}
+                {getLessonModule(nextLesson)?.title} · {nextLesson.duration}
+              </p>
+            </>
+          ) : (
+            <>
+              <h2>Every lesson is complete — excellent work.</h2>
+              <p>Review any lesson below to keep your ears and hands sharp.</p>
+            </>
+          )}
         </div>
+        {nextLesson && (
+          <button
+            type="button"
+            className="sl-academy-play sl-academy-start-button"
+            onClick={() => setSelectedLesson(nextLesson)}
+          >
+            Open next lesson <span aria-hidden="true">→</span>
+          </button>
+        )}
       </section>
 
-      <div className="sl-academy-section-heading">
-        <div><span className="sl-academy-eyebrow">YOUR LEARNING PATH</span><h2>Explore lessons</h2></div>
-        <div className="sl-academy-filters" aria-label="Filter lessons by level">
-          {LEVELS.map(item => (
-            <button type="button" key={item} className={level === item ? 'active' : ''} onClick={() => setLevel(item)}>{item}</button>
+      <section aria-labelledby="academy-tracks-heading">
+        <div className="sl-academy-section-heading">
+          <div>
+            <span className="sl-academy-eyebrow">FIVE LEARNING TRACKS</span>
+            <h2 id="academy-tracks-heading">Choose your route</h2>
+          </div>
+        </div>
+
+        <div className="sl-academy-track-grid">
+          <button
+            type="button"
+            className={`sl-academy-track-card ${selectedTrack === 'all' ? 'is-active' : ''}`}
+            onClick={() => setSelectedTrack('all')}
+            aria-pressed={selectedTrack === 'all'}
+          >
+            <span className="sl-academy-track-icon" aria-hidden="true">♫</span>
+            <strong>All tracks</strong>
+            <span>{ACADEMY_LESSON_TOTAL} lessons</span>
+            <small>{globalProgress.completed} completed · {globalProgress.percent}%</small>
+          </button>
+
+          {ACADEMY_TRACKS.map(track => {
+            const progress = getTrackProgress(completed, track.id)
+            const isActive = selectedTrack === track.id
+            return (
+              <button
+                type="button"
+                key={track.id}
+                className={`sl-academy-track-card ${isActive ? 'is-active' : ''}`}
+                onClick={() => setSelectedTrack(track.id)}
+                aria-pressed={isActive}
+              >
+                <span className="sl-academy-track-icon" aria-hidden="true">{track.icon}</span>
+                <strong>{track.shortTitle}</strong>
+                <span>{progress.total} lessons</span>
+                <small>{progress.completed} completed · {progress.percent}%</small>
+              </button>
+            )
+          })}
+        </div>
+
+        {selectedTrack !== 'all' && (
+          <p className="sl-academy-track-description">
+            {getTrackById(selectedTrack)?.description}
+          </p>
+        )}
+      </section>
+
+      <div className="sl-academy-section-heading sl-academy-filter-heading">
+        <div>
+          <span className="sl-academy-eyebrow">PROGRESSIVE MODULES</span>
+          <h2>Explore lessons</h2>
+        </div>
+        <div className="sl-academy-filters" aria-label="Filter Academy by track and level">
+          <span className="sl-academy-filter-label">Track</span>
+          <button
+            type="button"
+            className={selectedTrack === 'all' ? 'active' : ''}
+            onClick={() => setSelectedTrack('all')}
+            aria-pressed={selectedTrack === 'all'}
+          >
+            All tracks
+          </button>
+          {ACADEMY_TRACKS.map(track => (
+            <button
+              type="button"
+              key={track.id}
+              className={selectedTrack === track.id ? 'active' : ''}
+              onClick={() => setSelectedTrack(track.id)}
+              aria-pressed={selectedTrack === track.id}
+            >
+              {track.shortTitle}
+            </button>
+          ))}
+          <span className="sl-academy-filter-label">Level</span>
+          {LEVEL_FILTERS.map(item => (
+            <button
+              type="button"
+              key={item}
+              className={level === item ? 'active' : ''}
+              onClick={() => setLevel(item)}
+              aria-pressed={level === item}
+            >
+              {item}
+            </button>
           ))}
         </div>
       </div>
 
-      <div className="sl-academy-grid">
-        {visibleLessons.map((lesson, index) => (
-          <article className="sl-academy-card" key={lesson.id}>
-            <div className="sl-academy-card-top">
-              <span className="sl-academy-card-number">{String(index + 1).padStart(2, '0')}</span>
-              <span className="sl-academy-level">{lesson.level}</span>
+      {moduleGroups.length === 0 && (
+        <p className="sl-academy-empty">No lessons match those filters yet.</p>
+      )}
+
+      {moduleGroups.map(({ track, module, lessons: moduleLessons, completed: moduleCompletedCount }) => (
+        <section className="sl-academy-module" key={module.id}>
+          <div className="sl-academy-module-heading">
+            <div>
+              <span className="sl-academy-eyebrow">
+                {track.shortTitle} · {module.level}
+              </span>
+              <h3>{module.title}</h3>
+              <p>{module.description}</p>
             </div>
-            <span className="sl-academy-card-category">{lesson.category}</span>
-            <h3>{lesson.title}</h3>
-            <p>{lesson.summary}</p>
-            <div className="sl-academy-card-footer">
-              <span>{lesson.duration}</span>
-              <button type="button" onClick={() => setSelectedLesson(lesson)}>{completed.includes(lesson.id) ? 'Review lesson' : 'Start lesson'} <span aria-hidden="true">→</span></button>
-            </div>
-          </article>
-        ))}
-      </div>
+            <span className="sl-academy-module-progress">
+              {moduleCompletedCount}/{moduleLessons.length} complete
+            </span>
+          </div>
+
+          <div className="sl-academy-grid">
+            {moduleLessons.map(lesson => {
+              const isComplete = completedSet.has(lesson.id)
+              return (
+                <article className="sl-academy-card" key={lesson.id}>
+                  <div className="sl-academy-card-top">
+                    <span className="sl-academy-card-number">
+                      {track.shortTitle} {String(lesson.trackOrder).padStart(2, '0')}
+                    </span>
+                    <span className={`sl-academy-level ${isComplete ? 'is-complete' : ''}`}>
+                      {isComplete ? '✓ ' : ''}{lesson.level}
+                    </span>
+                  </div>
+                  <span className="sl-academy-card-category">{module.title}</span>
+                  <h3>{lesson.title}</h3>
+                  <p>{lesson.summary}</p>
+                  <div className="sl-academy-card-footer">
+                    <span>{lesson.duration}</span>
+                    <button type="button" onClick={() => setSelectedLesson(lesson)}>
+                      {isComplete ? 'Review lesson' : 'Start lesson'} <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        </section>
+      ))}
     </main>
   )
 }

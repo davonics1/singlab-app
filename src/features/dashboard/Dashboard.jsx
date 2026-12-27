@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../supabase'
+import {
+  ACADEMY_LESSON_TOTAL,
+  ACADEMY_TRACKS,
+  getCompletedLessonIds,
+  getTrackProgress
+} from '../academy/curriculum'
 import './Dashboard.css'
-
-const ACADEMY_LESSON_TOTAL = 14
 
 function getGreetingName(user) {
   const fullName =
@@ -108,9 +112,12 @@ export default function Dashboard({ user, navigateTo }) {
   }, [user?.id])
 
   const stats = useMemo(() => {
-    const completedLessons = activities.filter(
-      activity => activity.activity_type === 'lesson_completed'
-    ).length
+    const completedLessonIds = getCompletedLessonIds(
+      activities
+        .filter(activity => activity.activity_type === 'lesson_completed')
+        .map(activity => activity.item_id)
+    )
+    const completedLessons = completedLessonIds.length
 
     const practiceAttempts = activities.filter(
       activity => activity.activity_type === 'practice_answered'
@@ -126,6 +133,7 @@ export default function Dashboard({ user, navigateTo }) {
 
     return {
       completedLessons,
+      completedLessonIds,
       practiceAttempts: practiceAttempts.length,
       correctAnswers,
       accuracy
@@ -241,6 +249,21 @@ export default function Dashboard({ user, navigateTo }) {
           <div className="sl-dashboard-progress-meta">
             <span>{loading ? 'Loading progress' : `${lessonProgress}% completed`}</span>
             <span>{ACADEMY_LESSON_TOTAL} lessons</span>
+          </div>
+
+          <div className="sl-dashboard-track-progress" aria-label="Progress by Academy track">
+            {ACADEMY_TRACKS.map(track => {
+              const progress = getTrackProgress(stats.completedLessonIds, track.id)
+              return (
+                <div className="sl-dashboard-track-row" key={track.id}>
+                  <span>{track.shortTitle}</span>
+                  <div className="sl-dashboard-track-track" aria-hidden="true">
+                    <span style={{ width: loading ? '0%' : `${progress.percent}%` }} />
+                  </div>
+                  <strong>{loading ? '—' : `${progress.completed}/${progress.total}`}</strong>
+                </div>
+              )
+            })}
           </div>
 
           <p className="sl-dashboard-panel-copy">

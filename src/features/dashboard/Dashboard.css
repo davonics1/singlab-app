@@ -186,6 +186,44 @@
   font-size: 11px;
 }
 
+.sl-dashboard-track-progress {
+  display: grid;
+  gap: 9px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.sl-dashboard-track-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sl-dashboard-track-row strong {
+  color: var(--text);
+  font-size: 11px;
+  text-align: right;
+}
+
+.sl-dashboard-track-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--surface-soft);
+}
+
+.sl-dashboard-track-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width .35s ease;
+}
+
 .sl-dashboard-panel-copy {
   margin-top: 17px;
   font-size: 12px;
