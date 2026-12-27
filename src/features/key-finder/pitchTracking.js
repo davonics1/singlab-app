@@ -165,13 +165,15 @@ function buildCandidates(correlation, sampleRate, options, frame) {
   if (!troughs.length) return [];
 
   // YIN selects the first convincing trough, not the deepest trough.
-  // Later troughs can be subharmonics and produce octave-too-low errors.
+  // If no trough passes the periodicity threshold, treat the frame as
+  // unvoiced. Falling back to the lowest trough forces random noise into a
+  // pitch estimate and can create convincing-looking but false notes.
   const threshold = 0.15;
-  const firstReliable = troughs.find(lag => cmndf[lag] < threshold);
-  const selectedLag = firstReliable ?? troughs.reduce(
-    (best, lag) => cmndf[lag] < cmndf[best] ? lag : best,
-    troughs[0]
-  );
+  const selectedLag = troughs.find(lag => cmndf[lag] < threshold);
+
+  if (selectedLag === undefined || correlation[selectedLag] < options.minCorrelation) {
+    return [];
+  }
 
   const offset = parabolicOffset(
     cmndf[selectedLag - 1],
