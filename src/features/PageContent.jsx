@@ -10,7 +10,7 @@ import Practice from './practice/Practice'
 import Dashboard from './dashboard/Dashboard'
 import ChordProgressionPlayer from './music-tools/ChordProgressionPlayer'
 import ScaleFinder from './music-tools/scale-finder/ScaleFinder'
-import NoteFinder from './music-tools/note-finder/NoteFinder'
+import ChordFinder from './music-tools/chord-finder/ChordFinder'
 import IntervalFinder from './music-tools/interval-finder/IntervalFinder'
 import CircleOfFifths from './music-tools/circle-of-fifths/CircleOfFifths'
 import ReferenceLibrary from './reference-library/ReferenceLibrary'
@@ -557,12 +557,12 @@ export default function PageContent({
         </section>
       )}
 
-      {activePage === 'note-finder' && (
+      {activePage === 'chord-finder' && (
         <section className="feature-page">
           <button className="back-link" onClick={() => navigateTo('home')}>
             ← Home
           </button>
-          <NoteFinder user={authUser} onSignIn={() => navigateTo('account')} />
+          <ChordFinder user={authUser} onSignIn={() => navigateTo('account')} />
         </section>
       )}
 
