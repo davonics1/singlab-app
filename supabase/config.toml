@@ -1,0 +1,11 @@
+project_id = "etshzvthawsdokvesgos"
+
+# My Music Edge Function.
+# verify_jwt stays OFF at the gateway so browser CORS preflight (OPTIONS)
+# requests — which cannot carry an Authorization header — reach the function.
+# Authentication/authorization is enforced inside the function instead via
+# supabase.auth.getUser() plus owner-scoped RLS queries (see
+# supabase/functions/my-music/index.ts). Never enable gateway JWT
+# verification for this function without re-testing browser preflight.
+[functions.my-music]
+verify_jwt = false
