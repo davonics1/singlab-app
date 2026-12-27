@@ -184,14 +184,8 @@ export default function PageContent({
         </>
       )}
 
-      {activePage === 'analyse' && activeView === 'find-key' && (
+      {activePage === 'find-key' && (
         <section className="feature-page">
-          <WorkspaceViewTabs
-            views={getRouteViews('analyse')}
-            activeView={activeView}
-            onSelect={viewId => navigateTo('analyse', viewId)}
-            label="Analyse"
-          />
           <div className="page-heading">
             <button className="back-link" onClick={() => navigateTo('home')}>
               ← Home
@@ -546,42 +540,25 @@ export default function PageContent({
       )}
 
       {activePage === 'practice' && (
-        <>
-          <WorkspaceViewTabs
-            views={getRouteViews('practice')}
-            activeView={activeView}
-            onSelect={viewId => navigateTo('practice', viewId)}
-            label="Practice"
-          />
-
-          {activeView === 'exercises' && (
-            <section className="feature-page">
-              <button className="back-link" onClick={() => navigateTo('home')}>
-                ← Home
-              </button>
-              <Practice user={authUser} />
-            </section>
-          )}
-
-          {activeView === 'rhythm' && (
-            <section className="feature-page">
-              <button className="back-link" onClick={() => navigateTo('home')}>
-                ← Home
-              </button>
-              <RhythmStudio />
-            </section>
-          )}
-        </>
+        <section className="feature-page">
+          <button className="back-link" onClick={() => navigateTo('home')}>
+            ← Home
+          </button>
+          <Practice user={authUser} />
+        </section>
       )}
 
-      {activePage === 'analyse' && activeView === 'note-finder' && (
+      {activePage === 'rhythm-studio' && (
         <section className="feature-page">
-          <WorkspaceViewTabs
-            views={getRouteViews('analyse')}
-            activeView={activeView}
-            onSelect={viewId => navigateTo('analyse', viewId)}
-            label="Analyse"
-          />
+          <button className="back-link" onClick={() => navigateTo('home')}>
+            ← Home
+          </button>
+          <RhythmStudio />
+        </section>
+      )}
+
+      {activePage === 'note-finder' && (
+        <section className="feature-page">
           <button className="back-link" onClick={() => navigateTo('home')}>
             ← Home
           </button>

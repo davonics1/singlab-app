@@ -20,8 +20,7 @@ export const ROUTE_GROUPS = [
   { id: 'top', label: null },
   { id: 'instruments', label: 'INSTRUMENTS' },
   { id: 'create', label: 'CREATE' },
-  { id: 'library', label: 'LIBRARY' },
-  { id: 'analyse', label: 'ANALYSE' },
+  { id: 'library', label: null },
   { id: 'learn', label: 'LEARN' },
   { id: 'practice', label: 'PRACTICE' },
   { id: 'bottom', label: null }
@@ -48,26 +47,16 @@ export const ROUTES = [
     ]
   },
 
-  // Create
+  // Create (four separate destinations; Find Your Key and Note Finder
+  // are independent tools, not a combined workspace)
   { id: 'studio', title: 'Recording Studio', navGroup: 'create', navOrder: 10, icon: '\u25C9' },
   { id: 'chord-progression', title: 'Chord Progression Player', navGroup: 'create', navOrder: 20, icon: '\u266C' },
+  { id: 'find-key', title: 'Find Your Key', navGroup: 'create', navOrder: 30, icon: '\u2315' },
+  { id: 'note-finder', title: 'Note Finder', navGroup: 'create', navOrder: 40, icon: '\u266A' },
 
-  // Library (always visible; signed-out users get the sign-in prompt page)
+  // Standalone library destination, no group heading (always visible;
+  // signed-out users get the sign-in prompt page)
   { id: 'my-music', title: 'My Music', navGroup: 'library', navOrder: 10, icon: '\u266B' },
-
-  // Analyse workspace
-  {
-    id: 'analyse',
-    title: 'Analyse',
-    navGroup: 'analyse',
-    navOrder: 10,
-    icon: '\u2315',
-    defaultView: 'find-key',
-    views: [
-      { id: 'find-key', title: 'Find Your Key' },
-      { id: 'note-finder', title: 'Note Finder' }
-    ]
-  },
 
   // Learn workspace + Theory Tools workspace
   {
@@ -97,19 +86,9 @@ export const ROUTES = [
     ]
   },
 
-  // Practice workspace
-  {
-    id: 'practice',
-    title: 'Practice',
-    navGroup: 'practice',
-    navOrder: 10,
-    icon: '\u2727',
-    defaultView: 'exercises',
-    views: [
-      { id: 'exercises', title: 'Interactive Exercises' },
-      { id: 'rhythm', title: 'Rhythm & Tempo Studio' }
-    ]
-  },
+  // Practice (two separate destinations under the PRACTICE group)
+  { id: 'practice', title: 'Interactive Exercises', navGroup: 'practice', navOrder: 10, icon: '\u2727' },
+  { id: 'rhythm-studio', title: 'Rhythm & Tempo Studio', navGroup: 'practice', navOrder: 20, icon: '\u266A' },
 
   // Bottom of the sidebar (account button itself is rendered separately)
   { id: 'settings', title: 'Settings', navGroup: 'bottom', navOrder: 10, icon: '\u2699' },
@@ -118,26 +97,31 @@ export const ROUTES = [
   { id: 'account', title: 'Your Account', navGroup: null, navOrder: null, icon: null }
 ]
 
-// Pre-workspace page ids -> hosted route + view. Opening an old link
-// lands in the correct workspace with the correct view selected.
+// Legacy page ids and Phase 1 workspace hashes -> the route (+ view)
+// that now hosts them. Opening an old link lands on the correct
+// destination with the correct view selected.
 export const LEGACY_ALIASES = {
   'drum-kit': { route: 'drums', view: 'kit' },
   'drum-machine': { route: 'drums', view: 'machine' },
-  'find-key': { route: 'analyse', view: 'find-key' },
-  'note-finder': { route: 'analyse', view: 'note-finder' },
   academy: { route: 'learn', view: 'academy' },
   dashboard: { route: 'learn', view: 'my-learning' },
   'reference-library': { route: 'learn', view: 'reference' },
   'scale-finder': { route: 'theory-tools', view: 'scales' },
   'interval-finder': { route: 'theory-tools', view: 'intervals' },
   'circle-of-fifths': { route: 'theory-tools', view: 'circle' },
-  'rhythm-studio': { route: 'practice', view: 'rhythm' }
+  // Phase 1 Analyse workspace hashes -> standalone Create destinations
+  analyse: { route: 'find-key', view: null },
+  'analyse/find-key': { route: 'find-key', view: null },
+  'analyse/note-finder': { route: 'note-finder', view: null },
+  // Phase 1 Practice workspace hashes -> standalone Practice destinations
+  'practice/exercises': { route: 'practice', view: null },
+  'practice/rhythm': { route: 'rhythm-studio', view: null }
 }
 
 // Home-page feature cards (target is a canonical route or `route/view`).
 export const HOME_FEATURES = [
   {
-    target: 'analyse/find-key',
+    target: 'find-key',
     title: 'Find Your Key',
     description: 'Discover the key of the song you are singing.',
     featuredOrder: 1
