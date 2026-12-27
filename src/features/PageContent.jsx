@@ -4,6 +4,7 @@ import SettingsPage from '../settings/SettingsPage'
 import { ChordLibrary } from './instruments/InstrumentComponents'
 import InstrumentExpansion from './instruments/InstrumentExpansion'
 import DrumKit from './instruments/drum-kit/DrumKit'
+import DrumMachine from './drum-machine/DrumMachine'
 import Academy from './academy/Academy'
 import Practice from './practice/Practice'
 import Dashboard from './dashboard/Dashboard'
@@ -153,6 +154,10 @@ export default function PageContent({
 
       {activePage === 'drum-kit' && (
         <DrumKit />
+      )}
+
+      {activePage === 'drum-machine' && (
+        <DrumMachine user={authUser} navigateTo={navigateTo} />
       )}
 
       {activePage === 'find-key' && (

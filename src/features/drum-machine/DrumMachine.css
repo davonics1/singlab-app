@@ -1,0 +1,211 @@
+/* Drum Machine — complements DrumKit.css (console, built-in pads, footer).
+   Sample pads, browser panel and labels use the dm- prefix. */
+
+.dm-machine .dm-section-label {
+  color: #a0ada4;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin: 26px 0 0;
+  text-transform: uppercase;
+}
+
+.dm-machine .dm-builtin-pads {
+  padding-bottom: 4px;
+}
+
+.dm-sample-pads {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px 0 6px;
+}
+
+.dm-sample-pad {
+  display: flex;
+  flex-direction: column;
+}
+
+.dm-sample-pad .drum-pad__button:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.dm-sample-pad .dm-pad-title {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dm-pad-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+.dm-pad-action {
+  background: transparent;
+  border: 1px solid #2d3931;
+  border-radius: 999px;
+  color: #c7f36b;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 13px;
+}
+
+.dm-pad-action--clear {
+  color: #a0ada4;
+}
+
+.dm-error {
+  color: #e47777;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 12px 0 0;
+}
+
+.dm-muted {
+  color: #a0ada4;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.dm-quiet-button {
+  background: transparent;
+  border: 1px solid #2d3931;
+  border-radius: 999px;
+  color: #f1f5ef;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 8px 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dm-browser {
+  background: #1d2822;
+  border: 1px solid #2d3931;
+  border-radius: 14px;
+  margin-top: 22px;
+  padding: 20px;
+}
+
+.dm-browser-header {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+}
+
+.dm-browser-header h4 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.dm-browser-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.dm-quiet-button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.dm-browser-signin p,
+.dm-browser-empty p {
+  margin-bottom: 14px;
+}
+
+.dm-browser-search {
+  background: #171f1b;
+  border: 1px solid #2d3931;
+  border-radius: 10px;
+  color: #f1f5ef;
+  font: inherit;
+  font-size: 14px;
+  margin: 14px 0 4px;
+  padding: 10px 12px;
+  width: 100%;
+}
+
+.dm-browser-error {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.dm-library-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.dm-library-row {
+  align-items: center;
+  background: #171f1b;
+  border: 1px solid #2d3931;
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 13px 16px;
+}
+
+.dm-library-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dm-library-meta strong {
+  overflow-wrap: anywhere;
+}
+
+.dm-library-meta span {
+  color: #a0ada4;
+  font-size: 12px;
+}
+
+.dm-library-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+@media (max-width: 650px) {
+  .dm-sample-pads {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dm-browser {
+    padding: 16px;
+  }
+
+  .dm-library-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .dm-library-actions .mm-primary-button,
+  .dm-library-actions .dm-quiet-button {
+    flex: 1;
+    text-align: center;
+  }
+}
