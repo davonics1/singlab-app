@@ -287,7 +287,7 @@ function App() {
         </button>
 
         {ROUTE_GROUPS.filter(group => group.id !== 'bottom').map(group => (
-          <div className="sl-sidebar-section" key={group.id}>
+          <div className={`sl-sidebar-section sl-sidebar-section-${group.id}`} key={group.id}>
             {group.label && (
               <span className="sl-sidebar-label">{group.label}</span>
             )}

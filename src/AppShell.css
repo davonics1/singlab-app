@@ -720,3 +720,9 @@
     align-self: auto;
   }
 }
+
+
+/* Keep the standalone My Music entry visually connected to Create. */
+.sl-sidebar-section-create {
+  margin-bottom: 6px;
+}
