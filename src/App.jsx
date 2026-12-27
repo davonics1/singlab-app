@@ -25,6 +25,7 @@ function getPageFromHash() {
     'guitar',
     'bass',
     'drum-kit',
+    'drum-machine',
     'find-key',
     'studio',
     'rhythm-studio',
@@ -134,6 +135,7 @@ function App() {
       'guitar',
       'bass',
       'drum-kit',
+      'drum-machine',
       'find-key',
       'studio',
       'rhythm-studio',
@@ -230,6 +232,7 @@ function App() {
     guitar: 'Guitar',
     bass: 'Bass Guitar',
     'drum-kit': 'Drum Kit',
+    'drum-machine': 'Drum Machine',
     'find-key': 'Find Your Key',
     studio: 'Recording Studio',
     'rhythm-studio': 'Rhythm & Tempo Studio',
@@ -335,6 +338,7 @@ function App() {
           {sidebarLink('guitar', 'Guitar', '\u266B')}
           {sidebarLink('bass', 'Bass Guitar', '♬')}
           {sidebarLink('drum-kit', 'Drum Kit', '🥁')}
+          {sidebarLink('drum-machine', 'Drum Machine', '🎛️')}
         </div>
 
         <div className="sl-sidebar-section">
