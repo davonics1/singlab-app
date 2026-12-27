@@ -14,6 +14,9 @@ import IntervalFinder from './music-tools/interval-finder/IntervalFinder'
 import CircleOfFifths from './music-tools/circle-of-fifths/CircleOfFifths'
 import ReferenceLibrary from './reference-library/ReferenceLibrary'
 import RhythmStudio from './rhythm-studio'
+import MyMusic from './my-music/MyMusic'
+import SaveRecordingToMyMusic from './my-music/SaveRecordingToMyMusic'
+import './my-music/MyMusic.css'
 
 export default function PageContent({
   activePage,
@@ -43,6 +46,8 @@ export default function PageContent({
   startRecording,
   error,
   audioUrl,
+  audioBlob,
+  audioDurationSeconds,
   audioPlaybackRef,
   authMode,
   authUser,
@@ -343,11 +348,43 @@ export default function PageContent({
                   <a href={audioUrl} download="singlab-recording.webm">
                     Download Recording
                   </a>
+                  {authUser && audioBlob ? (
+                    <SaveRecordingToMyMusic
+                      blob={audioBlob}
+                      durationSeconds={audioDurationSeconds}
+                      user={authUser}
+                      navigateTo={navigateTo}
+                    />
+                  ) : audioBlob ? (
+                    <p className="mm-save-recording">
+                      Sign in to save recordings permanently to My Music.
+                    </p>
+                  ) : null}
                 </div>
               )}
             </div>
           </section>
         </section>
+      )}
+
+      {activePage === 'my-music' && (
+        authUser ? (
+          <section className="feature-page">
+            <div className="page-heading">
+              <button className="back-link" onClick={() => navigateTo('home')}>
+                ← Home
+              </button>
+              <span className="eyebrow">SINGLAB LIBRARY</span>
+              <h1>My Music</h1>
+            </div>
+            <MyMusic user={authUser} />
+          </section>
+        ) : (
+          <AuthPage
+            initialMode={authMode || 'login'}
+            onBack={() => navigateTo('home')}
+          />
+        )
       )}
 
       {activePage === 'academy' && (
