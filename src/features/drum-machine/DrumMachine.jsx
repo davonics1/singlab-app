@@ -15,6 +15,10 @@ import {
   loadPadAssignments,
   savePadAssignments
 } from './drumMachineSamples'
+import {
+  readPreferences,
+  updatePreferences
+} from '../../settings/preferences'
 import './DrumMachine.css'
 
 // Signed playback URLs last 60 minutes (see the my-music Edge Function);
@@ -24,7 +28,9 @@ const SIGNED_URL_REFRESH_MS = 50 * 60 * 1000
 export default function DrumMachine({ user, navigateTo }) {
   const engineRef = useRef(null)
   const [activePads, setActivePads] = useState([])
-  const [masterVolume, setMasterVolume] = useState(0.8)
+  const [masterVolume, setMasterVolume] = useState(
+    () => readPreferences().playbackVolume / 100
+  )
   const [ready, setReady] = useState(false)
 
   const [assignments, setAssignments] = useState(() =>
@@ -76,7 +82,9 @@ export default function DrumMachine({ user, navigateTo }) {
 
   // Built-in kit engine (same sounds/engine as the Drum Kit page).
   useEffect(() => {
-    const engine = createDrumKitAudioEngine()
+    const engine = createDrumKitAudioEngine({
+      initialVolume: readPreferences().playbackVolume / 100
+    })
     engineRef.current = engine
     setReady(true)
     engine.preloadAll().catch(() => {})
@@ -312,13 +320,14 @@ export default function DrumMachine({ user, navigateTo }) {
   }, [strikeBuiltIn, strikeSamplePad])
 
   const changeMasterVolume = value => {
-    const volume = Number(value)
+    const volume = Math.min(1, Math.max(0, Number(value) || 0))
     setMasterVolume(volume)
     masterVolumeRef.current = volume
     engineRef.current?.setMasterVolume(volume)
     sampleCacheRef.current.forEach(entry => {
       entry.audio.volume = volume
     })
+    updatePreferences({ playbackVolume: Math.round(volume * 100) })
   }
 
   const persistAssignments = nextAssignments => {

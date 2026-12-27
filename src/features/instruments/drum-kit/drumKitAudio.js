@@ -24,10 +24,17 @@ function buildSampleUrl(pad, layer) {
   return `${DRUM_KIT_BASE_PATH}/${encodePathPart(pad.category)}/${encodePathPart(filename)}`
 }
 
-export function createDrumKitAudioEngine() {
+function normalizeEngineVolume(volume, fallback) {
+  const value = Number(volume)
+  return Number.isFinite(value)
+    ? Math.min(1, Math.max(0, value))
+    : fallback
+}
+
+export function createDrumKitAudioEngine({ initialVolume = 0.85 } = {}) {
   let audioContext = null
   let masterGain = null
-  let masterVolume = 0.85
+  let masterVolume = normalizeEngineVolume(initialVolume, 0.85)
   let disposed = false
 
   const sampleCache = new Map()
@@ -179,7 +186,7 @@ export function createDrumKitAudioEngine() {
   }
 
   function setMasterVolume(volume) {
-    masterVolume = Math.min(1, Math.max(0, Number(volume) || 0))
+    masterVolume = normalizeEngineVolume(volume, masterVolume)
 
     if (masterGain && audioContext) {
       masterGain.gain.setTargetAtTime(

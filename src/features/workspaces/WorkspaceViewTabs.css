@@ -6,11 +6,11 @@
   border: 1px solid var(--border, #2d3931);
   border-radius: 999px;
   display: inline-flex;
-  gap: 4px;
-  margin: 0 0 20px;
+  gap: calc(4px * var(--preference-spacing, 1));
+  margin: 0 0 calc(20px * var(--preference-spacing, 1));
   max-width: 100%;
   overflow-x: auto;
-  padding: 4px;
+  padding: calc(4px * var(--preference-spacing, 1));
   scrollbar-width: none;
 }
 
@@ -26,10 +26,10 @@
   cursor: pointer;
   flex: 1 0 auto;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   min-height: 40px;
-  padding: 9px 18px;
+  padding: calc(9px * var(--preference-spacing, 1)) calc(18px * var(--preference-spacing, 1));
   white-space: nowrap;
 }
 
@@ -38,19 +38,19 @@
 }
 
 .sl-ws-tab.is-active {
-  background: var(--accent, #c7f36b);
+  background: var(--accent);
   color: #14210f;
 }
 
 @media (max-width: 600px) {
   .sl-ws-tabs {
     display: flex;
-    margin-bottom: 16px;
+    margin-bottom: calc(16px * var(--preference-spacing, 1));
     width: 100%;
   }
 
   .sl-ws-tab {
     flex: 1 1 0;
-    padding: 9px 10px;
+    padding: calc(9px * var(--preference-spacing, 1)) calc(10px * var(--preference-spacing, 1));
   }
 }

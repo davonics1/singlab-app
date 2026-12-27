@@ -1,175 +1,375 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabase'
-import { readPreferences, applyMicrophoneInputVolume } from './preferences'
+import {
+  applyMicrophoneInputVolume,
+  applyPreferencesToDocument,
+  assertMicrophoneSupport,
+  getMicrophoneErrorMessage,
+  normalizePreferences,
+  readPreferences,
+  savePreferences
+} from './preferences'
 import './SettingsPage.css'
 
 export default function SettingsPage({ user, onBack, onPlaybackVolumeChange }) {
   const [preferences, setPreferences] = useState(readPreferences)
   const [devices, setDevices] = useState([])
-  const [selectedDevice, setSelectedDevice] = useState(() => readPreferences().microphoneDeviceId || '')
   const [micStatus, setMicStatus] = useState('Not tested')
   const [micLevel, setMicLevel] = useState(0)
+  const [micInputSupport, setMicInputSupport] = useState('')
   const [message, setMessage] = useState('')
+  const [messageTone, setMessageTone] = useState('status')
   const [displayName, setDisplayName] = useState(
     user?.user_metadata?.full_name || ''
   )
-  const [saving, setSaving] = useState(false)
+  const [savingProfile, setSavingProfile] = useState(false)
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [changingPassword, setChangingPassword] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
 
+  const micStreamRef = useRef(null)
+  const audioContextRef = useRef(null)
+  const animationFrameRef = useRef(null)
+  const micTimeoutRef = useRef(null)
+
+  const selectedDevice = preferences.microphoneDeviceId || ''
+  const selectedDeviceMissing = Boolean(
+    selectedDevice &&
+      devices.length > 0 &&
+      !devices.some(device => device.deviceId === selectedDevice)
+  )
+
+  const showMessage = (text, tone = 'status') => {
+    setMessage(text)
+    setMessageTone(tone)
+  }
+
+  // Apply appearance and playback preferences globally, then persist the
+  // normalized values on this device. System-theme changes are followed
+  // while Settings is open; App startup re-applies the saved theme too.
   useEffect(() => {
-    const root = document.documentElement
-    const applyTheme = () => {
-      const systemPrefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches
-      root.dataset.theme = preferences.theme === 'system'
-        ? (systemPrefersDark ? 'dark' : 'light')
-        : preferences.theme
+    const normalized = normalizePreferences(preferences)
+    applyPreferencesToDocument(normalized)
+    savePreferences(normalized)
+    onPlaybackVolumeChange?.(normalized.playbackVolume / 100)
+
+    const mediaQuery =
+      typeof window !== 'undefined'
+        ? window.matchMedia?.('(prefers-color-scheme: dark)')
+        : null
+    const handleSystemThemeChange = () =>
+      applyPreferencesToDocument(normalized)
+
+    mediaQuery?.addEventListener?.('change', handleSystemThemeChange)
+
+    return () => {
+      mediaQuery?.removeEventListener?.('change', handleSystemThemeChange)
+    }
+  }, [preferences, onPlaybackVolumeChange])
+
+  const stopMicrophoneTest = () => {
+    if (animationFrameRef.current !== null) {
+      window.cancelAnimationFrame(animationFrameRef.current)
+      animationFrameRef.current = null
     }
 
-    applyTheme()
-    const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)')
-    mediaQuery?.addEventListener?.('change', applyTheme)
-    onPlaybackVolumeChange?.(preferences.playbackVolume / 100)
-    root.dataset.accent = preferences.accent
-    root.dataset.fontSize = preferences.fontSize
-    root.dataset.spacing = preferences.spacing
+    if (micTimeoutRef.current !== null) {
+      window.clearTimeout(micTimeoutRef.current)
+      micTimeoutRef.current = null
+    }
 
-    localStorage.setItem(
-      'singlab-preferences',
-      JSON.stringify(preferences)
-    )
+    if (micStreamRef.current) {
+      micStreamRef.current.getTracks().forEach(track => track.stop())
+      micStreamRef.current = null
+    }
 
-    return () => mediaQuery?.removeEventListener?.('change', applyTheme)
-  }, [preferences])
+    if (audioContextRef.current) {
+      audioContextRef.current.close().catch(() => {})
+      audioContextRef.current = null
+    }
+
+    setMicLevel(0)
+  }
+
+  useEffect(() => {
+    return () => {
+      if (animationFrameRef.current !== null) {
+        window.cancelAnimationFrame(animationFrameRef.current)
+      }
+
+      if (micTimeoutRef.current !== null) {
+        window.clearTimeout(micTimeoutRef.current)
+      }
+
+      if (micStreamRef.current) {
+        micStreamRef.current.getTracks().forEach(track => track.stop())
+      }
+
+      if (audioContextRef.current) {
+        audioContextRef.current.close().catch(() => {})
+      }
+    }
+  }, [])
 
   const updatePreference = (key, value) => {
-    setPreferences(current => ({
-      ...current,
-      [key]: value
-    }))
+    setPreferences(current =>
+      normalizePreferences({ ...current, [key]: value })
+    )
   }
 
   const loadDevices = async () => {
     try {
+      if (!navigator.mediaDevices?.enumerateDevices) {
+        showMessage(
+          'Audio device detection is not supported in this browser.',
+          'error'
+        )
+        return []
+      }
+
       const available = await navigator.mediaDevices.enumerateDevices()
-      setDevices(available.filter(device => device.kind === 'audioinput'))
+      const microphones = available.filter(
+        device => device.kind === 'audioinput'
+      )
+
+      setDevices(microphones)
+
+      if (!microphones.length) {
+        showMessage('No microphones were detected.', 'error')
+      } else if (
+        selectedDevice &&
+        !microphones.some(device => device.deviceId === selectedDevice)
+      ) {
+        showMessage(
+          'Your saved microphone is not available right now. Choose another microphone or use the default microphone.',
+          'error'
+        )
+      } else if (microphones.every(device => !device.label)) {
+        showMessage(
+          'Microphones detected. Device names may stay generic until microphone permission has been granted.'
+        )
+      } else {
+        showMessage('')
+      }
+
+      return microphones
     } catch {
-      setMessage('Unable to list audio devices in this browser.')
+      showMessage('Unable to list audio devices in this browser.', 'error')
+      return []
     }
   }
 
   const testMicrophone = async () => {
+    stopMicrophoneTest()
+    showMessage('')
+    setMicInputSupport('')
+    setMicStatus('Testing microphone...')
     let stream
 
     try {
-      setMicStatus('Testing microphone...')
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: selectedDevice
-          ? { deviceId: { exact: selectedDevice } }
-          : true
-      })
-
-      await applyMicrophoneInputVolume(stream)
-      await loadDevices()
+      assertMicrophoneSupport()
 
       const AudioContextClass =
         window.AudioContext || window.webkitAudioContext
 
+      if (!AudioContextClass) {
+        throw new Error('Audio testing is not supported in this browser.')
+      }
+
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          ...(selectedDevice
+            ? { deviceId: { exact: selectedDevice } }
+            : {}),
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        }
+      })
+
+      micStreamRef.current = stream
+
+      const inputResult = await applyMicrophoneInputVolume(stream)
+      setMicInputSupport(
+        inputResult.applied
+          ? `Saved input volume applied to the test microphone (${preferences.inputVolume}%).`
+          : inputResult.supported
+            ? 'This microphone exposes a volume control, but the browser could not apply the saved input volume. Adjust the microphone level in your operating system or browser settings.'
+            : 'This browser/microphone does not expose a volume control to websites, so the input-volume slider cannot change hardware gain here. Adjust the microphone level in your operating system or browser settings.'
+      )
+
+      await loadDevices()
+
       const context = new AudioContextClass()
+      audioContextRef.current = context
+
+      if (context.state === 'suspended') {
+        await context.resume()
+      }
+
       const analyser = context.createAnalyser()
       const source = context.createMediaStreamSource(stream)
 
-      analyser.fftSize = 256
+      analyser.fftSize = 512
       source.connect(analyser)
 
-      const data = new Uint8Array(analyser.frequencyBinCount)
-      let active = true
+      const samples = new Float32Array(analyser.fftSize)
 
       const measure = () => {
-        if (!active) return
+        if (!micStreamRef.current || micStreamRef.current !== stream) return
 
-        analyser.getByteFrequencyData(data)
-        const average = data.reduce((sum, value) => sum + value, 0) / data.length
-        setMicLevel(Math.min(100, Math.round(average * 1.8)))
-        requestAnimationFrame(measure)
+        analyser.getFloatTimeDomainData(samples)
+
+        let sumSquares = 0
+        let peak = 0
+
+        for (const sample of samples) {
+          sumSquares += sample * sample
+          peak = Math.max(peak, Math.abs(sample))
+        }
+
+        const rms = Math.sqrt(sumSquares / samples.length)
+        setMicLevel(
+          Math.min(100, Math.round(Math.min(1, rms * 4 + peak * 0.35) * 100))
+        )
+
+        animationFrameRef.current = window.requestAnimationFrame(measure)
       }
 
       measure()
 
-      window.setTimeout(() => {
-        active = false
-        stream?.getTracks().forEach(track => track.stop())
-        context.close().catch(() => {})
-        setMicStatus('Microphone test completed')
-        setMicLevel(0)
+      micTimeoutRef.current = window.setTimeout(() => {
+        const wasCurrentTest = micStreamRef.current === stream
+        stopMicrophoneTest()
+        if (wasCurrentTest) {
+          setMicStatus('Microphone test completed')
+        }
       }, 4000)
     } catch (error) {
-      stream?.getTracks().forEach(track => track.stop())
+      if (stream && micStreamRef.current !== stream) {
+        stream.getTracks().forEach(track => track.stop())
+      }
+      stopMicrophoneTest()
+      setMicInputSupport('')
       setMicStatus(
         error.name === 'NotAllowedError'
           ? 'Microphone permission denied'
-          : 'Microphone test failed'
+          : error.name === 'NotFoundError'
+            ? 'No microphone was found'
+            : 'Microphone test failed'
+      )
+      showMessage(
+        getMicrophoneErrorMessage(error, 'Unable to test the microphone.'),
+        'error'
       )
     }
   }
 
   const saveProfile = async event => {
     event.preventDefault()
-    setSaving(true)
-    setMessage('')
+    setSavingProfile(true)
+    showMessage('')
 
-    const { error } = await supabase.auth.updateUser({
-      data: { full_name: displayName.trim() }
-    })
+    try {
+      const { error } = await supabase.auth.updateUser({
+        data: { full_name: displayName.trim() }
+      })
 
-    setSaving(false)
-
-    if (error) {
-      setMessage(error.message)
-    } else {
-      setMessage('Profile updated successfully.')
+      if (error) {
+        showMessage(error.message, 'error')
+      } else {
+        showMessage('Profile updated successfully.')
+      }
+    } catch {
+      showMessage('Unable to update your profile. Please try again.', 'error')
+    } finally {
+      setSavingProfile(false)
     }
   }
 
-  const changePassword = async () => {
-    const password = window.prompt('Enter your new password (at least 6 characters):')
-    if (!password) return
+  const changePassword = async event => {
+    event.preventDefault()
 
-    if (password.length < 6) {
-      setMessage('Your password must contain at least 6 characters.')
+    if (newPassword.length < 6) {
+      showMessage(
+        'Your new password must contain at least 6 characters.',
+        'error'
+      )
       return
     }
 
-    const { error } = await supabase.auth.updateUser({ password })
-    setMessage(error ? error.message : 'Password updated successfully.')
+    if (newPassword !== confirmPassword) {
+      showMessage('Your new passwords do not match.', 'error')
+      return
+    }
+
+    setChangingPassword(true)
+    showMessage('')
+
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword
+      })
+
+      if (error) {
+        showMessage(error.message, 'error')
+      } else {
+        setNewPassword('')
+        setConfirmPassword('')
+        showMessage('Password updated successfully.')
+      }
+    } catch {
+      showMessage('Unable to update your password. Please try again.', 'error')
+    } finally {
+      setChangingPassword(false)
+    }
   }
 
   const signOutEverywhere = async () => {
-    const confirmed = window.confirm(
-      'Sign out of SingLab on all devices?'
-    )
+    if (signingOut) return
+
+    const confirmed = window.confirm('Sign out of SingLab on all devices?')
 
     if (!confirmed) return
 
-    const { error } = await supabase.auth.signOut({ scope: 'global' })
+    setSigningOut(true)
+    showMessage('')
 
-    if (error) {
-      setMessage(error.message)
-    } else {
-      window.location.hash = '#account'
-      window.location.reload()
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'global' })
+
+      if (error) {
+        showMessage(error.message, 'error')
+        setSigningOut(false)
+      } else {
+        window.location.hash = '#account'
+        window.location.reload()
+      }
+    } catch {
+      showMessage('Unable to sign out. Please try again.', 'error')
+      setSigningOut(false)
     }
   }
 
   return (
     <section className="feature-page settings-page">
       <div className="page-heading">
-        <button className="back-link" onClick={onBack}>
+        <button className="back-link" type="button" onClick={onBack}>
           ← Back
         </button>
         <span className="eyebrow">YOUR SINGLAB</span>
         <h1>Settings</h1>
       </div>
 
-      {message && <p className="settings-message" role="status">{message}</p>}
+      {message && (
+        <p
+          className="settings-message"
+          role={messageTone === 'error' ? 'alert' : 'status'}
+        >
+          {message}
+        </p>
+      )}
 
       <section className="settings-section">
         <h2>Profile</h2>
@@ -180,6 +380,7 @@ export default function SettingsPage({ user, onBack, onPlaybackVolumeChange }) {
               value={displayName}
               onChange={event => setDisplayName(event.target.value)}
               placeholder="Your name"
+              autoComplete="name"
             />
           </label>
           <label>
@@ -189,8 +390,8 @@ export default function SettingsPage({ user, onBack, onPlaybackVolumeChange }) {
           <p>
             Email verification: {user?.email_confirmed_at ? 'Verified' : 'Not verified'}
           </p>
-          <button className="primary-button" disabled={saving}>
-            {saving ? 'Saving...' : 'Save profile'}
+          <button className="primary-button" type="submit" disabled={savingProfile}>
+            {savingProfile ? 'Saving...' : 'Save profile'}
           </button>
         </form>
       </section>
@@ -242,6 +443,10 @@ export default function SettingsPage({ user, onBack, onPlaybackVolumeChange }) {
             <option value="comfortable">Comfortable</option>
           </select>
         </label>
+        <p>
+          Appearance choices are saved on this device and applied across
+          SingLab on your next visit or sign-in in this browser.
+        </p>
       </section>
 
       <section className="settings-section">
@@ -253,13 +458,12 @@ export default function SettingsPage({ user, onBack, onPlaybackVolumeChange }) {
           Microphone
           <select
             value={selectedDevice}
-            onChange={event => {
-              const deviceId = event.target.value
-              setSelectedDevice(deviceId)
-              updatePreference('microphoneDeviceId', deviceId)
-            }}
+            onChange={event => updatePreference('microphoneDeviceId', event.target.value)}
           >
             <option value="">Default microphone</option>
+            {selectedDeviceMissing && (
+              <option value={selectedDevice}>Saved microphone (unavailable)</option>
+            )}
             {devices.map(device => (
               <option key={device.deviceId} value={device.deviceId}>
                 {device.label || 'Microphone'}
@@ -277,6 +481,12 @@ export default function SettingsPage({ user, onBack, onPlaybackVolumeChange }) {
             onChange={event => updatePreference('inputVolume', Number(event.target.value))}
           />
         </label>
+        <p>
+          Websites can change microphone input volume only when the browser
+          and device expose that control. Where they do not, SingLab saves
+          your preference but cannot change hardware gain — use your
+          operating-system or browser microphone settings instead.
+        </p>
         <label>
           Playback volume: {preferences.playbackVolume}%
           <input
@@ -287,40 +497,84 @@ export default function SettingsPage({ user, onBack, onPlaybackVolumeChange }) {
             onChange={event => updatePreference('playbackVolume', Number(event.target.value))}
           />
         </label>
+        <p>
+          Playback volume applies to SingLab instruments, the Drum Kit, Drum
+          Machine samples, metronome clicks, and recorded-audio playback.
+        </p>
         <button type="button" onClick={testMicrophone}>
           Test microphone
         </button>
-        <p>{micStatus}</p>
-        <progress max="100" value={micLevel} />
+        <p aria-live="polite">{micStatus}</p>
+        <progress max="100" value={micLevel} aria-label="Microphone input level" />
+        {micInputSupport && <p>{micInputSupport}</p>}
       </section>
 
       <section className="settings-section">
         <h2>Notifications</h2>
+        <p id="singlab-notifications-note">
+          SingLab does not currently have a notification delivery system, so
+          these options do not enable browser push, email, or in-app alerts
+          today. They are shown as unavailable rather than pretending they
+          are active; your saved choices will be here if notifications are
+          added later.
+        </p>
         <label>
           <input
             type="checkbox"
             checked={preferences.notifications}
-            onChange={event => updatePreference('notifications', event.target.checked)}
+            disabled
+            aria-describedby="singlab-notifications-note"
           />
-          Account notifications
+          Account notifications (not available yet)
         </label>
         <label>
           <input
             type="checkbox"
             checked={preferences.announcements}
-            onChange={event => updatePreference('announcements', event.target.checked)}
+            disabled
+            aria-describedby="singlab-notifications-note"
           />
-          Product announcements
+          Product announcements (not available yet)
         </label>
       </section>
 
       <section className="settings-section">
         <h2>Privacy and security</h2>
-        <button type="button" onClick={changePassword}>
-          Change password
-        </button>
-        <button type="button" onClick={signOutEverywhere}>
-          Sign out of all devices
+        <form onSubmit={changePassword}>
+          <label>
+            New password
+            <input
+              type="password"
+              value={newPassword}
+              onChange={event => setNewPassword(event.target.value)}
+              autoComplete="new-password"
+              placeholder="At least 6 characters"
+              minLength={6}
+              required
+            />
+          </label>
+          <label>
+            Confirm new password
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={event => setConfirmPassword(event.target.value)}
+              autoComplete="new-password"
+              placeholder="Enter the new password again"
+              minLength={6}
+              required
+            />
+          </label>
+          <p>
+            This updates the password for your signed-in SingLab account
+            through Supabase Auth.
+          </p>
+          <button className="primary-button" type="submit" disabled={changingPassword}>
+            {changingPassword ? 'Updating password...' : 'Change password'}
+          </button>
+        </form>
+        <button type="button" onClick={signOutEverywhere} disabled={signingOut}>
+          {signingOut ? 'Signing out...' : 'Sign out of all devices'}
         </button>
         <p>
           To request account deletion, contact SingLab support. Account deletion
@@ -331,4 +585,3 @@ export default function SettingsPage({ user, onBack, onPlaybackVolumeChange }) {
     </section>
   )
 }
-

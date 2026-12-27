@@ -71,7 +71,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 25px;
+  gap: calc(25px * var(--preference-spacing, 1));
   background: rgba(17, 22, 19, 0.96);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(15px);
@@ -80,7 +80,7 @@ select:focus-visible {
 .logo {
   display: inline-flex;
   align-items: center;
-  font-size: 21px;
+  font-size: 1.3125rem;
   font-weight: 800;
   letter-spacing: -0.8px;
 }
@@ -88,19 +88,19 @@ select:focus-visible {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 25px;
+  gap: calc(25px * var(--preference-spacing, 1));
 }
 
 .nav-links a {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   white-space: nowrap;
   transition: color 0.2s ease;
 }
 
 .nav-links a:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 main {
@@ -121,29 +121,29 @@ main {
 .studio-section,
 .chord-section,
 .resources-section {
-  padding: 55px 35px;
+  padding: calc(55px * var(--preference-spacing, 1)) calc(35px * var(--preference-spacing, 1));
   border-top: 1px solid var(--border);
 }
 
 .section-heading {
-  margin-bottom: 25px;
+  margin-bottom: calc(25px * var(--preference-spacing, 1));
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px;
+  gap: calc(20px * var(--preference-spacing, 1));
 }
 
 .eyebrow {
   display: inline-block;
-  color: var(--accent);
-  font-size: 10px;
+  color: var(--accent-text);
+  font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: 1.5px;
 }
 
 .section-heading h2 {
-  margin-top: 8px;
-  font-size: clamp(26px, 3.5vw, 35px);
+  margin-top: calc(8px * var(--preference-spacing, 1));
+  font-size: clamp(1.625rem, 3.5vw, 2.1875rem);
   font-weight: 800;
   letter-spacing: -1.4px;
 }
@@ -152,11 +152,11 @@ main {
 
 .hero {
   min-height: 460px;
-  padding: 65px 35px;
+  padding: calc(65px * var(--preference-spacing, 1)) calc(35px * var(--preference-spacing, 1));
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   align-items: center;
-  gap: 50px;
+  gap: calc(50px * var(--preference-spacing, 1));
 }
 
 .hero-content {
@@ -164,8 +164,8 @@ main {
 }
 
 .hero h1 {
-  margin: 20px 0;
-  font-size: clamp(43px, 5.5vw, 65px);
+  margin: calc(20px * var(--preference-spacing, 1)) 0;
+  font-size: clamp(2.6875rem, 5.5vw, 4.0625rem);
   line-height: 1.13;
   letter-spacing: -2.8px;
   font-weight: 800;
@@ -173,27 +173,27 @@ main {
 
 .hero h1 span {
   display: block;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .hero-actions {
-  margin-top: 25px;
+  margin-top: calc(25px * var(--preference-spacing, 1));
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: calc(12px * var(--preference-spacing, 1));
 }
 
 .primary-button {
   min-height: 47px;
-  padding: 0 22px;
+  padding: 0 calc(22px * var(--preference-spacing, 1));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 13px;
+  gap: calc(13px * var(--preference-spacing, 1));
   border-radius: 30px;
   background: var(--accent);
   color: #111613;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   transition: 0.2s ease;
 }
@@ -206,7 +206,7 @@ main {
 .hero-art {
   position: relative;
   min-height: 300px;
-  padding: 25px;
+  padding: calc(25px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -245,25 +245,25 @@ main {
 .hero-art-note {
   position: relative;
   z-index: 1;
-  color: var(--accent);
-  font-size: 105px;
+  color: var(--accent-text);
+  font-size: 6.5625rem;
   font-weight: 600;
 }
 
 /* FIND YOUR KEY */
 
 .key-section {
-  padding-top: 38px;
-  padding-bottom: 38px;
+  padding-top: calc(38px * var(--preference-spacing, 1));
+  padding-bottom: calc(38px * var(--preference-spacing, 1));
 }
 
 .find-key-card {
   min-height: 190px;
-  padding: 25px 32px;
+  padding: calc(25px * var(--preference-spacing, 1)) calc(32px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 30px;
+  gap: calc(30px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 22px;
   background: var(--surface);
@@ -275,32 +275,32 @@ main {
 }
 
 .key-controls h2 {
-  margin-top: 8px;
-  font-size: 26px;
+  margin-top: calc(8px * var(--preference-spacing, 1));
+  font-size: 1.625rem;
   font-weight: 800;
   letter-spacing: -1px;
 }
 
 .key-controls p {
-  margin-top: 7px;
+  margin-top: calc(7px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.7;
 }
 
 .find-key-button {
   min-height: 45px;
-  margin-top: 17px;
-  padding: 0 22px;
+  margin-top: calc(17px * var(--preference-spacing, 1));
+  padding: 0 calc(22px * var(--preference-spacing, 1));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: calc(10px * var(--preference-spacing, 1));
   border: none;
   border-radius: 30px;
   background: var(--accent);
   color: #111613;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   transition: background 0.2s ease, transform 0.2s ease;
 }
@@ -324,9 +324,9 @@ main {
 
 .key-recording-time {
   display: block;
-  margin-top: 12px;
+  margin-top: calc(12px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -340,7 +340,7 @@ main {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: calc(5px * var(--preference-spacing, 1));
   border: 1px solid #718b4d70;
   border-radius: 50%;
   background:
@@ -352,14 +352,14 @@ main {
 
 .orb-label {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 0.5625rem;
   font-weight: 800;
   letter-spacing: 1.5px;
 }
 
 .key-result-orb strong {
-  color: var(--accent);
-  font-size: 42px;
+  color: var(--accent-text);
+  font-size: 2.625rem;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -1.5px;
@@ -367,51 +367,51 @@ main {
 
 .orb-mode {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 600;
 }
 
 .key-result-orb.is-listening {
   border-color: var(--accent);
-  box-shadow: 0 0 0 5px #c7f36b12;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 7.1%, transparent);
   animation: listening-pulse 2s ease-in-out infinite;
 }
 
 .key-result-orb.is-listening .orb-label {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .key-result-orb.has-result {
-  border-color: #a8d64e;
-  box-shadow: 0 0 20px #c7f36b12;
+  border-color: var(--accent-dark);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 7.1%, transparent);
 }
 
 @keyframes listening-pulse {
   0%, 100% {
-    box-shadow: 0 0 0 4px #c7f36b0d;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 5.1%, transparent);
   }
 
   50% {
-    box-shadow: 0 0 0 9px #c7f36b1c;
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 11%, transparent);
   }
 }
 
 .key-error {
   max-width: 360px;
-  margin-top: 12px;
+  margin-top: calc(12px * var(--preference-spacing, 1));
   color: var(--danger);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.6;
 }
 
 /* RECORDING STUDIO */
 
 .studio-section {
-  padding-top: 55px;
+  padding-top: calc(55px * var(--preference-spacing, 1));
 }
 
 .studio {
-  padding: 28px;
+  padding: calc(28px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 22px;
   background: var(--surface);
@@ -422,50 +422,50 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
+  gap: calc(15px * var(--preference-spacing, 1));
   text-align: left;
 }
 
 .studio-top h3 {
-  margin-top: 8px;
-  font-size: 21px;
+  margin-top: calc(8px * var(--preference-spacing, 1));
+  font-size: 1.3125rem;
   font-weight: 800;
 }
 
 .live-dot {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: 1px;
 }
 
 .live-dot.active {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .microphone {
-  padding: 35px 10px 22px;
+  padding: calc(35px * var(--preference-spacing, 1)) calc(10px * var(--preference-spacing, 1)) calc(22px * var(--preference-spacing, 1));
 }
 
 .mic-icon {
   width: 80px;
   height: 80px;
-  margin: 0 auto 18px;
+  margin: 0 auto calc(18px * var(--preference-spacing, 1));
   display: grid;
   place-items: center;
   border: 1px solid var(--border);
   border-radius: 50%;
   background: var(--surface-soft);
-  font-size: 34px;
+  font-size: 2.125rem;
 }
 
 .mic-active {
-  box-shadow: 0 0 0 8px #c7f36b18;
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 9.4%, transparent);
 }
 
 .timer {
-  margin-top: 18px;
-  font-size: 30px;
+  margin-top: calc(18px * var(--preference-spacing, 1));
+  font-size: 1.875rem;
   font-weight: 800;
   letter-spacing: 2px;
   font-variant-numeric: tabular-nums;
@@ -474,11 +474,11 @@ main {
 .waveform {
   max-width: 420px;
   height: 60px;
-  margin: 18px auto 8px;
+  margin: calc(18px * var(--preference-spacing, 1)) auto calc(8px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: calc(4px * var(--preference-spacing, 1));
 }
 
 .wave-bar {
@@ -491,12 +491,12 @@ main {
 
 .record-button {
   min-height: 47px;
-  padding: 0 26px;
+  padding: 0 calc(26px * var(--preference-spacing, 1));
   border: none;
   border-radius: 30px;
   background: var(--accent);
   color: #111613;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 800;
   transition: 0.2s ease;
 }
@@ -514,12 +514,12 @@ main {
 
 .playback {
   max-width: 520px;
-  margin: 25px auto 0;
-  padding: 20px;
+  margin: calc(25px * var(--preference-spacing, 1)) auto 0;
+  padding: calc(20px * var(--preference-spacing, 1));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 13px;
+  gap: calc(13px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 15px;
   background: var(--surface-soft);
@@ -530,28 +530,28 @@ main {
 }
 
 .playback a {
-  color: var(--accent);
-  font-size: 11px;
+  color: var(--accent-text);
+  font-size: 0.6875rem;
   font-weight: 800;
   text-decoration: underline;
 }
 
 .error-message {
   max-width: 520px;
-  margin: 18px auto 0;
-  padding: 13px;
+  margin: calc(18px * var(--preference-spacing, 1)) auto 0;
+  padding: calc(13px * var(--preference-spacing, 1));
   border: 1px solid #a94e4e;
   border-radius: 10px;
   background: #3a2020;
   color: #ffaaaa;
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 /* CHORD LIBRARY */
 
 .chord-section {
-  padding-top: 55px;
-  padding-bottom: 65px;
+  padding-top: calc(55px * var(--preference-spacing, 1));
+  padding-bottom: calc(65px * var(--preference-spacing, 1));
 }
 
 .chord-library {
@@ -562,18 +562,18 @@ main {
 }
 
 .chord-toolbar {
-  padding: 22px 25px;
+  padding: calc(22px * var(--preference-spacing, 1)) calc(25px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 25px;
+  gap: calc(25px * var(--preference-spacing, 1));
   border-bottom: 1px solid var(--border);
 }
 
 .instrument-switch {
-  padding: 4px;
+  padding: calc(4px * var(--preference-spacing, 1));
   display: flex;
-  gap: 4px;
+  gap: calc(4px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 30px;
   background: var(--page);
@@ -581,21 +581,21 @@ main {
 
 .instrument-switch button {
   min-height: 38px;
-  padding: 0 17px;
+  padding: 0 calc(17px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(8px * var(--preference-spacing, 1));
   border: 0;
   border-radius: 25px;
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   transition: 0.2s ease;
 }
 
 .instrument-switch button span {
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 .instrument-switch button.selected {
@@ -605,18 +605,18 @@ main {
 
 .chord-selectors {
   display: flex;
-  gap: 12px;
+  gap: calc(12px * var(--preference-spacing, 1));
 }
 
 .chord-selectors label {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: calc(7px * var(--preference-spacing, 1));
 }
 
 .chord-selectors label > span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 0.5625rem;
   font-weight: 800;
   letter-spacing: 1px;
 }
@@ -624,91 +624,91 @@ main {
 .chord-selectors select {
   min-width: 125px;
   min-height: 40px;
-  padding: 0 30px 0 12px;
+  padding: 0 calc(30px * var(--preference-spacing, 1)) 0 calc(12px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 9px;
   background: var(--surface-soft);
   color: var(--text);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .chord-content {
-  padding: 30px;
+  padding: calc(30px * var(--preference-spacing, 1));
   display: grid;
   grid-template-columns: 0.8fr 1.2fr;
   align-items: center;
-  gap: 35px;
+  gap: calc(35px * var(--preference-spacing, 1));
 }
 
 .chord-information h3 {
-  margin-top: 12px;
-  font-size: clamp(27px, 4vw, 38px);
+  margin-top: calc(12px * var(--preference-spacing, 1));
+  font-size: clamp(1.6875rem, 4vw, 2.375rem);
   font-weight: 800;
   letter-spacing: -1.5px;
 }
 
 .chord-notes {
-  margin-top: 20px;
+  margin-top: calc(20px * var(--preference-spacing, 1));
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: calc(9px * var(--preference-spacing, 1));
 }
 
 .chord-notes span {
   min-width: 43px;
   height: 43px;
-  padding: 0 10px;
+  padding: 0 calc(10px * var(--preference-spacing, 1));
   display: grid;
   place-items: center;
   border: 1px solid #718b4d70;
   border-radius: 12px;
-  background: #c7f36b12;
-  color: var(--accent);
-  font-size: 13px;
+  background: color-mix(in srgb, var(--accent) 7.1%, transparent);
+  color: var(--accent-text);
+  font-size: 0.8125rem;
   font-weight: 800;
 }
 
 .chord-intervals {
-  margin-top: 15px;
+  margin-top: calc(15px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.8;
 }
 
 .instrument-display {
   min-width: 0;
-  padding: 20px;
+  padding: calc(20px * var(--preference-spacing, 1));
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--page);
 }
 
 .diagram-heading {
-  margin-bottom: 22px;
+  margin-bottom: calc(22px * var(--preference-spacing, 1));
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: calc(12px * var(--preference-spacing, 1));
 }
 
 .diagram-heading span:first-child {
-  color: var(--accent);
-  font-size: 10px;
+  color: var(--accent-text);
+  font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: 1px;
 }
 
 .diagram-heading span:last-child {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 0.625rem;
 }
 
 /* PIANO DIAGRAM */
 
 .piano-diagram {
   width: 100%;
-  padding-top: 5px;
+  padding-top: calc(5px * var(--preference-spacing, 1));
 }
 
 .piano-keys {
@@ -744,7 +744,7 @@ main {
   left: 0;
   right: 0;
   color: #4b554e;
-  font-size: 8px;
+  font-size: 0.5rem;
   text-align: center;
   font-weight: 700;
 }
@@ -762,7 +762,7 @@ main {
 }
 
 .piano-black-key.active {
-  background: #a8d64e;
+  background: var(--accent-dark);
   border-color: #718b4d;
 }
 
@@ -772,15 +772,15 @@ main {
   left: 0;
   right: 0;
   color: #111613;
-  font-size: 7px;
+  font-size: 0.4375rem;
   text-align: center;
   font-weight: 800;
 }
 
 .piano-legend {
-  margin-top: 12px;
+  margin-top: calc(12px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 10px;
+  font-size: 0.625rem;
   text-align: center;
 }
 
@@ -791,19 +791,19 @@ main {
 }
 
 .guitar-open-notes {
-  margin-left: 24px;
+  margin-left: calc(24px * var(--preference-spacing, 1));
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  color: var(--accent);
-  font-size: 16px;
+  color: var(--accent-text);
+  font-size: 1rem;
   font-weight: 700;
   text-align: center;
 }
 
 .guitar-board {
   position: relative;
-  margin-top: 8px;
-  padding: 8px 0;
+  margin-top: calc(8px * var(--preference-spacing, 1));
+  padding: calc(8px * var(--preference-spacing, 1)) 0;
   border-left: 4px solid #a0ada4;
   background: #27342c;
 }
@@ -826,7 +826,7 @@ main {
   top: 50%;
   transform: translateY(-50%);
   color: var(--muted);
-  font-size: 9px;
+  font-size: 0.5625rem;
   font-weight: 700;
 }
 
@@ -849,31 +849,31 @@ main {
   border: 2px solid #111613;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 8px #c7f36b55;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 33.3%, transparent);
 }
 
 .guitar-fret-label {
-  margin-top: 13px;
+  margin-top: calc(13px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 10px;
+  font-size: 0.625rem;
   text-align: center;
 }
 
 /* MUSIC RESOURCES */
 
 .resources-section {
-  padding-bottom: 60px;
+  padding-bottom: calc(60px * var(--preference-spacing, 1));
 }
 
 .resource-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: calc(16px * var(--preference-spacing, 1));
 }
 
 .resource-card {
   min-height: 190px;
-  padding: 24px;
+  padding: calc(24px * var(--preference-spacing, 1));
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -895,29 +895,29 @@ main {
   place-items: center;
   border-radius: 12px;
   background: var(--surface-soft);
-  color: var(--accent);
-  font-size: 21px;
+  color: var(--accent-text);
+  font-size: 1.3125rem;
   font-weight: 800;
 }
 
 .resource-card h3 {
-  margin-top: 17px;
-  font-size: 19px;
+  margin-top: calc(17px * var(--preference-spacing, 1));
+  font-size: 1.1875rem;
   font-weight: 800;
   letter-spacing: -0.5px;
 }
 
 .resource-card p {
-  margin-top: 9px;
+  margin-top: calc(9px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.8;
 }
 
 .resource-link {
-  margin-top: 15px;
-  color: var(--accent);
-  font-size: 11px;
+  margin-top: calc(15px * var(--preference-spacing, 1));
+  color: var(--accent-text);
+  font-size: 0.6875rem;
   font-weight: 800;
 }
 
@@ -925,7 +925,7 @@ main {
 
 .footer {
   min-height: 70px;
-  padding: 18px 20px;
+  padding: calc(18px * var(--preference-spacing, 1)) calc(20px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -937,7 +937,7 @@ main {
 
 @media (max-width: 850px) {
   .navbar {
-    padding: 15px 5%;
+    padding: calc(15px * var(--preference-spacing, 1)) 5%;
     flex-wrap: wrap;
   }
 
@@ -945,14 +945,14 @@ main {
     order: 3;
     width: 100%;
     justify-content: center;
-    gap: 18px;
+    gap: calc(18px * var(--preference-spacing, 1));
   }
 
   .hero {
     min-height: auto;
     grid-template-columns: 1fr;
-    padding-top: 55px;
-    gap: 30px;
+    padding-top: calc(55px * var(--preference-spacing, 1));
+    gap: calc(30px * var(--preference-spacing, 1));
   }
 
   .hero-content {
@@ -970,7 +970,7 @@ main {
   }
 
   .key-result-orb strong {
-    font-size: 38px;
+    font-size: 2.375rem;
   }
 
   .chord-content {
@@ -990,38 +990,38 @@ main {
 
 @media (max-width: 600px) {
   .navbar {
-    padding: 13px 20px;
+    padding: calc(13px * var(--preference-spacing, 1)) calc(20px * var(--preference-spacing, 1));
   }
 
   .logo {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 
   .nav-links {
     justify-content: flex-start;
-    gap: 18px;
+    gap: calc(18px * var(--preference-spacing, 1));
     overflow-x: auto;
-    padding: 6px 0;
+    padding: calc(6px * var(--preference-spacing, 1)) 0;
   }
 
   .nav-links a {
     white-space: nowrap;
-    font-size: 10px;
+    font-size: 0.625rem;
   }
 
   .hero {
-    padding: 48px 22px;
-    gap: 25px;
+    padding: calc(48px * var(--preference-spacing, 1)) calc(22px * var(--preference-spacing, 1));
+    gap: calc(25px * var(--preference-spacing, 1));
   }
 
   .hero h1 {
-    font-size: clamp(40px, 11vw, 53px);
+    font-size: clamp(2.5rem, 11vw, 3.3125rem);
     letter-spacing: -2px;
   }
 
   .hero-art {
     min-height: 215px;
-    padding: 15px;
+    padding: calc(15px * var(--preference-spacing, 1));
   }
 
   .hero-art-center {
@@ -1039,39 +1039,39 @@ main {
   }
 
   .hero-art-note {
-    font-size: 90px;
+    font-size: 5.625rem;
   }
 
   .key-section,
   .studio-section,
   .chord-section,
   .resources-section {
-    padding: 38px 20px;
+    padding: calc(38px * var(--preference-spacing, 1)) calc(20px * var(--preference-spacing, 1));
   }
 
   .key-section {
-    padding-top: 28px;
-    padding-bottom: 28px;
+    padding-top: calc(28px * var(--preference-spacing, 1));
+    padding-bottom: calc(28px * var(--preference-spacing, 1));
   }
 
   .find-key-card {
     min-height: 155px;
-    padding: 19px;
-    gap: 12px;
+    padding: calc(19px * var(--preference-spacing, 1));
+    gap: calc(12px * var(--preference-spacing, 1));
   }
 
   .key-controls h2 {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
 
   .key-controls p {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   .find-key-button {
     min-height: 42px;
-    padding: 0 17px;
-    font-size: 11px;
+    padding: 0 calc(17px * var(--preference-spacing, 1));
+    font-size: 0.6875rem;
   }
 
   .key-result-orb {
@@ -1081,38 +1081,38 @@ main {
   }
 
   .key-result-orb strong {
-    font-size: 34px;
+    font-size: 2.125rem;
   }
 
   .orb-label {
-    font-size: 8px;
+    font-size: 0.5rem;
   }
 
   .orb-mode {
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
 
   .section-heading h2 {
-    font-size: 27px;
+    font-size: 1.6875rem;
   }
 
   .studio {
-    padding: 22px 15px;
+    padding: calc(22px * var(--preference-spacing, 1)) calc(15px * var(--preference-spacing, 1));
   }
 
   .studio-top h3 {
-    font-size: 19px;
+    font-size: 1.1875rem;
   }
 
   .microphone {
-    padding-top: 30px;
+    padding-top: calc(30px * var(--preference-spacing, 1));
   }
 
   .chord-toolbar {
-    padding: 18px;
+    padding: calc(18px * var(--preference-spacing, 1));
     flex-direction: column;
     align-items: stretch;
-    gap: 18px;
+    gap: calc(18px * var(--preference-spacing, 1));
   }
 
   .instrument-switch {
@@ -1130,16 +1130,16 @@ main {
   }
 
   .chord-content {
-    padding: 20px 15px;
-    gap: 25px;
+    padding: calc(20px * var(--preference-spacing, 1)) calc(15px * var(--preference-spacing, 1));
+    gap: calc(25px * var(--preference-spacing, 1));
   }
 
   .instrument-display {
-    padding: 13px 9px;
+    padding: calc(13px * var(--preference-spacing, 1)) calc(9px * var(--preference-spacing, 1));
   }
 
   .diagram-heading span:last-child {
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
 
   .piano-keys {
@@ -1162,8 +1162,8 @@ main {
 
 @media (max-width: 380px) {
   .find-key-card {
-    padding: 15px;
-    gap: 8px;
+    padding: calc(15px * var(--preference-spacing, 1));
+    gap: calc(8px * var(--preference-spacing, 1));
   }
 
   .key-result-orb {
@@ -1173,11 +1173,11 @@ main {
   }
 
   .key-result-orb strong {
-    font-size: 30px;
+    font-size: 1.875rem;
   }
 
   .key-controls h2 {
-    font-size: 19px;
+    font-size: 1.1875rem;
   }
 
   .chord-selectors {
