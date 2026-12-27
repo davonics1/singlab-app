@@ -65,15 +65,111 @@
 .sl-academy-feedback.is-incorrect { border: 1px solid #76504a; }
 .sl-academy-complete { margin-top: 14px; }
 .sl-academy-completed-note { margin: 14px 0 0; color: #c7f36b; font-size: 12px; font-weight: 700; }
+.sl-academy-progress small { display: block; margin-top: 8px; color: #758178; font-size: 10px; }
+.sl-academy-start-button { margin-left: auto; }
+.sl-academy-track-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.sl-academy-track-card { display: flex; min-height: 138px; flex-direction: column; align-items: flex-start; gap: 5px; padding: 16px; border: 1px solid #29352d; border-radius: 16px; color: #f1f5ef; background: #171f1b; font: inherit; text-align: left; cursor: pointer; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+.sl-academy-track-card:hover { transform: translateY(-2px); border-color: #536247; }
+.sl-academy-track-card.is-active { border-color: #c7f36b; background: #202b22; }
+.sl-academy-track-icon { color: #c7f36b; font-size: 26px; line-height: 1; }
+.sl-academy-track-card strong { font-size: 15px; letter-spacing: -.015em; }
+.sl-academy-track-card > span:not(.sl-academy-track-icon) { color: #d8e0d9; font-size: 12px; }
+.sl-academy-track-card small { margin-top: auto; color: #87948b; font-size: 11px; }
+.sl-academy-track-description { max-width: 760px; margin: 0 0 26px; color: #a0ada4; font-size: 13px; line-height: 1.65; }
+.sl-academy-filter-heading { align-items: flex-start; margin-top: 30px; }
+.sl-academy-filters { max-width: 780px; justify-content: flex-end; }
+.sl-academy-filter-label { align-self: center; margin-left: 8px; color: #758178; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.sl-academy-module { margin-bottom: 36px; }
+.sl-academy-module-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 14px; }
+.sl-academy-module-heading h3 { margin: 7px 0 5px; color: #f1f5ef; font-size: 21px; letter-spacing: -.03em; }
+.sl-academy-module-heading p { max-width: 640px; margin: 0; color: #a0ada4; font-size: 12px; line-height: 1.6; }
+.sl-academy-module-progress { flex: 0 0 auto; padding: 7px 10px; border-radius: 20px; color: #c7f36b; background: #273323; font-size: 10px; font-weight: 750; }
+.sl-academy-level.is-complete { color: #111613; background: #c7f36b; }
+.sl-academy-empty { padding: 22px; border: 1px dashed #303d33; border-radius: 14px; color: #a0ada4; background: #171f1b; }
+.sl-academy-lesson-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.sl-academy-lesson-meta span { padding: 6px 9px; border: 1px solid #303d33; border-radius: 20px; color: #a0ada4; background: #171f1b; font-size: 10px; font-weight: 700; }
+.sl-academy-lesson-meta span.is-complete { border-color: #c7f36b; color: #c7f36b; }
+.sl-academy-key-points { display: grid; gap: 8px; margin: 18px 0 0; padding-left: 19px; color: #c2ccc4; font-size: 13px; line-height: 1.6; }
+.sl-academy-key-points li::marker { color: #c7f36b; }
+.sl-academy-visual-card { margin-top: 15px; padding: 23px; border: 1px solid #29352d; border-radius: 16px; background: #171f1b; }
+.sl-academy-visual-head h3 { margin: 8px 0 16px; color: #f1f5ef; font-size: 18px; letter-spacing: -.025em; }
+.sl-academy-visual-caption, .sl-academy-tab-help { margin: 12px 0 0; color: #87948b; font-size: 11px; line-height: 1.6; }
+.sl-academy-demo-error { margin-top: 8px !important; color: #e0655f !important; }
+.sl-academy-card-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.sl-academy-card-title-row h3 { margin: 8px 0 0; color: #f1f5ef; font-size: 18px; letter-spacing: -.025em; }
+.sl-academy-step-count { flex: 0 0 auto; padding: 6px 9px; border-radius: 20px; color: #c7f36b; background: #273323; font-size: 10px; font-weight: 750; }
+.sl-academy-step-list { display: grid; gap: 9px; margin-top: 16px; }
+.sl-academy-step { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid #303d33; border-radius: 12px; color: #d8e0d9; background: #1d2822; font-size: 13px; line-height: 1.6; cursor: pointer; }
+.sl-academy-step input { flex: 0 0 18px; width: 18px; height: 18px; margin: 2px 0 0; accent-color: #c7f36b; cursor: pointer; }
+.sl-academy-challenge-prompt { margin: 14px 0 0 !important; }
+.sl-academy-lesson-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.sl-academy-lesson-nav button { min-height: 72px; padding: 15px; border: 1px solid #29352d; border-radius: 15px; color: #f1f5ef; background: #171f1b; font: inherit; text-align: left; cursor: pointer; }
+.sl-academy-lesson-nav button:last-child { text-align: right; }
+.sl-academy-lesson-nav button span { display: block; color: #87948b; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.sl-academy-lesson-nav button strong { display: block; margin-top: 6px; font-size: 13px; line-height: 1.45; }
+.sl-academy-keyboard { position: relative; display: grid; grid-template-columns: repeat(var(--white-count), minmax(0, 1fr)); height: 152px; overflow: hidden; border: 1px solid #39433d; border-radius: 11px; background: #f5f6f3; }
+.sl-academy-key { font: inherit; cursor: pointer; }
+.sl-academy-key--white { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding: 0 0 10px; border: 0; border-right: 1px solid #c8cec9; background: #f5f6f3; color: #424a45; }
+.sl-academy-key--white:last-of-type { border-right: 0; }
+.sl-academy-key--white.is-highlighted { background: #c7f36b; color: #111613; }
+.sl-academy-key--white span { font-size: 10px; font-weight: 750; }
+.sl-academy-key--black { position: absolute; top: 0; z-index: 2; display: flex; align-items: flex-end; justify-content: center; width: calc((100% / var(--white-count)) * 0.64); height: 62%; padding: 0 0 8px; border: 1px solid #050505; border-radius: 0 0 5px 5px; background: #161616; color: #f1f5ef; transform: translateX(-50%); }
+.sl-academy-key--black.is-highlighted { background: #8fbf4c; color: #111613; }
+.sl-academy-key--black span { font-size: 9px; font-weight: 800; }
+.sl-academy-fretboard-scroll, .sl-academy-tab-scroll, .sl-academy-rhythm-scroll { overflow-x: auto; padding-bottom: 6px; }
+.sl-academy-fret-row { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+.sl-academy-fret-row > span, .sl-academy-fret { flex: 0 0 46px; }
+.sl-academy-fret-row--head > span { color: #758178; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-align: center; text-transform: uppercase; }
+.sl-academy-string-label { flex-basis: 56px !important; color: #f1f5ef; font-size: 13px; font-weight: 800; }
+.sl-academy-string-label small { display: block; color: #758178; font-size: 9px; font-weight: 650; }
+.sl-academy-fret { height: 44px; border: 1px solid #303d33; border-radius: 9px; color: transparent; background: #1d2822; font: inherit; font-size: 10px; font-weight: 800; cursor: pointer; }
+.sl-academy-fret.is-open { border-style: dashed; }
+.sl-academy-fret.is-highlighted { border-color: #c7f36b; color: #111613; background: #c7f36b; }
+.sl-academy-tab-row { display: flex; align-items: center; gap: 3px; margin-top: 5px; }
+.sl-academy-tab-row > span, .sl-academy-tab-row > button { flex: 0 0 34px; }
+.sl-academy-tab-row--head > span { color: #758178; font-size: 9px; font-weight: 800; text-align: center; }
+.sl-academy-tab-row--head > span:first-child { flex-basis: 42px; text-align: left; }
+.sl-academy-tab-string { flex-basis: 42px !important; color: #f1f5ef; font-size: 12px; font-weight: 800; }
+.sl-academy-tab-empty { display: grid; height: 34px; place-items: center; color: #46524a; font-family: ui-monospace, SFMono-Regular, monospace; }
+.sl-academy-tab-note { height: 34px; border: 1px solid #536e3d; border-radius: 8px; color: #c7f36b; background: #202b22; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; font-weight: 800; cursor: pointer; }
+.sl-academy-rhythm-row { display: flex; align-items: center; gap: 3px; margin-top: 5px; }
+.sl-academy-rhythm-row > span, .sl-academy-rhythm-row > button { flex: 0 0 34px; }
+.sl-academy-rhythm-row--head > span { color: #758178; font-size: 9px; font-weight: 800; text-align: center; }
+.sl-academy-rhythm-row--head > span:first-child, .sl-academy-rhythm-label { flex-basis: 92px !important; text-align: left !important; }
+.sl-academy-rhythm-label { color: #f1f5ef; font-size: 11px; font-weight: 800; }
+.sl-academy-rhythm-row--head > span.is-beat { color: #c7f36b; }
+.sl-academy-rhythm-cell { display: grid; height: 36px; place-items: center; border: 1px solid #29352d; border-radius: 8px; background: #131a16; color: #758178; font-size: 10px; }
+.sl-academy-rhythm-cell.is-beat-start { background: #1d2822; }
+.sl-academy-rhythm-cell.is-current { outline: 2px solid rgba(199, 243, 107, .65); outline-offset: -2px; }
+button.sl-academy-rhythm-cell.is-on { border-color: #c7f36b; color: #111613; background: #c7f36b; cursor: pointer; }
+.sl-academy-drumkit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.sl-academy-drum-pad { display: flex; min-height: 92px; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 13px 8px; border: 1px solid #303d33; border-radius: 16px; color: #f1f5ef; background: #1d2822; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+.sl-academy-drum-pad small { color: #87948b; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.sl-academy-drum-pad.is-highlighted { border-color: rgba(199, 243, 107, .65); }
+.sl-academy-drum-pad.is-active { color: #111613; background: #c7f36b; transform: scale(.98); }
+.sl-academy-drum-pad.is-active small { color: rgba(17, 22, 19, .65); }
+.sl-academy-drum-pad--kick { grid-column: span 2; }
+.sl-academy-drum-pad--crash { grid-column: span 2; }
+@media (max-width: 1100px) { .sl-academy-track-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .sl-academy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .sl-academy { padding: 25px 16px 40px; }
-  .sl-academy-header, .sl-academy-section-heading { align-items: flex-start; flex-direction: column; }
+  .sl-academy-header, .sl-academy-section-heading, .sl-academy-module-heading { align-items: flex-start; flex-direction: column; }
   .sl-academy-progress { width: 100%; flex-basis: auto; }
-  .sl-academy-start { align-items: flex-start; padding: 18px; }
+  .sl-academy-start { align-items: flex-start; flex-wrap: wrap; padding: 18px; }
+  .sl-academy-start-button { margin-left: 0; }
   .sl-academy-start-icon { flex-basis: 42px; width: 42px; height: 42px; font-size: 22px; }
+  .sl-academy-track-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sl-academy-track-card { min-height: 128px; }
+  .sl-academy-filters { justify-content: flex-start; }
+  .sl-academy-filter-label { margin-left: 0; }
   .sl-academy-grid { grid-template-columns: 1fr; }
   .sl-academy-card { min-height: 205px; }
   .sl-academy-listen-card { align-items: flex-start; flex-direction: column; }
-  .sl-academy-learning-card, .sl-academy-listen-card, .sl-academy-quiz { padding: 18px; }
+  .sl-academy-learning-card, .sl-academy-listen-card, .sl-academy-quiz, .sl-academy-visual-card { padding: 18px; }
+  .sl-academy-keyboard { height: 126px; }
+  .sl-academy-drumkit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sl-academy-lesson-nav { grid-template-columns: 1fr; }
+  .sl-academy-lesson-nav button:last-child { text-align: left; }
+  .sl-academy-card-title-row { flex-direction: column; }
 }
