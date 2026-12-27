@@ -6,6 +6,15 @@ import { setInstrumentOutputVolume } from './audio/audioEngine'
 import useKeyFinder from './features/key-finder/useKeyFinder'
 import useRecordingStudio from './features/recording/useRecordingStudio'
 import PageContent from './features/PageContent'
+import {
+  DEFAULT_PAGE,
+  ROUTE_GROUPS,
+  getFeaturedRoutes,
+  getNavRoutes,
+  getRouteTitle,
+  isValidPageId,
+  resolvePageId
+} from './routing/routeRegistry'
 import './App.css'
 import './features/home/HomePage.css'
 import './features/key-finder/FindYourKey.css'
@@ -18,32 +27,9 @@ import './AppShell.css'
 import './SingLabPages.css'
 
 function getPageFromHash() {
-  const requested = window.location.hash.replace('#', '')
-  const validPages = [
-    'home',
-    'piano',
-    'guitar',
-    'bass',
-    'drum-kit',
-    'drum-machine',
-    'find-key',
-    'studio',
-    'rhythm-studio',
-    'chord-progression',
-    'note-finder',
-    'interval-finder',
-    'scale-finder',
-    'circle-of-fifths',
-    'academy',
-    'reference-library',
-    'dashboard',
-    'my-music',
-    'practice',
-    'account',
-    'settings'
-  ]
+  const requested = resolvePageId(window.location.hash.replace('#', ''))
 
-  return validPages.includes(requested) ? requested : 'home'
+  return isValidPageId(requested) ? requested : DEFAULT_PAGE
 }
 
 function App() {
@@ -132,31 +118,10 @@ function App() {
   }, [])
 
   const navigateTo = page => {
-    const validPages = [
-      'home',
-      'piano',
-      'guitar',
-      'bass',
-      'drum-kit',
-      'drum-machine',
-      'find-key',
-      'studio',
-      'rhythm-studio',
-      'chord-progression',
-      'note-finder',
-      'interval-finder',
-      'scale-finder',
-      'circle-of-fifths',
-      'academy',
-      'reference-library',
-      'dashboard',
-      'my-music',
-      'practice',
-      'account',
-      'settings'
-    ]
-
-    const nextPage = validPages.includes(page) ? page : 'home'
+    const canonicalPage = resolvePageId(page)
+    const nextPage = isValidPageId(canonicalPage)
+      ? canonicalPage
+      : DEFAULT_PAGE
 
     if (nextPage !== activePage) {
       if (keyListeningRef.current) cancelKeyFinder()
@@ -209,49 +174,18 @@ function App() {
     }
   }, [])
 
-  const featureCards = [
-    {
-      id: 'find-key',
-      number: '01',
-      title: 'Find Your Key',
-      description: 'Discover the key of the song you are singing.'
-    },
-    {
-      id: 'studio',
-      number: '02',
-      title: 'Recording Studio',
-      description: 'Record your voice, listen back, and save your takes.'
-    },
-  ]
+  const featureCards = getFeaturedRoutes().map((route, index) => ({
+    id: route.id,
+    number: String(index + 1).padStart(2, '0'),
+    title: route.title,
+    description: route.homeDescription
+  }))
 
   const accountInitial = (
     authUser?.user_metadata?.full_name ||
     authUser?.email ||
     'S'
   ).charAt(0).toUpperCase()
-
-  const pageTitles = {
-    piano: 'Piano',
-    guitar: 'Guitar',
-    bass: 'Bass Guitar',
-    'drum-kit': 'Drum Kit',
-    'drum-machine': 'Drum Machine',
-    'find-key': 'Find Your Key',
-    studio: 'Recording Studio',
-    'rhythm-studio': 'Rhythm & Tempo Studio',
-    'chord-progression': 'Chord Progression Player',
-    'note-finder': 'Note Finder',
-    'interval-finder': 'Interval Finder',
-    'scale-finder': 'Scale Finder',
-    'circle-of-fifths': 'Circle of Fifths',
-    academy: 'Music Theory Academy',
-    dashboard: 'My Learning',
-    'my-music': 'My Music',
-    'reference-library': 'Reference Library',
-    practice: 'Interactive Exercises',
-    settings: 'Settings',
-    account: 'Your Account'
-  }
 
   const workspacePage = activePage !== 'home' && activePage !== 'account'
 
@@ -294,17 +228,25 @@ function App() {
     setInstrumentOutputVolume
   }
 
-  const sidebarLink = (page, label, icon) => (
+  const sidebarLink = route => (
     <button
+      key={route.id}
       type="button"
-      className={`sl-nav-link ${activePage === page ? 'is-active' : ''}`}
-      onClick={() => navigateTo(page)}
-      aria-current={activePage === page ? 'page' : undefined}
+      className={`sl-nav-link ${activePage === route.id ? 'is-active' : ''}`}
+      onClick={() => navigateTo(route.id)}
+      aria-current={activePage === route.id ? 'page' : undefined}
     >
-      <span className="sl-nav-icon" aria-hidden="true">{icon}</span>
-      <span>{label}</span>
+      <span className="sl-nav-icon" aria-hidden="true">{route.icon}</span>
+      <span>{route.title}</span>
     </button>
   )
+
+  const visibleNavRoutes = (groupId, isPublic) =>
+    getNavRoutes(groupId).filter(
+      route =>
+        (!route.requiresAuth || authUser) &&
+        !(route.hideInPublicNav && isPublic)
+    )
 
   const renderSidebar = (isPublic = false) => (
     <>
@@ -334,46 +276,21 @@ function App() {
           <span>SingLab</span>
         </button>
 
-        <div className="sl-sidebar-section">
-          {sidebarLink('home', 'Home', '\u2302')}
-        </div>
-
-        <div className="sl-sidebar-section">
-          <span className="sl-sidebar-label">INSTRUMENTS</span>
-          {sidebarLink('piano', 'Piano', '\u25A5')}
-          {sidebarLink('guitar', 'Guitar', '\u266B')}
-          {sidebarLink('bass', 'Bass Guitar', '♬')}
-          {sidebarLink('drum-kit', 'Drum Kit', '🥁')}
-          {sidebarLink('drum-machine', 'Drum Machine', '🎛️')}
-        </div>
-
-        <div className="sl-sidebar-section">
-          <span className="sl-sidebar-label">CREATE</span>
-          {sidebarLink('studio', 'Recording Studio', '\u25C9')}
-          {sidebarLink('chord-progression', 'Chord Progression Player', '\u266C')}
-        </div>
-
-        <div className="sl-sidebar-section">
-          <span className="sl-sidebar-label">LEARN</span>
-          {sidebarLink('find-key', 'Find Your Key', '\u2315')}
-          {sidebarLink('note-finder', 'Note Finder', '\u266A')}
-          {sidebarLink('interval-finder', 'Interval Finder', '\u2194')}
-          {sidebarLink('scale-finder', 'Scale Finder', '\u266F')}
-          {sidebarLink('circle-of-fifths', 'Circle of Fifths', '\u25CE')}
-          {sidebarLink('academy', 'Music Theory Academy', '\u266C')}
-          {!isPublic && authUser && sidebarLink('dashboard', 'My Learning', '\u25A3')}
-          {authUser && sidebarLink('my-music', 'My Music', '\u266B')}
-          {sidebarLink('reference-library', 'Reference Library', '\u25A4')}
-        </div>
-
-        <div className="sl-sidebar-section">
-          <span className="sl-sidebar-label">PRACTICE</span>
-          {sidebarLink('practice', 'Interactive Exercises', '\u2727')}
-          {sidebarLink('rhythm-studio', 'Rhythm & Tempo Studio', '\u266A')}
-        </div>
+        {ROUTE_GROUPS.filter(group => group.id !== 'bottom').map(group => (
+          <div className="sl-sidebar-section" key={group.id}>
+            {group.label && (
+              <span className="sl-sidebar-label">{group.label}</span>
+            )}
+            {visibleNavRoutes(group.id, isPublic).map(route =>
+              sidebarLink(route)
+            )}
+          </div>
+        ))}
 
         <div className="sl-sidebar-bottom">
-          {sidebarLink('settings', 'Settings', '\u2699')}
+          {visibleNavRoutes('bottom', isPublic).map(route =>
+            sidebarLink(route)
+          )}
 
           <button
             type="button"
@@ -516,7 +433,7 @@ function App() {
               <div className="sl-breadcrumb">
                 <span>SingLab</span>
                 <span aria-hidden="true">/</span>
-                <strong>{pageTitles[activePage] || 'Workspace'}</strong>
+                <strong>{getRouteTitle(activePage)}</strong>
               </div>
 
               <div className="sl-header-actions">
