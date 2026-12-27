@@ -1,0 +1,148 @@
+/* Reusable My Music audio picker — theme-neutral (used on dark Find Your
+   Key / studio surfaces and light Note Finder / Academy surfaces). */
+
+.mma {
+  border: 1px solid rgba(127, 140, 130, 0.45);
+  border-radius: 14px;
+  margin: 16px 0;
+  padding: 14px;
+  text-align: left;
+}
+
+.mma-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.mma-title {
+  font-weight: 700;
+}
+
+.mma-button {
+  background: transparent;
+  border: 1px solid rgba(127, 140, 130, 0.55);
+  border-radius: 999px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 8px 15px;
+  white-space: nowrap;
+}
+
+.mma-button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.mma-primary {
+  background: #c7f36b;
+  border: 1px solid #c7f36b;
+  border-radius: 999px;
+  color: #14210f;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 16px;
+  white-space: nowrap;
+}
+
+.mma-primary:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.mma-panel {
+  margin-top: 12px;
+}
+
+.mma-search-row {
+  display: flex;
+  gap: 9px;
+}
+
+.mma-search {
+  background: transparent;
+  border: 1px solid rgba(127, 140, 130, 0.45);
+  border-radius: 10px;
+  color: inherit;
+  flex: 1;
+  font: inherit;
+  font-size: 14px;
+  min-width: 0;
+  padding: 9px 12px;
+}
+
+.mma-error {
+  color: #e0655f;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 10px 0 0;
+}
+
+.mma-muted {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 10px 0;
+  opacity: 0.78;
+}
+
+.mma-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.mma-row {
+  background: rgba(127, 140, 130, 0.1);
+  border: 1px solid rgba(127, 140, 130, 0.35);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.mma-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mma-meta strong {
+  overflow-wrap: anywhere;
+}
+
+.mma-meta span {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.mma-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.mma-row audio {
+  margin-top: 10px;
+  width: 100%;
+}
+
+@media (max-width: 650px) {
+  .mma-search-row {
+    flex-direction: column;
+  }
+
+  .mma-actions .mma-button,
+  .mma-actions .mma-primary {
+    flex: 1;
+  }
+}

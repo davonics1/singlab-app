@@ -1,7 +1,17 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../supabase'
 import { playInstrumentNote } from '../../audio/audioEngine'
+import MyMusicAudioPicker from '../my-music/MyMusicAudioPicker'
+import { downloadMyMusicAudio } from '../my-music/myMusicApi'
+import { decodeAudioBlobToMonoSamples } from '../key-finder/useKeyFinder'
+import { trackPitch } from '../key-finder/pitchTracking'
+import {
+  segmentNotes,
+  buildChroma
+} from '../key-finder/noteSegmentation'
+import { estimateKey } from '../key-finder/keyEstimation'
+import { NOTE_NAMES } from '../instruments/instrumentData'
 import './Academy.css'
 
 const LESSONS = [
@@ -225,9 +235,103 @@ function playSequence(notes) {
   })
 }
 
-function LessonView({ lesson, onBack, isCompleted, onComplete, isSaving, isLoadingProgress, saveError }) {
+function LessonView({ lesson, onBack, isCompleted, onComplete, isSaving, isLoadingProgress, saveError, user, onSignIn }) {
   const [answer, setAnswer] = useState(null)
   const [checked, setChecked] = useState(false)
+
+  // Learner's own recording (My Music): listen back to it alongside the
+  // lesson example and run the existing pitch/key pipeline on it.
+  const [ownRecording, setOwnRecording] = useState(null)
+  const [ownAnalysing, setOwnAnalysing] = useState(false)
+  const [ownProgress, setOwnProgress] = useState(0)
+  const [ownError, setOwnError] = useState('')
+  const [ownResult, setOwnResult] = useState(null)
+
+  const runRef = useRef(0)
+  const mountedRef = useRef(false)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      runRef.current += 1
+    }
+  }, [])
+
+  function chooseOwnRecording({ item, url }) {
+    runRef.current += 1
+    setOwnRecording({ item, url })
+    setOwnResult(null)
+    setOwnError('')
+  }
+
+  async function analyseOwnRecording() {
+    if (!ownRecording || ownAnalysing) return
+
+    const run = runRef.current + 1
+    runRef.current = run
+    const isCurrent = () => mountedRef.current && runRef.current === run
+
+    setOwnAnalysing(true)
+    setOwnProgress(0)
+    setOwnError('')
+    setOwnResult(null)
+
+    try {
+      // No cached URL: always fetch a fresh signed URL for the download.
+      const blob = await downloadMyMusicAudio(ownRecording.item)
+      if (!isCurrent()) return
+
+      const samples = await decodeAudioBlobToMonoSamples(blob, 16000)
+      if (!isCurrent()) return
+
+      const frames = await trackPitch(samples, 16000, {
+        onProgress: value => {
+          if (isCurrent()) setOwnProgress(Math.round(value * 100))
+        },
+        isCancelled: () => !isCurrent()
+      })
+      if (!isCurrent()) return
+
+      const segmentation = segmentNotes(frames)
+      const chromaResult = buildChroma(frames, segmentation)
+      const estimate = estimateKey(
+        {
+          chroma: chromaResult.chroma,
+          frameChroma: chromaResult.frameChroma,
+          noteChroma: chromaResult.noteChroma,
+          metrics: chromaResult.metrics
+        },
+        frames,
+        segmentation
+      )
+
+      const secondsByPitchClass = new Array(12).fill(0)
+      segmentation.notes.forEach(note => {
+        secondsByPitchClass[note.pitchClass] += note.duration
+      })
+      const mainNotes = secondsByPitchClass
+        .map((seconds, pitchClass) => ({ pitchClass, seconds }))
+        .filter(entry => entry.seconds > 0)
+        .sort((a, b) => b.seconds - a.seconds)
+        .slice(0, 5)
+        .map(entry => NOTE_NAMES[entry.pitchClass])
+
+      setOwnResult({
+        keyName: estimate.candidates?.[0]?.name || null,
+        status: estimate.status || '',
+        mainNotes
+      })
+    } catch (error) {
+      if (isCurrent()) {
+        setOwnError(
+          error.message || 'Could not analyse that recording. Please try again.'
+        )
+      }
+    } finally {
+      if (isCurrent()) setOwnAnalysing(false)
+    }
+  }
 
   function chooseAnswer(index) {
     setAnswer(index)
@@ -255,6 +359,60 @@ function LessonView({ lesson, onBack, isCompleted, onComplete, isSaving, isLoadi
           <p>{lesson.example}</p>
         </div>
         <button type="button" className="sl-academy-play" onClick={() => playSequence(lesson.notes)}>▶ Play example</button>
+      </section>
+
+      <section className="sl-academy-listen-card sl-academy-own">
+        <div>
+          <span className="sl-academy-section-kicker">WITH YOUR OWN RECORDING</span>
+          <h3>Hear this idea in your voice</h3>
+          <p>
+            Pick a recording from your My Music library, listen back to it
+            next to the lesson example, and analyse it to see its key and
+            main notes — the same listening skills this lesson builds.
+          </p>
+        </div>
+
+        <MyMusicAudioPicker
+          user={user}
+          onSignIn={onSignIn}
+          heading="Choose your recording"
+          selectLabel="Use this recording"
+          disabled={ownAnalysing}
+          onSelect={chooseOwnRecording}
+        />
+
+        {ownRecording && (
+          <div className="sl-academy-own-body">
+            <audio controls preload="none" src={ownRecording.url} />
+            <button
+              type="button"
+              className="sl-academy-play"
+              onClick={analyseOwnRecording}
+              disabled={ownAnalysing}
+            >
+              {ownAnalysing
+                ? `Analysing… ${ownProgress}%`
+                : 'Analyse my recording'}
+            </button>
+          </div>
+        )}
+
+        {ownError && (
+          <p className="sl-academy-own-error" role="alert">{ownError}</p>
+        )}
+
+        {ownResult && (
+          <p className="sl-academy-own-result" role="status">
+            {ownResult.keyName
+              ? <>Your recording sounds centred on <strong>{ownResult.keyName}</strong>
+                {ownResult.status ? ` (${ownResult.status})` : ''}. </>
+              : 'No clear key was detected in your recording. '}
+            {ownResult.mainNotes.length > 0 && (
+              <>Main notes heard: <strong>{ownResult.mainNotes.join(', ')}</strong>.</>
+            )}{' '}
+            Compare that with this lesson: where is the “home” sound?
+          </p>
+        )}
       </section>
 
       <section className="sl-academy-quiz">
@@ -290,7 +448,7 @@ function LessonView({ lesson, onBack, isCompleted, onComplete, isSaving, isLoadi
   )
 }
 
-export default function Academy({ user }) {
+export default function Academy({ user, onSignIn }) {
   const [level, setLevel] = useState('All')
   const [selectedLesson, setSelectedLesson] = useState(null)
   const [completed, setCompleted] = useState([])
@@ -377,6 +535,8 @@ export default function Academy({ user }) {
           isSaving={savingLesson}
           isLoadingProgress={progressLoading}
           saveError={progressError}
+          user={user}
+          onSignIn={onSignIn}
         />
       </main>
     )

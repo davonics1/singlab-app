@@ -69,7 +69,9 @@ function App() {
     status,
     formatTime,
     stopRecording,
-    startRecording
+    startRecording,
+    audioSourceLabel,
+    importLibraryAudio
   } = useRecordingStudio(activePage)
 
   const {
@@ -85,6 +87,7 @@ function App() {
     keyProgress,
     audioUrl: keyAudioUrl,
     audioPlaybackRef: keyAudioPlaybackRef,
+    analyseAudioBlob,
     startKeyListening,
     stopKeyListening,
     cancelKeyFinder,
@@ -268,6 +271,7 @@ function App() {
     keyProgress,
     keyAudioUrl,
     keyAudioPlaybackRef,
+    analyseAudioBlob,
     startKeyListening,
     stopKeyListening,
     cancelKeyAnalysis,
@@ -282,6 +286,8 @@ function App() {
     audioUrl,
     audioBlob,
     audioDurationSeconds,
+    audioSourceLabel,
+    importLibraryAudio,
     audioPlaybackRef,
     authMode,
     authUser,
