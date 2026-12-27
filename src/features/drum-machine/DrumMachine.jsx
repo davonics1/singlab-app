@@ -35,7 +35,14 @@ export default function DrumMachine({ user, navigateTo }) {
 
   // padIndex -> { itemId, url, fetchedAt, audio }
   const sampleCacheRef = useRef(new Map())
+  // padIndex -> generation counter, bumped whenever a pad's audio is
+  // released (assign/clear/unmount) so in-flight triggers can tell their
+  // sample is stale and must not play.
+  const padTokensRef = useRef(new Map())
   const previewRef = useRef(null)
+  // Bumped by stopPreview so an in-flight preview fetch started before a
+  // close/stop cannot begin playing afterwards.
+  const previewGenRef = useRef(0)
 
   const [sampleError, setSampleError] = useState('')
 
@@ -47,9 +54,12 @@ export default function DrumMachine({ user, navigateTo }) {
   const [previewingId, setPreviewingId] = useState(null)
 
   const stopPreview = useCallback(() => {
+    previewGenRef.current += 1
     if (previewRef.current) {
       try {
         previewRef.current.pause()
+        previewRef.current.removeAttribute('src')
+        previewRef.current.load()
       } catch {
         // Already stopped.
       }
@@ -89,18 +99,31 @@ export default function DrumMachine({ user, navigateTo }) {
     masterVolumeRef.current = masterVolume
   }, [masterVolume])
 
-  // Stop all sample audio on unmount.
+  // Release every pad's audio and any browser preview on unmount.
   useEffect(() => {
     const cache = sampleCacheRef.current
+    const preview = previewRef
     return () => {
       cache.forEach(entry => {
         try {
           entry.audio.pause()
+          entry.audio.removeAttribute('src')
+          entry.audio.load()
         } catch {
           // Already stopped.
         }
       })
       cache.clear()
+      if (preview.current) {
+        try {
+          preview.current.pause()
+          preview.current.removeAttribute('src')
+          preview.current.load()
+        } catch {
+          // Already stopped.
+        }
+        preview.current = null
+      }
     }
   }, [])
 
@@ -141,6 +164,11 @@ export default function DrumMachine({ user, navigateTo }) {
     if (isFresh && !force) return cached
 
     const url = await getMyMusicPlaybackUrl(assignment.itemId)
+    // The pad may have been reassigned/cleared while the signed URL was
+    // in flight; never cache or hand back a stale sample.
+    if (assignmentsRef.current[padIndex]?.itemId !== assignment.itemId) {
+      return { itemId: assignment.itemId, url, fetchedAt: Date.now(), audio: new Audio() }
+    }
     const entry = {
       itemId: assignment.itemId,
       url,
@@ -153,34 +181,74 @@ export default function DrumMachine({ user, navigateTo }) {
     return entry
   }, [])
 
+  // Stop a pad's audio, release its media resource and drop its cached
+  // signed URL. Bumping the pad generation also invalidates any trigger
+  // still awaiting its signed URL, preventing stale playback.
+  const releasePadAudio = useCallback(padIndex => {
+    padTokensRef.current.set(
+      padIndex,
+      (padTokensRef.current.get(padIndex) || 0) + 1
+    )
+    const entry = sampleCacheRef.current.get(padIndex)
+    if (!entry) return
+    try {
+      entry.audio.pause()
+      entry.audio.removeAttribute('src')
+      entry.audio.load()
+    } catch {
+      // Already stopped.
+    }
+    sampleCacheRef.current.delete(padIndex)
+  }, [])
+
   const strikeSamplePad = useCallback(
     async padIndex => {
       const assignment = assignmentsRef.current[padIndex]
       if (!assignment) return
+
+      const token = padTokensRef.current.get(padIndex) || 0
+      const isCurrent = () =>
+        (padTokensRef.current.get(padIndex) || 0) === token &&
+        assignmentsRef.current[padIndex]?.itemId === assignment.itemId
 
       flashPad(`sample-${padIndex}`)
       setSampleError('')
 
       const attemptPlay = async force => {
         const entry = await ensureSampleEntry(padIndex, assignment, force)
+        // Pad was reassigned/cleared (or released) during the async
+        // signed-URL fetch: drop this trigger instead of playing stale
+        // audio. The detached entry was never cached.
+        if (!isCurrent()) return
         if (entry.audio.getAttribute('src') !== entry.url) {
           entry.audio.src = entry.url
         }
         entry.audio.volume = masterVolumeRef.current
         entry.audio.currentTime = 0
         await entry.audio.play()
+        // Released mid-play: make sure nothing keeps sounding.
+        if (!isCurrent()) {
+          try {
+            entry.audio.pause()
+          } catch {
+            // Already stopped.
+          }
+        }
       }
 
       try {
         await attemptPlay(false)
       } catch {
+        if (!isCurrent()) return
         // Cached URL may have expired early; refresh once and retry.
         try {
           await attemptPlay(true)
         } catch (error) {
-          setSampleError(
-            `Could not play "${assignment.title}": ${error.message}`
-          )
+          if (isCurrent()) {
+            setSampleError(
+              `Could not play "${assignment.title}": ${error.message}`
+            )
+          }
         }
       }
     },
@@ -239,6 +307,9 @@ export default function DrumMachine({ user, navigateTo }) {
 
   const assignSample = (padIndex, item) => {
     const assignment = assignmentFromMyMusicItem(item)
+    // Fully release the previous sample (stop + drop its audio element
+    // and cached signed URL) before the new one takes the pad.
+    releasePadAudio(padIndex)
     persistAssignments({ ...assignmentsRef.current, [padIndex]: assignment })
     setSampleError('')
     setBrowserPadIndex(null)
@@ -252,17 +323,7 @@ export default function DrumMachine({ user, navigateTo }) {
     const next = { ...assignmentsRef.current }
     delete next[padIndex]
     persistAssignments(next)
-    const cached = sampleCacheRef.current.get(padIndex)
-    if (cached) {
-      try {
-        cached.audio.pause()
-        cached.audio.removeAttribute('src')
-        cached.audio.load()
-      } catch {
-        // Already stopped.
-      }
-      sampleCacheRef.current.delete(padIndex)
-    }
+    releasePadAudio(padIndex)
     setSampleError('')
   }
 
@@ -284,7 +345,9 @@ export default function DrumMachine({ user, navigateTo }) {
     setBrowserPadIndex(padIndex)
     setLibrarySearch('')
     setSampleError('')
-    if (user && libraryItems === null) {
+    // Always re-fetch on open so samples uploaded since the last visit
+    // (e.g. in My Music) appear without a page reload.
+    if (user) {
       loadLibrary()
     }
   }
@@ -297,9 +360,13 @@ export default function DrumMachine({ user, navigateTo }) {
 
     stopPreview()
     setLibraryError('')
+    const generation = previewGenRef.current
 
     try {
       const url = await getMyMusicPlaybackUrl(item.id)
+      // Browser closed / preview stopped while the signed URL was in
+      // flight: do not start playing.
+      if (previewGenRef.current !== generation) return
       const audio = new Audio()
       audio.preload = 'none'
       audio.volume = masterVolumeRef.current
@@ -308,6 +375,7 @@ export default function DrumMachine({ user, navigateTo }) {
       setPreviewingId(item.id)
       await audio.play()
     } catch (error) {
+      if (previewGenRef.current !== generation) return
       setPreviewingId(null)
       setLibraryError(
         `Could not preview "${item.title}": ${error.message}`
@@ -469,16 +537,28 @@ export default function DrumMachine({ user, navigateTo }) {
           <section className="dm-browser" aria-label="Sample browser">
             <div className="dm-browser-header">
               <h4>Assign a sample to pad {browserPadIndex + 1}</h4>
-              <button
-                type="button"
-                className="dm-quiet-button"
-                onClick={() => {
-                  setBrowserPadIndex(null)
-                  stopPreview()
-                }}
-              >
-                Close
-              </button>
+              <div className="dm-browser-header-actions">
+                {user && (
+                  <button
+                    type="button"
+                    className="dm-quiet-button"
+                    onClick={loadLibrary}
+                    disabled={libraryLoading}
+                  >
+                    {libraryLoading ? 'Refreshing…' : 'Refresh'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="dm-quiet-button"
+                  onClick={() => {
+                    setBrowserPadIndex(null)
+                    stopPreview()
+                  }}
+                >
+                  Close
+                </button>
+              </div>
             </div>
 
             {!user ? (
