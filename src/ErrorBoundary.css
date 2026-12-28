@@ -1,0 +1,96 @@
+/* Fallback UI for ErrorBoundary. Uses the app theme variables from
+   index.css (with the default dark-theme values as fallbacks) so it
+   works even when the surrounding app failed to render. */
+
+.error-boundary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1rem;
+}
+
+.error-boundary--fullscreen {
+  min-height: 100svh;
+}
+
+.error-boundary-card {
+  width: 100%;
+  max-width: 32rem;
+  padding: 2rem;
+  text-align: center;
+  background: var(--surface, #171f1b);
+  border: 1px solid var(--border, #2d3931);
+  border-radius: var(--radius, 18px);
+  color: var(--text, #f1f5ef);
+}
+
+.error-boundary-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.error-boundary-title:focus-visible {
+  outline: 2px solid var(--accent, #c7f36b);
+  outline-offset: 4px;
+}
+
+.error-boundary-text {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--muted, #a0ada4);
+}
+
+.error-boundary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.error-boundary-button {
+  min-height: 44px;
+  padding: 0.7rem 1.25rem;
+  font-weight: 600;
+  color: var(--text, #f1f5ef);
+  background: transparent;
+  border: 1px solid var(--border, #2d3931);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.error-boundary-button:hover {
+  border-color: var(--accent, #c7f36b);
+}
+
+.error-boundary-button--primary {
+  color: #111613;
+  background: var(--accent, #c7f36b);
+  border-color: transparent;
+}
+
+.error-boundary-button--primary:hover {
+  background: var(--accent-dark, #a8d64e);
+}
+
+.error-boundary-note {
+  margin: 1.25rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted, #a0ada4);
+}
+
+@media (max-width: 480px) {
+  .error-boundary-card {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .error-boundary-actions {
+    flex-direction: column;
+  }
+
+  .error-boundary-button {
+    width: 100%;
+  }
+}
