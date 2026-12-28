@@ -9,6 +9,10 @@ import {
 import { trackPitch } from './pitchTracking'
 import { segmentNotes, buildChroma } from './noteSegmentation'
 import { estimateKey } from './keyEstimation'
+import {
+  analysisDurationError,
+  analysisFileSizeError
+} from '../audioGuards'
 
 const TARGET_SAMPLE_RATE = 16000
 
@@ -110,11 +114,18 @@ export async function decodeAudioBlobToMonoSamples(
     throw new Error('Audio decoding is not supported by this browser.')
   }
 
+  const sizeError = analysisFileSizeError(blob)
+  if (sizeError) throw new Error(sizeError)
+
   const decodeContext = new AudioContextClass()
   try {
     const audioBuffer = await decodeContext.decodeAudioData(
       await blob.arrayBuffer()
     )
+
+    const durationError = analysisDurationError(audioBuffer)
+    if (durationError) throw new Error(durationError)
+
     return await resampleToMono(audioBuffer, targetSampleRate, () => false)
   } finally {
     decodeContext.close().catch(() => {})
@@ -202,6 +213,9 @@ export default function useKeyFinder() {
       const audioBuffer = await decodeContext.decodeAudioData(arrayBuffer)
       if (isCancelled()) throw createAbortError()
 
+      const durationError = analysisDurationError(audioBuffer)
+      if (durationError) throw new Error(durationError)
+
       setKeyProgress(15)
 
       const samples = await resampleToMono(audioBuffer, TARGET_SAMPLE_RATE, isCancelled)
@@ -271,6 +285,12 @@ export default function useKeyFinder() {
 
     if (!blob || blob.size === 0) {
       setKeyError('No audio was provided to analyse. Please try again.')
+      return
+    }
+
+    const sizeError = analysisFileSizeError(blob)
+    if (sizeError) {
+      setKeyError(sizeError)
       return
     }
 
