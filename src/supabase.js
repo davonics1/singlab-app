@@ -14,4 +14,17 @@ if (!supabaseUrl || !supabaseAnonKey) {
   )
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+// detectSessionInUrl must stay enabled: OAuth, magic-link and
+// password-recovery flows return to the app with tokens in the URL
+// fragment, and supabase-js only restores the session from them when
+// this is on. Redirect targets for those flows must NOT contain their
+// own '#fragment' (e.g. '/#account') — GoTrue appends the token
+// fragment after it, producing '#account#access_token=…' which the
+// client cannot parse. App.jsx handles post-login landing instead.
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    detectSessionInUrl: true,
+    persistSession: true,
+    autoRefreshToken: true
+  }
+})
