@@ -359,11 +359,11 @@ async function deleteR2Object(config, key) {
 }
 
 async function listR2Objects(config, limit) {
-  const entries = []
-  let continuationToken = null
+  const entries: { key: string; sizeBytes: number; lastModifiedMs: number | null }[] = []
+  let continuationToken: string | null = null
 
   while (entries.length < limit) {
-    const queryParams = { 'list-type': '2', 'max-keys': '1000' }
+    const queryParams: Record<string, string> = { 'list-type': '2', 'max-keys': '1000' }
     if (continuationToken) queryParams['continuation-token'] = continuationToken
 
     const signed = await signR2Request({
@@ -469,7 +469,7 @@ async function handleCleanupOrphans(payload, corsHeaders) {
         candidates: candidates.map(candidate => ({
           key: candidate.key,
           sizeBytes: candidate.sizeBytes,
-          lastModified: new Date(candidate.lastModifiedMs).toISOString()
+          lastModified: new Date(Number(candidate.lastModifiedMs)).toISOString()
         }))
       },
       200,
@@ -477,8 +477,8 @@ async function handleCleanupOrphans(payload, corsHeaders) {
     )
   }
 
-  const deleted = []
-  const failed = []
+  const deleted: string[] = []
+  const failed: string[] = []
   for (const candidate of candidates) {
     try {
       await deleteR2Object(config, candidate.key)

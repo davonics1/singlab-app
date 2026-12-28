@@ -47,7 +47,7 @@ jobs:
           deno-version: v2.x
 
       - name: Type-check my-music Edge Function
-        run: deno check supabase/functions/my-music/index.ts
+        run: deno check --config supabase/functions/my-music/deno.json supabase/functions/my-music/index.ts
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
