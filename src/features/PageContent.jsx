@@ -490,15 +490,9 @@ export default function PageContent({
             label="Learn"
           />
 
-          {activeView === 'academy' &&
-            (authUser ? (
-              <Academy user={authUser} onSignIn={() => navigateTo('account')} />
-            ) : (
-              <AuthPage
-                initialMode={authMode || 'login'}
-                onBack={() => navigateTo('home')}
-              />
-            ))}
+          {activeView === 'academy' && (
+            <Academy user={authUser} onSignIn={() => navigateTo('account')} />
+          )}
 
           {activeView === 'my-learning' &&
             (authUser ? (
@@ -611,11 +605,18 @@ export default function PageContent({
       )}
 
       {activePage === 'settings' && (
-        <SettingsPage
-          user={authUser}
-          onBack={() => navigateTo('home')}
-          onPlaybackVolumeChange={setInstrumentOutputVolume}
-        />
+        authUser ? (
+          <SettingsPage
+            user={authUser}
+            onBack={() => navigateTo('home')}
+            onPlaybackVolumeChange={setInstrumentOutputVolume}
+          />
+        ) : (
+          <AuthPage
+            initialMode={authMode || 'login'}
+            onBack={() => navigateTo('home')}
+          />
+        )
       )}
     </Suspense>
   )

@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node --test src/features/music-tools/chord-finder/chordDetection.test.js src/features/academy/curriculum.test.js src/settings/preferences.test.js src/features/instruments/drum-kit/drumKitAudio.test.js src/audio/audioEngine.test.js src/a11yStatic.test.js supabase/functions/my-music/helpers.test.js src/features/audioGuards.test.js src/monitoring.test.js src/authOAuthReturn.test.js",
+    "test": "node --test src/features/music-tools/chord-finder/chordDetection.test.js src/features/academy/curriculum.test.js src/settings/preferences.test.js src/features/instruments/drum-kit/drumKitAudio.test.js src/audio/audioEngine.test.js src/a11yStatic.test.js supabase/functions/my-music/helpers.test.js src/features/audioGuards.test.js src/monitoring.test.js src/authOAuthReturn.test.js src/guestAccessStatic.test.js",
     "test:e2e": "playwright test"
   },
   "dependencies": {
