@@ -1,27 +1,59 @@
 
+import { lazy, Suspense } from 'react'
 import AuthPage from '../AuthPage'
-import SettingsPage from '../settings/SettingsPage'
-import { ChordLibrary } from './instruments/InstrumentComponents'
-import InstrumentExpansion from './instruments/InstrumentExpansion'
-import DrumKit from './instruments/drum-kit/DrumKit'
-import DrumMachine from './drum-machine/DrumMachine'
-import Academy from './academy/Academy'
-import Practice from './practice/Practice'
-import Dashboard from './dashboard/Dashboard'
-import ChordProgressionPlayer from './music-tools/ChordProgressionPlayer'
-import ScaleFinder from './music-tools/scale-finder/ScaleFinder'
-import ChordFinder from './music-tools/chord-finder/ChordFinder'
-import IntervalFinder from './music-tools/interval-finder/IntervalFinder'
-import CircleOfFifths from './music-tools/circle-of-fifths/CircleOfFifths'
-import ReferenceLibrary from './reference-library/ReferenceLibrary'
-import RhythmStudio from './rhythm-studio'
-import MyMusic from './my-music/MyMusic'
 import MyMusicAudioPicker from './my-music/MyMusicAudioPicker'
 import { downloadMyMusicAudio } from './my-music/myMusicApi'
 import SaveRecordingToMyMusic from './my-music/SaveRecordingToMyMusic'
 import './my-music/MyMusic.css'
+import './PageLoading.css'
 import WorkspaceViewTabs from './workspaces/WorkspaceViewTabs'
 import { getRouteViews } from '../routing/routeRegistry'
+
+// Route-level code splitting: each page component loads only when its
+// route is first visited, instead of every page being in the initial
+// bundle. Home, Find Your Key and Recording Studio stay inline below
+// (they render from App-level state), and AuthPage stays eager because
+// it is the signed-out fallback on several routes. A chunk that fails
+// to load surfaces through the ErrorBoundary in App.jsx.
+const SettingsPage = lazy(() => import('../settings/SettingsPage'))
+const ChordLibrary = lazy(() =>
+  import('./instruments/InstrumentComponents').then(module => ({
+    default: module.ChordLibrary
+  }))
+)
+const InstrumentExpansion = lazy(() =>
+  import('./instruments/InstrumentExpansion')
+)
+const DrumKit = lazy(() => import('./instruments/drum-kit/DrumKit'))
+const DrumMachine = lazy(() => import('./drum-machine/DrumMachine'))
+const Academy = lazy(() => import('./academy/Academy'))
+const Practice = lazy(() => import('./practice/Practice'))
+const Dashboard = lazy(() => import('./dashboard/Dashboard'))
+const ChordProgressionPlayer = lazy(() =>
+  import('./music-tools/ChordProgressionPlayer')
+)
+const ScaleFinder = lazy(() => import('./music-tools/scale-finder/ScaleFinder'))
+const ChordFinder = lazy(() => import('./music-tools/chord-finder/ChordFinder'))
+const IntervalFinder = lazy(() =>
+  import('./music-tools/interval-finder/IntervalFinder')
+)
+const CircleOfFifths = lazy(() =>
+  import('./music-tools/circle-of-fifths/CircleOfFifths')
+)
+const ReferenceLibrary = lazy(() =>
+  import('./reference-library/ReferenceLibrary')
+)
+const RhythmStudio = lazy(() => import('./rhythm-studio'))
+const MyMusic = lazy(() => import('./my-music/MyMusic'))
+
+function PageLoadingFallback() {
+  return (
+    <div className="page-loading" role="status">
+      <span className="page-loading-spinner" aria-hidden="true" />
+      <span>Loading…</span>
+    </div>
+  )
+}
 
 export default function PageContent({
   activePage,
@@ -73,7 +105,7 @@ export default function PageContent({
         : ''
 
   return (
-    <>
+    <Suspense fallback={<PageLoadingFallback />}>
       {activePage === 'home' && (
         <>
           <section className="hero">
@@ -580,6 +612,6 @@ export default function PageContent({
           onPlaybackVolumeChange={setInstrumentOutputVolume}
         />
       )}
-    </>
+    </Suspense>
   )
 }

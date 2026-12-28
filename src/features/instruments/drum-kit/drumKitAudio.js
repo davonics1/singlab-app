@@ -1,7 +1,7 @@
 import {
   DRUM_PADS,
   DRUM_KIT_BASE_PATH
-} from './drumKitSounds'
+} from './drumKitSounds.js'
 
 const VELOCITY_LEVELS = {
   soft: { min: 0, max: 0.35 },
@@ -22,6 +22,36 @@ function encodePathPart(value) {
 function buildSampleUrl(pad, layer) {
   const filename = `${pad.sample} (${layer}).wav`
   return `${DRUM_KIT_BASE_PATH}/${encodePathPart(pad.category)}/${encodePathPart(filename)}`
+}
+
+// Fetched sample files are shared by every engine instance in this
+// session (Drum Kit, Drum Machine and Academy lessons each create their
+// own engine/context). Without this, the same WAV could be downloaded
+// once per engine. Only the encoded bytes (Blob) are shared — each
+// engine still decodes into its own AudioContext, so buffers are never
+// played across contexts. Failed fetches are evicted so a later strike
+// can retry. Blobs are only retained for samples actually requested.
+const sampleFileCache = new Map()
+
+function fetchSampleFile(url) {
+  if (!sampleFileCache.has(url)) {
+    const promise = fetch(url)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`Could not load drum sample: ${url} (${response.status})`)
+        }
+
+        return response.blob()
+      })
+      .catch(error => {
+        sampleFileCache.delete(url)
+        throw error
+      })
+
+    sampleFileCache.set(url, promise)
+  }
+
+  return sampleFileCache.get(url)
 }
 
 function normalizeEngineVolume(volume, fallback) {
@@ -88,14 +118,8 @@ export function createDrumKitAudioEngine({ initialVolume = 0.85 } = {}) {
     const context = getContext()
     const url = buildSampleUrl(pad, layer)
 
-    const loadPromise = fetch(url)
-      .then(response => {
-        if (!response.ok) {
-          throw new Error(`Could not load drum sample: ${url} (${response.status})`)
-        }
-
-        return response.arrayBuffer()
-      })
+    const loadPromise = fetchSampleFile(url)
+      .then(blob => blob.arrayBuffer())
       .then(arrayBuffer => context.decodeAudioData(arrayBuffer))
       .then(audioBuffer => {
         sampleCache.set(cacheKey, audioBuffer)
@@ -145,7 +169,33 @@ export function createDrumKitAudioEngine({ initialVolume = 0.85 } = {}) {
     const layer = getVelocityLayer(safeVelocity)
 
     const context = await resume()
-    const audioBuffer = await loadSample(pad, layer)
+
+    let audioBuffer = sampleCache.get(`${pad.id}:${layer}`)
+    let playedLayer = layer
+
+    if (!audioBuffer) {
+      // No sample for this pad yet, or not this velocity layer: if any
+      // layer of the pad is already loaded, play the nearest one right
+      // away and load the exact layer in the background for the next
+      // strike. Only a completely unloaded pad waits for its sample.
+      const layerOrder = Object.keys(VELOCITY_LEVELS)
+      const requestedIndex = layerOrder.indexOf(layer)
+      const fallbackLayer = layerOrder
+        .filter(candidate => candidate !== layer && sampleCache.has(`${pad.id}:${candidate}`))
+        .sort(
+          (a, b) =>
+            Math.abs(layerOrder.indexOf(a) - requestedIndex) -
+            Math.abs(layerOrder.indexOf(b) - requestedIndex)
+        )[0]
+
+      if (fallbackLayer) {
+        playedLayer = fallbackLayer
+        audioBuffer = sampleCache.get(`${pad.id}:${fallbackLayer}`)
+        loadSample(pad, layer).catch(() => {})
+      } else {
+        audioBuffer = await loadSample(pad, layer)
+      }
+    }
 
     if (padId === 'closedHat') {
       chokeOpenHat()
@@ -181,7 +231,7 @@ export function createDrumKitAudioEngine({ initialVolume = 0.85 } = {}) {
     return {
       padId,
       velocity: safeVelocity,
-      layer
+      layer: playedLayer
     }
   }
 
@@ -230,25 +280,31 @@ export function createDrumKitAudioEngine({ initialVolume = 0.85 } = {}) {
     }
   }
 
-  async function preloadPad(padId) {
+  async function preloadPad(padId, layer) {
     const pad = padLookup.get(padId)
 
     if (!pad) {
       throw new Error(`Unknown drum pad: ${padId}`)
     }
 
-    await resume()
+    // Only a context is needed (for decodeAudioData, which works while
+    // suspended). Deliberately do not await resume(): callers use this
+    // for hover/focus intent signals, and resume() can stall until a
+    // user gesture. play() still resumes the context before sounding.
+    getContext()
 
-    return Promise.all(
-      Object.keys(VELOCITY_LEVELS).map(layer => loadSample(pad, layer))
-    )
+    const layers =
+      layer && VELOCITY_LEVELS[layer] ? [layer] : Object.keys(VELOCITY_LEVELS)
+
+    return Promise.all(layers.map(name => loadSample(pad, name)))
   }
 
   async function preloadAll() {
     if (disposed) return
 
-    // Warm the sample cache up front (in the background) so the first tap of
-    // every pad plays instantly instead of fetching + decoding on the tap.
+    // Explicit warm-up only (e.g. before a lesson demo sequence). Pages
+    // no longer call this on mount: samples load lazily via play() and
+    // preloadPad(), so opening a drum page downloads nothing.
     const layers = Object.keys(VELOCITY_LEVELS)
     const jobs = []
 
