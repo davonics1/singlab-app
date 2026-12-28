@@ -511,7 +511,6 @@ export default function AuthPage({ onBack, initialMode = 'login' }) {
                 onClick={() => handleSocialSignIn('apple')}
                 disabled={submitting}
               >
-                <span className="auth-provider-mark" aria-hidden="true">●</span>
                 Apple
               </button>
               <button
