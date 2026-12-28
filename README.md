@@ -1,16 +1,47 @@
-# React + Vite
+# SingLab
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+SingLab is a browser-based music learning app: find your key by singing,
+explore chords and scales, train your ear, record yourself, and keep your
+recordings and practice history in your account.
 
-Currently, two official plugins are available:
+## Tech stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 + Vite 8 (plain JavaScript, no TypeScript)
+- Supabase (Postgres + Auth + Edge Functions) for accounts and syncing
+- Cloudflare R2 (via presigned URLs from the `my-music` Edge Function)
+  for recording/file storage
+- Deployed on Vercel (`vercel.json` holds cache/security headers)
 
-## React Compiler
+## Getting started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+cp .env.example .env   # then set your Supabase URL and anon key
+npm run dev
+```
 
-## Expanding the Oxlint configuration
+Required environment variables (the app fails fast with a clear message
+when they are missing):
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+## Scripts
+
+| Script            | Description                                      |
+| ----------------- | ------------------------------------------------ |
+| `npm run dev`     | Start the Vite dev server                        |
+| `npm run build`   | Production build to `dist/`                      |
+| `npm run preview` | Serve the production build locally               |
+| `npm run lint`    | Lint with oxlint                                 |
+| `npm test`        | Unit tests (Node test runner)                    |
+| `npm run test:e2e`| Playwright browser smoke tests (signed-out)      |
+
+## Layout
+
+- `src/` — the React app (routes live in `src/routing/routeRegistry.js`,
+  pages are lazy-loaded from `src/features/PageContent.jsx`)
+- `supabase/` — migrations, the `my-music` Edge Function, and the RLS
+  isolation tests in `supabase/tests/`
+- `e2e/` — Playwright smoke tests
+- `public/sounds/` — drum samples (loaded lazily per pad/layer)
