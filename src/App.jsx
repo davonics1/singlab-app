@@ -11,6 +11,7 @@ import { setInstrumentOutputVolume } from './audio/audioEngine'
 import useKeyFinder from './features/key-finder/useKeyFinder'
 import useRecordingStudio from './features/recording/useRecordingStudio'
 import PageContent from './features/PageContent'
+import ErrorBoundary from './ErrorBoundary.jsx'
 import {
   DEFAULT_PAGE,
   ROUTE_GROUPS,
@@ -453,7 +454,9 @@ function App() {
           </header>
 
           <main className="sl-public-main">
-            <PageContent {...pageContentProps} />
+            <ErrorBoundary key={`${activePage}-${activeView}`}>
+              <PageContent {...pageContentProps} />
+            </ErrorBoundary>
           </main>
 
           <footer className="sl-public-footer">
@@ -535,7 +538,9 @@ function App() {
             </header>
 
             <main className="sl-workspace-main">
-              <PageContent {...pageContentProps} />
+              <ErrorBoundary key={`${activePage}-${activeView}`}>
+                <PageContent {...pageContentProps} />
+              </ErrorBoundary>
             </main>
           </div>
 
