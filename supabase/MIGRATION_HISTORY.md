@@ -174,3 +174,20 @@ BEGIN
 END;
 $function$
 ```
+
+## Pending (prepared, tested, NOT applied)
+
+### `20261228130000_optimize_rls_policies_auth_uid` — pending
+
+The six `auth_uid` advisor warnings (one per ownership policy on
+`public.learning_activity` and `public.saved_music_items`) are
+addressed by rewriting each policy expression as
+`((select auth.uid()) = user_id)` via `ALTER POLICY`. The migration
+was tested on 2026-12-26 inside a rolled-back transaction against
+the live project (policy rewrite confirmed in `pg_policies`; owner
+and other-user RLS behaviour verified under the `authenticated`
+role; production verified untouched afterwards). It supersedes
+`supabase/proposals/20261228124623_optimize_rls_policies_auth_uid.sql`,
+which has been removed to avoid divergent copies. Apply with
+`supabase db push` when ready; roll back by re-running the same
+ALTERs with plain `(auth.uid() = user_id)`.
