@@ -284,3 +284,9 @@
   margin: 0;
   text-align: center;
 }
+
+.mm-load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: calc(18px * var(--preference-spacing, 1));
+}

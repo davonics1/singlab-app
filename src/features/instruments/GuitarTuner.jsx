@@ -6,6 +6,7 @@ import {
   getMicrophoneErrorMessage,
   readPreferences
 } from '../../settings/preferences'
+import { NOTE_NAMES } from './instrumentData'
 import './GuitarTuner.css'
 
 const GUITAR_STRINGS = [
@@ -16,8 +17,6 @@ const GUITAR_STRINGS = [
   { name: 'B', octave: 3, frequency: 246.9417, label: 'B' },
   { name: 'E', octave: 4, frequency: 329.6276, label: 'High E' }
 ]
-
-const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 
 function frequencyToNote(frequency) {
   const midi = Math.round(69 + 12 * Math.log2(frequency / 440))

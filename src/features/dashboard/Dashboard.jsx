@@ -67,6 +67,11 @@ function getActivityDescription(activity) {
 
 export default function Dashboard({ user, navigateTo }) {
   const [activities, setActivities] = useState([])
+  const [completedLessonIds, setCompletedLessonIds] = useState([])
+  const [totals, setTotals] = useState({
+    practiceAttempts: 0,
+    correctAnswers: 0
+  })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -76,6 +81,8 @@ export default function Dashboard({ user, navigateTo }) {
     async function loadLearningActivity() {
       if (!user?.id) {
         setActivities([])
+        setCompletedLessonIds([])
+        setTotals({ practiceAttempts: 0, correctAnswers: 0 })
         setLoading(false)
         return
       }
@@ -83,22 +90,64 @@ export default function Dashboard({ user, navigateTo }) {
       setLoading(true)
       setError('')
 
-      const { data, error: queryError } = await supabase
-        .from('learning_activity')
-        .select(
-          'id, activity_type, source, item_id, title, metadata, created_at'
-        )
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(500)
+      // Exact statistics must not be derived from a capped page of
+      // recent rows (the previous 500-row limit silently undercounted
+      // long-time users). Totals come from count queries; completed
+      // lesson ids are bounded by the curriculum (and the unique
+      // lesson index), so fetching them all stays small. The rows
+      // fetch only needs the latest few for the activity list.
+      const [recentResult, lessonsResult, attemptsResult, correctResult] =
+        await Promise.all([
+          supabase
+            .from('learning_activity')
+            .select(
+              'id, activity_type, source, item_id, title, metadata, created_at'
+            )
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false })
+            .limit(6),
+          supabase
+            .from('learning_activity')
+            .select('item_id')
+            .eq('user_id', user.id)
+            .eq('activity_type', 'lesson_completed'),
+          supabase
+            .from('learning_activity')
+            .select('id', { count: 'exact', head: true })
+            .eq('user_id', user.id)
+            .eq('activity_type', 'practice_answered'),
+          supabase
+            .from('learning_activity')
+            .select('id', { count: 'exact', head: true })
+            .eq('user_id', user.id)
+            .eq('activity_type', 'practice_answered')
+            .eq('metadata->>is_correct', 'true')
+        ])
 
       if (!isActive) return
+
+      const queryError =
+        recentResult.error ||
+        lessonsResult.error ||
+        attemptsResult.error ||
+        correctResult.error
 
       if (queryError) {
         setError('We could not load your learning history. Please try again.')
         setActivities([])
+        setCompletedLessonIds([])
+        setTotals({ practiceAttempts: 0, correctAnswers: 0 })
       } else {
-        setActivities(data || [])
+        setActivities(recentResult.data || [])
+        setCompletedLessonIds(
+          getCompletedLessonIds(
+            (lessonsResult.data || []).map(row => row.item_id)
+          )
+        )
+        setTotals({
+          practiceAttempts: attemptsResult.count || 0,
+          correctAnswers: correctResult.count || 0
+        })
       }
 
       setLoading(false)
@@ -112,33 +161,20 @@ export default function Dashboard({ user, navigateTo }) {
   }, [user?.id])
 
   const stats = useMemo(() => {
-    const completedLessonIds = getCompletedLessonIds(
-      activities
-        .filter(activity => activity.activity_type === 'lesson_completed')
-        .map(activity => activity.item_id)
-    )
-    const completedLessons = completedLessonIds.length
-
-    const practiceAttempts = activities.filter(
-      activity => activity.activity_type === 'practice_answered'
-    )
-
-    const correctAnswers = practiceAttempts.filter(
-      activity => activity.metadata?.is_correct === true
-    ).length
-
-    const accuracy = practiceAttempts.length
-      ? Math.round((correctAnswers / practiceAttempts.length) * 100)
+    const practiceAttempts = totals.practiceAttempts
+    const correctAnswers = totals.correctAnswers
+    const accuracy = practiceAttempts
+      ? Math.round((correctAnswers / practiceAttempts) * 100)
       : 0
 
     return {
-      completedLessons,
+      completedLessons: completedLessonIds.length,
       completedLessonIds,
-      practiceAttempts: practiceAttempts.length,
+      practiceAttempts,
       correctAnswers,
       accuracy
     }
-  }, [activities])
+  }, [completedLessonIds, totals])
 
   const recentActivities = activities.slice(0, 6)
   const lessonProgress = Math.min(

@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node --test src/features/music-tools/chord-finder/chordDetection.test.js src/features/academy/curriculum.test.js src/settings/preferences.test.js src/features/instruments/drum-kit/drumKitAudio.test.js"
+    "test": "node --test src/features/music-tools/chord-finder/chordDetection.test.js src/features/academy/curriculum.test.js src/settings/preferences.test.js src/features/instruments/drum-kit/drumKitAudio.test.js src/audio/audioEngine.test.js src/a11yStatic.test.js",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
@@ -18,6 +19,7 @@
     "smplr": "^1.3.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",

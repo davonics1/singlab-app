@@ -27,6 +27,7 @@ export default function SettingsPage({ user, onBack, onPlaybackVolumeChange }) {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [changingPassword, setChangingPassword] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
+  const [confirmingSignOut, setConfirmingSignOut] = useState(false)
 
   const micStreamRef = useRef(null)
   const audioContextRef = useRef(null)
@@ -329,10 +330,6 @@ export default function SettingsPage({ user, onBack, onPlaybackVolumeChange }) {
   const signOutEverywhere = async () => {
     if (signingOut) return
 
-    const confirmed = window.confirm('Sign out of SingLab on all devices?')
-
-    if (!confirmed) return
-
     setSigningOut(true)
     showMessage('')
 
@@ -573,9 +570,33 @@ export default function SettingsPage({ user, onBack, onPlaybackVolumeChange }) {
             {changingPassword ? 'Updating password...' : 'Change password'}
           </button>
         </form>
-        <button type="button" onClick={signOutEverywhere} disabled={signingOut}>
-          {signingOut ? 'Signing out...' : 'Sign out of all devices'}
-        </button>
+        {confirmingSignOut ? (
+          <>
+            <p>Sign out of SingLab on all devices?</p>
+            <button
+              type="button"
+              onClick={signOutEverywhere}
+              disabled={signingOut}
+            >
+              {signingOut ? 'Signing out...' : 'Yes, sign out everywhere'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmingSignOut(false)}
+              disabled={signingOut}
+            >
+              Cancel
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmingSignOut(true)}
+            disabled={signingOut}
+          >
+            Sign out of all devices
+          </button>
+        )}
         <p>
           To request account deletion, contact SingLab support. Account deletion
           requires a secure server-side process.

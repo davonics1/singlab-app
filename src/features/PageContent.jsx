@@ -300,7 +300,9 @@ export default function PageContent({
                 )}
 
                 {showKey && keyConfidenceLabel && (
-                  <div className="key-confidence">{keyConfidenceLabel}</div>
+                  <div className="key-confidence" role="status">
+                    {keyConfidenceLabel}
+                  </div>
                 )}
 
                 {showKey && keyCandidates?.length > 1 && (
@@ -380,7 +382,10 @@ export default function PageContent({
                   <span className="eyebrow">SINGLAB</span>
                   <h3>Voice Recording</h3>
                 </div>
-                <span className={`live-dot ${recording ? 'active' : ''}`}>
+                <span
+                  className={`live-dot ${recording ? 'active' : ''}`}
+                  role="status"
+                >
                   ● {status}
                 </span>
               </div>

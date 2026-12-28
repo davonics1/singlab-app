@@ -12,6 +12,8 @@ import {
 } from './myMusicApi'
 import './MyMusic.css'
 
+const MY_MUSIC_PAGE_SIZE = 50
+
 export default function MyMusic({ user }) {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
@@ -30,6 +32,10 @@ export default function MyMusic({ user }) {
   const [uploadStatus, setUploadStatus] = useState('')
   const [uploadErrors, setUploadErrors] = useState([])
   const fileInputRef = useRef(null)
+  const uploadAbortRef = useRef(null)
+  const [totalItems, setTotalItems] = useState(null)
+  const [fetchedRows, setFetchedRows] = useState(0)
+  const [loadingMore, setLoadingMore] = useState(false)
 
   const [playingId, setPlayingId] = useState(null)
   const [playingUrl, setPlayingUrl] = useState('')
@@ -52,11 +58,42 @@ export default function MyMusic({ user }) {
     setLoading(true)
     setLoadError('')
     try {
-      setItems(await listMyMusicItems())
+      const page = await listMyMusicItems({ limit: MY_MUSIC_PAGE_SIZE })
+      setItems(page.items)
+      setTotalItems(page.total)
+      setFetchedRows(page.fetchedRows)
     } catch (error) {
       setLoadError(error.message)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleLoadMore = async () => {
+    if (loadingMore || totalItems === null || fetchedRows >= totalItems) {
+      return
+    }
+
+    setLoadingMore(true)
+    setLoadError('')
+    try {
+      const page = await listMyMusicItems({
+        limit: MY_MUSIC_PAGE_SIZE,
+        offset: fetchedRows
+      })
+      setItems(current => {
+        const known = new Set(current.map(item => item.id))
+        return [
+          ...current,
+          ...page.items.filter(item => !known.has(item.id))
+        ]
+      })
+      setTotalItems(page.total)
+      setFetchedRows(current => current + page.fetchedRows)
+    } catch (error) {
+      setLoadError(error.message)
+    } finally {
+      setLoadingMore(false)
     }
   }
 
@@ -110,10 +147,20 @@ export default function MyMusic({ user }) {
     setUploadErrors([])
     setUploadStatus('')
 
+    // One controller for the whole batch: cancelling aborts the
+    // in-flight file and stops the loop before the next file starts.
+    const controller = new AbortController()
+    uploadAbortRef.current = controller
+
     const failures = []
     let succeeded = 0
+    let cancelled = false
 
     for (let index = 0; index < selectedFiles.length; index += 1) {
+      if (controller.signal.aborted) {
+        cancelled = true
+        break
+      }
       const file = selectedFiles[index]
       setUploadStatus(
         `Uploading ${index + 1} of ${selectedFiles.length}: ${file.name}`
@@ -129,25 +176,33 @@ export default function MyMusic({ user }) {
           description: uploadDescription,
           notes: uploadNotes,
           source: 'upload',
-          onProgress: setUploadProgress
+          onProgress: setUploadProgress,
+          signal: controller.signal
         })
         succeeded += 1
       } catch (error) {
+        if (controller.signal.aborted) {
+          cancelled = true
+          break
+        }
         failures.push(`${file.name}: ${error.message}`)
       }
       setUploadProgress(0)
     }
 
+    uploadAbortRef.current = null
     setUploading(false)
     setSelectedFiles([])
     setUploadDescription('')
     setUploadNotes('')
     if (fileInputRef.current) fileInputRef.current.value = ''
-    setUploadErrors(failures)
+    setUploadErrors(cancelled ? [] : failures)
     setUploadStatus(
-      succeeded > 0
-        ? `Saved ${succeeded} file${succeeded === 1 ? '' : 's'} to My Music.`
-        : ''
+      cancelled
+        ? `Upload cancelled. ${succeeded} file${succeeded === 1 ? '' : 's'} saved before cancelling.`
+        : succeeded > 0
+          ? `Saved ${succeeded} file${succeeded === 1 ? '' : 's'} to My Music.`
+          : ''
     )
 
     if (succeeded > 0) {
@@ -318,14 +373,24 @@ export default function MyMusic({ user }) {
           </div>
         )}
 
-        <button
-          type="button"
-          className="mm-primary-button"
-          onClick={handleUpload}
-          disabled={uploading || selectedFiles.length === 0}
-        >
-          {uploading ? 'Uploading…' : 'Upload to My Music'}
-        </button>
+        {uploading ? (
+          <button
+            type="button"
+            className="mm-quiet-button"
+            onClick={() => uploadAbortRef.current?.abort()}
+          >
+            Cancel upload
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="mm-primary-button"
+            onClick={handleUpload}
+            disabled={selectedFiles.length === 0}
+          >
+            Upload to My Music
+          </button>
+        )}
       </section>
 
       <section className="mm-list-section">
@@ -568,6 +633,21 @@ export default function MyMusic({ user }) {
               </li>
             ))}
           </ul>
+        )}
+
+        {totalItems !== null && fetchedRows < totalItems && (
+          <div className="mm-load-more">
+            <button
+              type="button"
+              className="mm-quiet-button"
+              onClick={handleLoadMore}
+              disabled={loadingMore}
+            >
+              {loadingMore
+                ? 'Loading more…'
+                : `Load more (${items.length} of ${totalItems})`}
+            </button>
+          </div>
         )}
       </section>
     </div>
