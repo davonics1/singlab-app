@@ -55,8 +55,8 @@ class ErrorBoundary extends Component {
           </h1>
           <p className="error-boundary-text">
             SingLab hit an unexpected problem showing this screen. Try
-            again, or reload the app — your account and library are stored
-            safely.
+            again, or reload the app. Any changes that were not saved
+            before the error may need to be repeated.
           </p>
           <div className="error-boundary-actions">
             <button
