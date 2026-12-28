@@ -184,22 +184,52 @@ function probeDurationSeconds(blob, kind) {
   })
 }
 
-function uploadBlobWithProgress(url, blob, mimeType, onProgress) {
+// How long an upload may go without any progress before it is given
+// up as stalled. A total-duration timeout would kill legitimate large
+// uploads on slow connections (the presigned URL itself lives 15
+// minutes), so progress activity is what keeps an upload alive.
+const UPLOAD_STALL_TIMEOUT_MS = 60_000
+
+function uploadBlobWithProgress(url, blob, mimeType, onProgress, signal) {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new Error('Upload was cancelled.'))
+      return
+    }
+
     const xhr = new XMLHttpRequest()
+    let settled = false
+    let timedOut = false
+    let lastProgressAt = Date.now()
+    let stallTimer = null
+
+    const finish = (settle, value) => {
+      if (settled) return
+      settled = true
+      if (stallTimer) window.clearInterval(stallTimer)
+      signal?.removeEventListener?.('abort', handleAbort)
+      settle(value)
+    }
+
+    const handleAbort = () => {
+      xhr.abort()
+    }
+
     xhr.open('PUT', url)
     xhr.setRequestHeader('Content-Type', mimeType)
 
     xhr.upload.onprogress = event => {
+      lastProgressAt = Date.now()
       if (event.lengthComputable) {
         onProgress?.(Math.round((event.loaded / event.total) * 100))
       }
     }
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
-        resolve()
+        finish(resolve)
       } else {
-        reject(
+        finish(
+          reject,
           new Error(
             `Upload to storage failed (${xhr.status}). Please try again.`
           )
@@ -207,8 +237,26 @@ function uploadBlobWithProgress(url, blob, mimeType, onProgress) {
       }
     }
     xhr.onerror = () =>
-      reject(new Error('Upload failed. Check your connection and try again.'))
-    xhr.onabort = () => reject(new Error('Upload was cancelled.'))
+      finish(reject, new Error('Upload failed. Check your connection and try again.'))
+    xhr.onabort = () =>
+      finish(
+        reject,
+        new Error(
+          timedOut
+            ? 'Upload timed out. Check your connection and try again.'
+            : 'Upload was cancelled.'
+        )
+      )
+
+    signal?.addEventListener?.('abort', handleAbort, { once: true })
+
+    stallTimer = window.setInterval(() => {
+      if (Date.now() - lastProgressAt > UPLOAD_STALL_TIMEOUT_MS) {
+        timedOut = true
+        xhr.abort()
+      }
+    }, 5000)
+
     xhr.send(blob)
   })
 }
@@ -243,11 +291,12 @@ function describeSupabaseError(error) {
   )
 }
 
-export async function listMyMusicItems() {
-  const { data, error } = await supabase
+export async function listMyMusicItems({ limit = 50, offset = 0 } = {}) {
+  const { data, error, count } = await supabase
     .from('saved_music_items')
-    .select('*')
+    .select('*', { count: 'exact' })
     .order('created_at', { ascending: false })
+    .range(offset, offset + limit - 1)
 
   if (error) {
     throw new Error(
@@ -255,7 +304,16 @@ export async function listMyMusicItems() {
     )
   }
 
-  return (data || []).filter(row => row.data?.r2Key).map(normalizeItem)
+  const rows = data || []
+
+  return {
+    items: rows.filter(row => row.data?.r2Key).map(normalizeItem),
+    // Total library rows (including any legacy rows without media,
+    // which the filter above hides) and how many raw rows this page
+    // covered, so callers can page by offset until fetchedRows >= total.
+    total: count ?? rows.length,
+    fetchedRows: rows.length
+  }
 }
 
 export async function uploadToMyMusic({
@@ -270,7 +328,8 @@ export async function uploadToMyMusic({
   notes = '',
   source = 'upload',
   durationSeconds,
-  onProgress
+  onProgress,
+  signal
 }) {
   const resolvedMime = resolveMimeType({ mimeType, fileName })
   const resolvedKind =
@@ -302,7 +361,8 @@ export async function uploadToMyMusic({
     uploadUrl,
     blob,
     signedMimeType || resolvedMime,
-    onProgress
+    onProgress,
+    signal
   )
 
   const finalTitle =

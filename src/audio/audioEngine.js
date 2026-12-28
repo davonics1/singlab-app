@@ -59,7 +59,13 @@ function getAudioContext() {
   }
 
   if (sharedAudioContext.state === 'suspended') {
-    sharedAudioContext.resume()
+    // resume() needs a user gesture and returns a promise that can
+    // reject (autoplay policy, interrupted context). Never leave it
+    // floating unhandled: subsequent note calls retry the resume.
+    const resumePromise = sharedAudioContext.resume()
+    if (resumePromise?.catch) {
+      resumePromise.catch(() => {})
+    }
   }
 
   return sharedAudioContext
