@@ -548,7 +548,16 @@ export default function Academy({ user, onSignIn }) {
   }, [user?.id])
 
   async function completeLesson(lesson) {
-    if (!user?.id || savingLesson || completed.includes(lesson.id)) return
+    if (savingLesson || completed.includes(lesson.id)) return
+
+    // Guests complete lessons for this session only — local state,
+    // with no account record created. Signed-in users persist below.
+    if (!user?.id) {
+      setCompleted(current =>
+        current.includes(lesson.id) ? current : [...current, lesson.id]
+      )
+      return
+    }
 
     setSavingLesson(true)
     setProgressError('')
