@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import MyMusicAudioPicker from '../../my-music/MyMusicAudioPicker'
 import { downloadMyMusicAudio } from '../../my-music/myMusicApi'
 import { decodeAudioBlobToMonoSamples } from '../../key-finder/useKeyFinder'
+import { analysisFileSizeError } from '../../audioGuards'
 import { detectChords } from './chordDetection'
 import { playChordNotes } from '../../../audio/audioEngine'
 import {
@@ -160,6 +161,12 @@ export default function ChordFinder({ user, onSignIn }) {
       setError(
         'That file does not look like an audio recording. Choose an MP3, WAV, M4A, OGG, FLAC or Web Audio file.'
       )
+      return
+    }
+
+    const sizeError = analysisFileSizeError(file)
+    if (sizeError) {
+      setError(sizeError)
       return
     }
 
