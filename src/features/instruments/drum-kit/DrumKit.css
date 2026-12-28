@@ -100,7 +100,7 @@
   align-items: center;
   gap: calc(9px * var(--preference-spacing, 1));
   color: var(--muted);
-  font-size: 0.5rem;
+  font-size: 0.6875rem;
 }
 
 .drum-kit input[type="range"] {
@@ -193,7 +193,7 @@
 
 .drum-pad__volume label {
   margin-bottom: calc(6px * var(--preference-spacing, 1));
-  font-size: 0.5rem;
+  font-size: 0.6875rem;
 }
 
 .drum-kit__footer {
