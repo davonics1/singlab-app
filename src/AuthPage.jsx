@@ -193,6 +193,74 @@ export default function AuthPage({ onBack, initialMode = 'login' }) {
     }
   }
 
+  const handleSocialSignIn = async provider => {
+    setSubmitting(true)
+    clearMessage()
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: `${window.location.origin}/#account`
+        }
+      })
+
+      if (error) throw error
+    } catch (error) {
+      const providerName = provider.charAt(0).toUpperCase() + provider.slice(1)
+      const details = error.message || 'Please try again.'
+      showMessage(
+        /provider.*(not enabled|disabled)|unsupported provider/i.test(details)
+          ? `${providerName} sign-in is not enabled in Supabase yet. Please configure this provider to activate it.`
+          : details,
+        'error'
+      )
+      setSubmitting(false)
+    }
+  }
+
+  const handleMagicLink = async () => {
+    clearMessage()
+
+    if (!email.trim()) {
+      showMessage('Enter your email address first.', 'error')
+      return
+    }
+
+    if (mode === 'signup' && !name.trim()) {
+      showMessage('Enter your name to create an account.', 'error')
+      return
+    }
+
+    setSubmitting(true)
+
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.trim(),
+        options: {
+          emailRedirectTo: `${window.location.origin}/#account`,
+          shouldCreateUser: mode === 'signup',
+          ...(mode === 'signup'
+            ? { data: { full_name: name.trim() } }
+            : {})
+        }
+      })
+
+      if (error) throw error
+
+      showMessage(
+        'Check your inbox for a secure sign-in link. It can only be used once.'
+      )
+    } catch (error) {
+      showMessage(
+        error.message || 'We could not send the sign-in link. Please try again.',
+        'error'
+      )
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   const handleLogout = async () => {
     setSubmitting(true)
     clearMessage()
@@ -422,6 +490,51 @@ export default function AuthPage({ onBack, initialMode = 'login' }) {
                     : 'Update Password'}
           </button>
         </form>
+
+        {(mode === 'login' || mode === 'signup') && (
+          <div className="auth-alternatives">
+            <div className="auth-divider"><span>OR CONTINUE WITH</span></div>
+
+            <div className="auth-social-buttons">
+              <button
+                type="button"
+                className="auth-social-button"
+                onClick={() => handleSocialSignIn('google')}
+                disabled={submitting}
+              >
+                <span className="auth-provider-mark auth-google-mark" aria-hidden="true">G</span>
+                Google
+              </button>
+              <button
+                type="button"
+                className="auth-social-button"
+                onClick={() => handleSocialSignIn('apple')}
+                disabled={submitting}
+              >
+                <span className="auth-provider-mark" aria-hidden="true">●</span>
+                Apple
+              </button>
+              <button
+                type="button"
+                className="auth-social-button"
+                onClick={() => handleSocialSignIn('facebook')}
+                disabled={submitting}
+              >
+                <span className="auth-provider-mark auth-facebook-mark" aria-hidden="true">f</span>
+                Facebook
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="auth-magic-link"
+              onClick={handleMagicLink}
+              disabled={submitting}
+            >
+              {submitting ? 'Please wait...' : 'Email me a sign-in link'}
+            </button>
+          </div>
+        )}
 
         {mode === 'login' && (
           <>
