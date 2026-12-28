@@ -24,8 +24,9 @@ export default function DrumKit() {
     engineRef.current = engine
     setReady(true)
 
-    // Warm the sample cache in the background so the first pad tap is instant.
-    engine.preloadAll().catch(() => {})
+    // Samples load lazily: on first strike of a pad, or earlier when a
+    // pad is hovered/focused (see warmPad). Opening this page downloads
+    // no audio (previously every pad/layer was fetched up front).
 
     return () => {
       engine.dispose()
@@ -55,6 +56,13 @@ export default function DrumKit() {
     } catch (error) {
       console.error(`Could not play ${padId}:`, error)
     }
+  }, [])
+
+  // Intent warming: hovering or focusing a pad starts loading the
+  // velocity layer its strikes use ('hard' — see strikePad calls), so
+  // the first tap usually plays instantly without a bulk preload.
+  const warmPad = useCallback(padId => {
+    engineRef.current?.preloadPad(padId, 'hard').catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -162,6 +170,8 @@ export default function DrumKit() {
                   type="button"
                   className="drum-pad__button"
                   onPointerDown={() => strikePad(pad.id, 0.9)}
+                  onPointerEnter={() => warmPad(pad.id)}
+                  onFocus={() => warmPad(pad.id)}
                   aria-label={`Play ${pad.name}, keyboard shortcut ${pad.key}`}
                 >
                   <span className="drum-pad__number">

@@ -87,7 +87,9 @@ export default function DrumMachine({ user, navigateTo }) {
     })
     engineRef.current = engine
     setReady(true)
-    engine.preloadAll().catch(() => {})
+
+    // Built-in samples load lazily (first strike, or hover/focus intent
+    // via warmBuiltInPad) instead of fetching every pad/layer on mount.
 
     return () => {
       engine.dispose()
@@ -178,6 +180,13 @@ export default function DrumMachine({ user, navigateTo }) {
     },
     [flashPad]
   )
+
+  // Intent warming for built-in pads (My Music sample pads are
+  // unaffected): start loading the 'hard' layer their strikes use when
+  // a pad is hovered or focused, instead of preloading everything.
+  const warmBuiltInPad = useCallback(padId => {
+    engineRef.current?.preloadPad(padId, 'hard').catch(() => {})
+  }, [])
 
   const ensureSampleEntry = useCallback(async (padIndex, assignment, force = false) => {
     const cached = sampleCacheRef.current.get(padIndex)
@@ -483,6 +492,8 @@ export default function DrumMachine({ user, navigateTo }) {
                   type="button"
                   className="drum-pad__button"
                   onPointerDown={() => strikeBuiltIn(pad.id, 0.9)}
+                  onPointerEnter={() => warmBuiltInPad(pad.id)}
+                  onFocus={() => warmBuiltInPad(pad.id)}
                   aria-label={`Play ${pad.name}, keyboard shortcut ${pad.key}`}
                 >
                   <span className="drum-pad__number">

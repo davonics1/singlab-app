@@ -115,9 +115,9 @@ function LessonView({
 
   function ensureDrumEngine() {
     if (!drumEngineRef.current) {
-      const engine = createDrumKitAudioEngine()
-      drumEngineRef.current = engine
-      engine.preloadAll().catch(() => {})
+      // Samples load lazily via engine.play(); pattern demos explicitly
+      // preload only their own pads in playDemo() before scheduling.
+      drumEngineRef.current = createDrumKitAudioEngine()
     }
     return drumEngineRef.current
   }
