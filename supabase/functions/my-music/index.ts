@@ -283,9 +283,9 @@ function getR2Config() {
   }
 }
 
-const allowedOrigins = parseAllowedOrigins(
-  Deno.env.get('MY_MUSIC_ALLOWED_ORIGINS')
-)
+const configuredOrigins = parseAllowedOrigins(Deno.env.get('MY_MUSIC_ALLOWED_ORIGINS'))
+// Always retain the canonical production origin even when the optional allowlist secret is absent.
+const allowedOrigins = [...new Set([...configuredOrigins, 'https://singlab-app.vercel.app'])]
 
 // Per-isolate rate limits (best-effort abuse blunting; see helpers.js):
 // a general per-user bucket plus a stricter one for minting upload URLs.
