@@ -23,11 +23,32 @@ export default function AuthPage({ onBack, initialMode = 'login' }) {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
-  const [message, setMessage] = useState('')
-  const [messageType, setMessageType] = useState('success')
+  // OAuth/magic-link provider errors arrive via App.jsx (which lands
+  // the user here after a redirect return). Pick the message up during
+  // the initial render; the mount effect below clears the hand-off key
+  // so it is only ever shown once.
+  const peekStoredAuthError = () => {
+    try {
+      return window.sessionStorage.getItem('singlab-auth-error')
+    } catch {
+      return null
+    }
+  }
+
+  const [message, setMessage] = useState(() => peekStoredAuthError() || '')
+  const [messageType, setMessageType] = useState(() =>
+    peekStoredAuthError() ? 'error' : 'success'
+  )
 
   useEffect(() => {
     let mounted = true
+
+    // Clear the hand-off key consumed by the state initializers above.
+    try {
+      window.sessionStorage.removeItem('singlab-auth-error')
+    } catch {
+      // Storage unavailable — nothing to clear.
+    }
 
     const loadSession = async () => {
       const { data, error } = await supabase.auth.getSession()
@@ -124,7 +145,7 @@ export default function AuthPage({ onBack, initialMode = 'login' }) {
             data: {
               full_name: name.trim()
             },
-            emailRedirectTo: `${window.location.origin}/#account`
+            emailRedirectTo: `${window.location.origin}/`
           }
         })
 
@@ -156,7 +177,7 @@ export default function AuthPage({ onBack, initialMode = 'login' }) {
         const { error } = await supabase.auth.resetPasswordForEmail(
           email.trim(),
           {
-            redirectTo: `${window.location.origin}/?auth=reset#account`
+            redirectTo: `${window.location.origin}/?auth=reset`
           }
         )
 
@@ -201,7 +222,7 @@ export default function AuthPage({ onBack, initialMode = 'login' }) {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${window.location.origin}/#account`
+          redirectTo: `${window.location.origin}/`
         }
       })
 
@@ -238,7 +259,7 @@ export default function AuthPage({ onBack, initialMode = 'login' }) {
       const { error } = await supabase.auth.signInWithOtp({
         email: email.trim(),
         options: {
-          emailRedirectTo: `${window.location.origin}/#account`,
+          emailRedirectTo: `${window.location.origin}/`,
           shouldCreateUser: mode === 'signup',
           ...(mode === 'signup'
             ? { data: { full_name: name.trim() } }

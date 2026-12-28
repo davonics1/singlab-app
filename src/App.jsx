@@ -5,8 +5,9 @@ import {
   applyPreferencesToDocument,
   readPreferences
 } from './settings/preferences'
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
+import { parseOAuthReturnParams } from './authOAuthReturn'
 import { setInstrumentOutputVolume } from './audio/audioEngine'
 import useKeyFinder from './features/key-finder/useKeyFinder'
 import useRecordingStudio from './features/recording/useRecordingStudio'
@@ -50,6 +51,13 @@ function App() {
 
   const [authUser, setAuthUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(true)
+
+  // Captured on first render, while any OAuth-return tokens are still
+  // in the URL (supabase-js clears them once the session is restored).
+  const oauthReturnRef = useRef(undefined)
+  if (oauthReturnRef.current === undefined) {
+    oauthReturnRef.current = parseOAuthReturnParams(window.location.hash)
+  }
 
   const {
     recording,
@@ -146,34 +154,42 @@ function App() {
 
   useEffect(() => {
     let mounted = true
+    let initialSessionResolved = false
 
-    const loadUser = async () => {
-      const { data, error } = await supabase.auth.getSession()
-
-      if (!mounted) return
-
-      if (error) console.error(error)
-
-      setAuthUser(data?.session?.user ?? null)
-      setAuthLoading(false)
-    }
-
-    loadUser()
-
+    // Subscribe first so no auth event (including the INITIAL_SESSION /
+    // SIGNED_IN that follows an OAuth redirect return) can be missed.
     const {
       data: { subscription }
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!mounted) return
 
+      initialSessionResolved = true
       setAuthUser(session?.user ?? null)
       setAuthLoading(false)
     })
+
+    // Fallback in case no auth event fires. If the event handler above
+    // resolved first, its result stands — a stale storage read must
+    // never overwrite a just-restored OAuth session with null.
+    supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (!mounted || initialSessionResolved) return
+
+        if (error) console.error(error)
+
+        setAuthUser(data?.session?.user ?? null)
+        setAuthLoading(false)
+      })
+      .catch(() => {})
 
     return () => {
       mounted = false
       subscription.unsubscribe()
     }
   }, [])
+
+
 
   // Accepts a canonical route id, a `route/view` pair, a legacy alias
   // (e.g. 'drum-machine'), or a route id plus an explicit view.
@@ -204,6 +220,37 @@ function App() {
     setMobileNavOpen(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+
+  const navigateToRef = useRef(null)
+  useEffect(() => {
+    navigateToRef.current = navigateTo
+  })
+
+  // After an OAuth / magic-link / recovery return, land on the account
+  // page rather than wherever the token hash left the router (the
+  // default page). Navigating also scrubs the tokens from the address
+  // bar. Provider errors are handed to AuthPage via sessionStorage.
+  useEffect(() => {
+    if (authLoading) return
+
+    const oauthReturn = oauthReturnRef.current
+    if (!oauthReturn?.hasOAuthReturn) return
+
+    oauthReturnRef.current = null
+
+    if (oauthReturn.errorDescription) {
+      try {
+        window.sessionStorage.setItem(
+          'singlab-auth-error',
+          oauthReturn.errorDescription
+        )
+      } catch {
+        // Storage unavailable — landing on the account page still applies.
+      }
+    }
+
+    navigateToRef.current?.('account')
+  }, [authLoading, authUser])
 
   const navigateToAuth = mode => {
     setAuthMode(mode)
