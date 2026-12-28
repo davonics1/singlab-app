@@ -1,4 +1,5 @@
 import { Component } from 'react'
+import { captureError } from './monitoring'
 import './ErrorBoundary.css'
 
 /**
@@ -22,6 +23,7 @@ class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     console.error('SingLab encountered an unexpected error:', error, info)
+    captureError(error, { componentStack: info?.componentStack })
   }
 
   handleRetry = () => {
