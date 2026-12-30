@@ -126,15 +126,17 @@ test('entering Music Minister Training from an Advanced filter resets the level 
   // Select Advanced first: the Beginner sample lesson is filtered out.
   await page.getByRole('button', { name: 'Advanced', exact: true }).click()
   await expect(
-    page.getByRole('heading', { name: 'What is music ministry?' })
+    page.getByRole('heading', { name: 'What is music ministry?', level: 3 })
   ).toHaveCount(0)
 
   // Entering the path resets the level filter, so the sample lesson
   // and all five unpublished courses become visible again.
   await page.getByRole('button', { name: /Enter this path/ }).click()
 
+  // Level-3 heading scopes to the lesson card (the "Continue your
+  // path" heading for the same lesson is an h2 and also matches).
   await expect(
-    page.getByRole('heading', { name: 'What is music ministry?' })
+    page.getByRole('heading', { name: 'What is music ministry?', level: 3 })
   ).toBeVisible()
   for (const course of COURSES) {
     await expect(page.getByRole('heading', { name: course })).toBeVisible()
