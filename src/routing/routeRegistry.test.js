@@ -10,50 +10,62 @@ import {
   parseRouteTarget
 } from './routeRegistry.js'
 
-// Unified Instruments workspace regressions: one canonical route
-// with instrument views, and every pre-workspace instrument hash
-// preserved as an alias so old links keep landing on the right
-// instrument (and the right Drums view).
-
-test('instruments is a single sidebar destination with instrument views', () => {
-  const nav = getNavRoutes('instruments')
+test('the sidebar has four focused workspaces and a standalone personal library', () => {
   assert.deepEqual(
-    nav.map(route => route.id),
-    ['instruments']
+    getNavRoutes('workspaces').map(route => route.id),
+    ['instruments', 'music-tools', 'learn', 'studio']
   )
-  assert.equal(VALID_PAGE_IDS.has('instruments'), true)
-  // Standalone instrument pages no longer exist as canonical routes.
-  for (const oldId of ['piano', 'guitar', 'bass', 'drums']) {
-    assert.equal(VALID_PAGE_IDS.has(oldId), false, `${oldId} should not be canonical`)
-  }
+  assert.deepEqual(getNavRoutes('personal').map(route => route.id), ['my-music'])
+  assert.deepEqual(getNavRoutes('bottom').map(route => route.id), ['settings'])
+  assert.deepEqual(
+    getNavRoutes('workspaces').map(route => route.title),
+    ['Instruments', 'Music Tools', 'Learn', 'Studio']
+  )
+})
 
+test('Instruments keeps all instrument views in one destination', () => {
   assert.deepEqual(
     getRouteViews('instruments').map(view => view.id),
     ['piano', 'guitar', 'bass', 'drums-kit', 'drums-machine', 'ukulele', 'violin']
   )
   assert.equal(parseRouteTarget('instruments')?.viewId, 'piano')
+  for (const oldId of ['piano', 'guitar', 'bass', 'drums']) {
+    assert.equal(VALID_PAGE_IDS.has(oldId), false)
+  }
 })
 
-test('canonical instruments hashes resolve to their views', () => {
-  assert.deepEqual(getRouteFromHash('#instruments'), {
-    routeId: 'instruments',
-    viewId: 'piano'
-  })
-  assert.deepEqual(getRouteFromHash('#instruments/guitar'), {
-    routeId: 'instruments',
-    viewId: 'guitar'
-  })
-  assert.deepEqual(getRouteFromHash('#instruments/drums-machine'), {
-    routeId: 'instruments',
-    viewId: 'drums-machine'
-  })
-  assert.deepEqual(getRouteFromHash('#instruments/violin'), {
-    routeId: 'instruments',
-    viewId: 'violin'
-  })
+test('Music Tools contains every current lookup and theory tool', () => {
+  assert.deepEqual(
+    getRouteViews('music-tools').map(view => view.id),
+    ['chord-finder', 'scales', 'intervals', 'circle', 'chord-progression', 'reference']
+  )
+  assert.equal(parseRouteTarget('music-tools')?.viewId, 'chord-finder')
 })
 
-test('legacy instrument hashes still resolve into the workspace', () => {
+test('Learn combines Academy, ear training, rhythm and progress', () => {
+  assert.deepEqual(
+    getRouteViews('learn').map(view => view.id),
+    ['academy', 'exercises', 'rhythm', 'my-learning']
+  )
+})
+
+test('Studio combines recording and Find Your Key', () => {
+  assert.deepEqual(
+    getRouteViews('studio').map(view => view.id),
+    ['record', 'find-key']
+  )
+  assert.deepEqual(getRouteFromHash('#studio'), {
+    routeId: 'studio',
+    viewId: 'record'
+  })
+  assert.deepEqual(getRouteFromHash('#studio/find-key'), {
+    routeId: 'studio',
+    viewId: 'find-key'
+  })
+  assert.equal(getBreadcrumbTitle('studio', 'find-key'), 'Studio · Find Your Key')
+})
+
+test('legacy instrument hashes still resolve into the Instruments workspace', () => {
   const cases = [
     ['#piano', 'piano'],
     ['#guitar', 'guitar'],
@@ -67,26 +79,42 @@ test('legacy instrument hashes still resolve into the workspace', () => {
     ['#drum-machine', 'drums-machine'],
     ['#instruments/drums', 'drums-kit']
   ]
-
   for (const [hash, viewId] of cases) {
-    assert.deepEqual(
-      getRouteFromHash(hash),
-      { routeId: 'instruments', viewId },
-      `${hash} should resolve to instruments/${viewId}`
-    )
+    assert.deepEqual(getRouteFromHash(hash), {
+      routeId: 'instruments',
+      viewId
+    }, hash)
   }
 })
 
-test('breadcrumb and homepage entries point at the unified workspace', () => {
-  assert.equal(
-    getBreadcrumbTitle('instruments', 'drums-machine'),
-    'Instruments · Drums · Drum Machine'
-  )
-  assert.equal(getBreadcrumbTitle('instruments', 'piano'), 'Instruments · Piano')
+test('all previous standalone routes redirect to their new workspace tabs', () => {
+  const cases = [
+    ['#find-key', 'studio', 'find-key'],
+    ['#recording-studio', 'studio', 'record'],
+    ['#chord-finder', 'music-tools', 'chord-finder'],
+    ['#chord-progression', 'music-tools', 'chord-progression'],
+    ['#scale-finder', 'music-tools', 'scales'],
+    ['#interval-finder', 'music-tools', 'intervals'],
+    ['#circle-of-fifths', 'music-tools', 'circle'],
+    ['#reference-library', 'music-tools', 'reference'],
+    ['#note-finder', 'music-tools', 'chord-finder'],
+    ['#academy', 'learn', 'academy'],
+    ['#practice', 'learn', 'exercises'],
+    ['#practice/exercises', 'learn', 'exercises'],
+    ['#practice/rhythm', 'learn', 'rhythm'],
+    ['#rhythm-studio', 'learn', 'rhythm'],
+    ['#dashboard', 'learn', 'my-learning']
+  ]
+  for (const [hash, routeId, viewId] of cases) {
+    assert.deepEqual(getRouteFromHash(hash), { routeId, viewId }, hash)
+  }
+})
 
+test('homepage feature cards retain direct access to Studio and Instruments', () => {
   const featured = getFeaturedRoutes()
-  assert.ok(
-    featured.some(route => route.id === 'instruments'),
-    'homepage should feature the unified Instruments destination'
-  )
+  assert.deepEqual(featured.map(route => route.id), [
+    'find-key',
+    'studio',
+    'instruments'
+  ])
 })
