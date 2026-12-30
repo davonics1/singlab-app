@@ -28,7 +28,9 @@ test('guest sees the Music Minister Training path and its six courses on the Aca
   await expect(
     page.getByRole('heading', { name: 'Music Minister Training' })
   ).toBeVisible()
-  await expect(page.getByText(/Christian church worship ministry/)).toBeVisible()
+  await expect(
+    page.locator('.sl-academy-ministry-card .sl-academy-eyebrow')
+  ).toContainText('Christian church worship ministry')
 
   for (const course of COURSES) {
     await expect(
