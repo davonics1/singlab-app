@@ -74,6 +74,12 @@ test('guest can complete an Academy lesson locally, with no cloud writes', async
   })
 
   await page.goto('/#learn/academy')
+  // Enter through the Music Theory path card, then start its first lesson.
+  await page
+    .locator('.sl-academy-path-card')
+    .filter({ hasText: 'Music Theory' })
+    .getByRole('button', { name: /Start learning/ })
+    .click()
   await page.getByRole('button', { name: /Start lesson/ }).first().click()
 
   const completeButton = page.getByRole('button', {

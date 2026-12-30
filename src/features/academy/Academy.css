@@ -203,3 +203,31 @@ button.sl-academy-rhythm-cell.is-on { border-color: var(--accent); color: #11161
   .sl-academy-ministry-courses { grid-template-columns: 1fr; }
   .sl-academy-ministry-actions { align-items: flex-start; }
 }
+
+/* Three learning paths (entry cards, instrument chooser, path views) */
+.sl-academy-path-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(14px * var(--preference-spacing, 1)); margin-bottom: calc(30px * var(--preference-spacing, 1)); }
+.sl-academy-path-card { display: flex; min-height: 236px; flex-direction: column; padding: calc(20px * var(--preference-spacing, 1)); border: 1px solid var(--border); border-radius: 17px; background: var(--surface); }
+.sl-academy-path-card h3, .sl-academy-path-card h2 { margin: calc(10px * var(--preference-spacing, 1)) 0 calc(6px * var(--preference-spacing, 1)); color: var(--text); font-size: 1.125rem; letter-spacing: -.025em; }
+.sl-academy-path-card > p { margin: 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.65; }
+.sl-academy-path-meta { display: block; margin-top: calc(14px * var(--preference-spacing, 1)); color: #87948b; font-size: 0.6875rem; line-height: 1.5; }
+.sl-academy-path-card .sl-academy-progress-track { margin: calc(8px * var(--preference-spacing, 1)) 0 calc(14px * var(--preference-spacing, 1)); }
+.sl-academy-path-button { margin-top: auto; align-self: flex-start; }
+.sl-academy-instrument-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(14px * var(--preference-spacing, 1)); }
+.sl-academy-path-head { margin-bottom: calc(22px * var(--preference-spacing, 1)); }
+.sl-academy-path-head h1 { margin: calc(9px * var(--preference-spacing, 1)) 0 calc(8px * var(--preference-spacing, 1)); color: var(--text); font-size: clamp(1.6875rem, 4vw, 2.375rem); line-height: 1.15; letter-spacing: -.04em; }
+.sl-academy-path-head > p { max-width: 650px; margin: 0 0 calc(12px * var(--preference-spacing, 1)); color: var(--muted); font-size: 0.875rem; line-height: 1.7; }
+.sl-academy-instrument-switch { display: flex; flex-wrap: wrap; gap: calc(7px * var(--preference-spacing, 1)); margin-bottom: calc(18px * var(--preference-spacing, 1)); }
+.sl-academy-instrument-switch button { padding: calc(8px * var(--preference-spacing, 1)) calc(14px * var(--preference-spacing, 1)); border: 1px solid var(--border); border-radius: 30px; color: var(--muted); background: var(--surface); font: inherit; font-size: 0.75rem; font-weight: 650; cursor: pointer; transition: .18s ease; }
+.sl-academy-instrument-switch button:hover, .sl-academy-instrument-switch button.active { border-color: var(--accent); color: var(--accent-text); background: var(--accent-soft); }
+.sl-academy-next-strip { display: flex; align-items: center; justify-content: space-between; gap: calc(20px * var(--preference-spacing, 1)); margin-bottom: calc(28px * var(--preference-spacing, 1)); padding: calc(18px * var(--preference-spacing, 1)) calc(22px * var(--preference-spacing, 1)); border: 1px solid var(--border); border-radius: 16px; background: linear-gradient(115deg, #1d2822, #171f1b); }
+.sl-academy-next-strip h2 { margin: calc(6px * var(--preference-spacing, 1)) 0 calc(4px * var(--preference-spacing, 1)); color: var(--text); font-size: 1.125rem; letter-spacing: -.025em; }
+.sl-academy-next-strip p { margin: 0; color: var(--muted); font-size: 0.8125rem; }
+@media (max-width: 1100px) { .sl-academy-instrument-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .sl-academy-path-grid { grid-template-columns: 1fr; }
+  .sl-academy-next-strip { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 640px) {
+  .sl-academy-instrument-grid { grid-template-columns: 1fr; }
+  .sl-academy-path-card { min-height: 0; }
+}
