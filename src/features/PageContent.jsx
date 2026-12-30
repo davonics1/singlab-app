@@ -566,22 +566,10 @@ export default function PageContent({
         </>
       )}
 
-      {activePage === 'music-tools' && activeView === 'chord-progression' && (
-        <section className="feature-page">
-          <div className="page-heading">
-            <button className="back-link" onClick={() => navigateTo('home')}>
-              ← Home
-            </button>
-            <span className="eyebrow">SINGLAB MUSIC TOOLS</span>
-            <h1>Chord Progression Player</h1>
-          </div>
-          <ChordProgressionPlayer />
-        </section>
-      )}
-
       {activePage === 'music-tools' && (
         <>
           <WorkspaceViewTabs
+            className="sl-ws-tabs--scrollable"
             views={getRouteViews('music-tools')}
             activeView={activeView}
             onSelect={viewId => navigateTo('music-tools', viewId)}
@@ -625,6 +613,19 @@ export default function PageContent({
                 ← Home
               </button>
               <ReferenceLibrary />
+            </section>
+          )}
+
+          {activeView === 'chord-progression' && (
+            <section className="feature-page">
+              <div className="page-heading">
+                <button className="back-link" onClick={() => navigateTo('home')}>
+                  ← Home
+                </button>
+                <span className="eyebrow">SINGLAB MUSIC TOOLS</span>
+                <h1>Chord Progression Player</h1>
+              </div>
+              <ChordProgressionPlayer />
             </section>
           )}
         </>
