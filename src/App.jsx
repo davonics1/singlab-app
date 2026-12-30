@@ -202,8 +202,7 @@ function App() {
     const nextView = target.viewId
 
     if (nextPage !== activePage || nextView !== activeView) {
-      // Studio now contains both recording and key analysis. Stop active
-      // capture when switching between its tabs as well as when leaving it.
+      // Stop active capture when navigating away from recording or key analysis.
       if (keyListeningRef.current) cancelKeyFinder()
       if (recording) stopRecording()
     }
