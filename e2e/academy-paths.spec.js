@@ -178,3 +178,61 @@ test('guest progress in Music Theory shows in the path and personalises Continue
   ).toBeVisible()
   await expect(page.locator('input[type="password"]')).toHaveCount(0)
 })
+
+test('Continue learning reopens an instrument lesson in its path, and Back returns there', async ({
+  page
+}) => {
+  await page.goto('/#learn/academy')
+
+  // Start Piano, complete its first lesson (guest, session-local).
+  await pathCard(page, 'Learn an Instrument')
+    .getByRole('button', { name: /Choose an instrument/ })
+    .click()
+  await page
+    .locator('.sl-academy-path-card')
+    .filter({ hasText: 'Piano' })
+    .getByRole('button', { name: /Start lessons/ })
+    .click()
+  await page
+    .locator('.sl-academy-card')
+    .filter({ hasText: 'Find C and the keyboard landmarks' })
+    .getByRole('button', { name: /Start lesson/ })
+    .click()
+  await completeCurrentLesson(page)
+
+  // Back to the Piano path, then out to the entry cards. Continue
+  // Learning now offers the second Piano lesson.
+  await page.getByRole('button', { name: /Back to learning path/ }).click()
+  await page.getByRole('button', { name: /All learning paths/ }).click()
+  await expect(page.locator('.sl-academy-path-card')).toHaveCount(3)
+  await expect(
+    page.getByRole('heading', {
+      name: 'Read the black-key groups',
+      level: 2
+    })
+  ).toBeVisible()
+
+  // Opening via Continue Learning must restore the instrument path
+  // context, not just the lesson.
+  await page
+    .getByRole('button', { name: /Continue lesson/ })
+    .first()
+    .click()
+  await expect(
+    page.getByRole('heading', { name: 'Read the black-key groups' })
+  ).toBeVisible()
+
+  // Back returns to the Piano path view (not the entry cards).
+  await page.getByRole('button', { name: /Back to learning path/ }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Piano', exact: true })
+  ).toBeVisible()
+  await expect(
+    page.getByRole('heading', {
+      name: 'Find C and the keyboard landmarks',
+      level: 3
+    })
+  ).toBeVisible()
+  await expect(page.locator('.sl-academy-path-card')).toHaveCount(0)
+  await expect(page.locator('input[type="password"]')).toHaveCount(0)
+})

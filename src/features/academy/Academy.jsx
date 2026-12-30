@@ -722,6 +722,27 @@ export default function Academy({ user, onSignIn }) {
     )
   }, [completed])
 
+  // Continue Learning on the entry screen opens a lesson from any
+  // path. Set the path (and the instrument, for instrument lessons)
+  // from the lesson's trackId first, so "Back to learning path"
+  // returns to that lesson's own path view — not the entry cards.
+  function openContinueLesson() {
+    if (!continueLesson) return
+
+    if (continueLesson.trackId === 'fundamentals') {
+      setPath('theory')
+      setSelectedInstrument(null)
+    } else if (continueLesson.trackId === 'music-ministry') {
+      setPath('ministry')
+      setSelectedInstrument(null)
+    } else {
+      setPath('instrument')
+      setSelectedInstrument(continueLesson.trackId)
+    }
+
+    setSelectedLesson(continueLesson)
+  }
+
   const theoryProgress = getTrackProgress(completed, 'fundamentals')
   const instrumentProgress = progressForTracks(completed, INSTRUMENT_IDS)
   const ministryProgress = getTrackProgress(completed, 'music-ministry')
@@ -1054,7 +1075,7 @@ export default function Academy({ user, onSignIn }) {
           <button
             type="button"
             className="sl-academy-play sl-academy-start-button"
-            onClick={() => setSelectedLesson(continueLesson)}
+            onClick={openContinueLesson}
           >
             {globalProgress.completed > 0 ? 'Continue lesson' : 'Start lesson'}{' '}
             <span aria-hidden="true">→</span>
