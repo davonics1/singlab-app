@@ -23,6 +23,7 @@ import {
   getCompletedLessonIds,
   getLessonModule,
   getLessonsByModule,
+  getLessonsByTrack,
   getNextLesson,
   getTrackById,
   getTrackModules,
@@ -321,6 +322,20 @@ function LessonView({
         </ul>
       </section>
 
+      {Array.isArray(lesson.practicalExamples) && lesson.practicalExamples.length > 0 && (
+        <section className="sl-academy-learning-card" aria-label="Practical examples">
+          <span className="sl-academy-section-kicker">PRACTICAL EXAMPLES</span>
+          <div className="sl-academy-examples">
+            {lesson.practicalExamples.map(example => (
+              <article className="sl-academy-example" key={example.heading}>
+                <h3>{example.heading}</h3>
+                <p>{example.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       <LessonVisual
         lesson={lesson}
         onPlayPitched={playPitchedNote}
@@ -333,10 +348,18 @@ function LessonView({
         <div>
           <span className="sl-academy-section-kicker">LISTEN AND PLAY</span>
           <h3>{lesson.demo.label}</h3>
-          <p>
-            Follow the diagram while the example plays. On a keyboard,
-            fretboard or drum pad, repeat the same actions by hand.
-          </p>
+          {track?.inDevelopment ? (
+            <p>
+              Listen for how a simple progression like this can carry a
+              congregation. A music minister chooses chords a group can
+              actually sing over — steady, familiar and unhurried.
+            </p>
+          ) : (
+            <p>
+              Follow the diagram while the example plays. On a keyboard,
+              fretboard or drum pad, repeat the same actions by hand.
+            </p>
+          )}
           {demoError && <p className="sl-academy-demo-error" role="alert">{demoError}</p>}
         </div>
         <button
@@ -373,6 +396,7 @@ function LessonView({
         </div>
       </section>
 
+      {!track?.inDevelopment && (
       <section className="sl-academy-listen-card sl-academy-own">
         <div>
           <span className="sl-academy-section-kicker">WITH YOUR OWN RECORDING</span>
@@ -426,6 +450,7 @@ function LessonView({
           </p>
         )}
       </section>
+      )}
 
       <section className="sl-academy-quiz">
         <span className="sl-academy-section-kicker">KNOWLEDGE CHECK</span>
@@ -609,18 +634,51 @@ export default function Academy({ user, onSignIn }) {
         : [getTrackById(selectedTrack)].filter(Boolean)
 
     return tracksToShow.flatMap(track =>
-      getTrackModules(track.id).map(module => {
+      getTrackModules(track.id).map((module, courseIndex) => {
         const lessons = getLessonsByModule(module.id).filter(
           lesson => level === 'All' || lesson.level === level
         )
-        if (!lessons.length) return null
+        if (!lessons.length) {
+          // In-development paths show their full course structure:
+          // courses without published lessons appear as "Coming soon"
+          // instead of disappearing from the path entirely.
+          const matchesLevelFilter = level === 'All' || module.level === level
+          if (!track.inDevelopment || !matchesLevelFilter) return null
+          return {
+            track,
+            module,
+            lessons,
+            completed: 0,
+            courseNumber: courseIndex + 1,
+            isComingSoon: true
+          }
+        }
         const moduleCompleted = lessons.filter(lesson =>
           completedSet.has(lesson.id)
         ).length
-        return { track, module, lessons, completed: moduleCompleted }
+        return {
+          track,
+          module,
+          lessons,
+          completed: moduleCompleted,
+          courseNumber: courseIndex + 1,
+          isComingSoon: false
+        }
       }).filter(Boolean)
     )
   }, [selectedTrack, level, completedSet])
+
+  // The in-development path (Music Minister Training) is featured
+  // separately on the entry screen so it is easy to find and enter,
+  // and is excluded from the instrument track grid below.
+  const featuredTrack = ACADEMY_TRACKS.find(track => track.inDevelopment) || null
+  const featuredProgress = featuredTrack
+    ? getTrackProgress(completed, featuredTrack.id)
+    : null
+  const featuredSampleLesson = featuredTrack
+    ? getLessonsByTrack(featuredTrack.id)[0] || null
+    : null
+  const featuredCourses = featuredTrack ? getTrackModules(featuredTrack.id) : []
 
   if (selectedLesson) {
     return (
@@ -649,7 +707,9 @@ export default function Academy({ user, onSignIn }) {
           <span className="sl-academy-eyebrow">SINGLAB LEARN</span>
           <h1>Music, made understandable.</h1>
           <p>
-            Structured tracks for fundamentals, piano, guitar, bass and drums.
+            Choose a learning path: structured instrument tracks for
+            fundamentals, piano, guitar, bass and drums — or Music
+            Minister Training for Christian church worship ministry.
             Learn through sound, interactive diagrams, guided practice and
             short applied challenges.
           </p>
@@ -701,10 +761,72 @@ export default function Academy({ user, onSignIn }) {
       <section aria-labelledby="academy-tracks-heading">
         <div className="sl-academy-section-heading">
           <div>
-            <span className="sl-academy-eyebrow">FIVE LEARNING TRACKS</span>
-            <h2 id="academy-tracks-heading">Choose your route</h2>
+            <span className="sl-academy-eyebrow">SINGLAB LEARNING PATHS</span>
+            <h2 id="academy-tracks-heading">Choose your learning path</h2>
           </div>
         </div>
+
+        <p className="sl-academy-path-intro">
+          Instrument tracks build playing skills step by step. Music
+          Minister Training builds the wider skills of serving in church
+          through music. Pick the path that fits where you want to grow —
+          you can explore the others any time.
+        </p>
+
+        {featuredTrack && (
+          <article
+            className={`sl-academy-ministry-card ${selectedTrack === featuredTrack.id ? 'is-active' : ''}`}
+          >
+            <div className="sl-academy-ministry-main">
+              <span className="sl-academy-eyebrow">
+                New path · Christian church worship ministry
+              </span>
+              <h3>{featuredTrack.title}</h3>
+              <p>{featuredTrack.description}</p>
+              <ol className="sl-academy-ministry-courses">
+                {featuredCourses.map((course, index) => (
+                  <li key={course.id}>
+                    <span>{index + 1}</span>
+                    <strong>{course.title}</strong>
+                    {getLessonsByModule(course.id).length > 0 && (
+                      <em>Sample lesson available</em>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="sl-academy-ministry-actions">
+              <span>
+                {featuredProgress.completed}/{featuredProgress.total} sample
+                lessons completed
+              </span>
+              <button
+                type="button"
+                className="sl-academy-play"
+                onClick={() => setSelectedTrack(featuredTrack.id)}
+                aria-pressed={selectedTrack === featuredTrack.id}
+              >
+                {selectedTrack === featuredTrack.id
+                  ? 'Viewing this path'
+                  : 'Enter this path'}{' '}
+                <span aria-hidden="true">→</span>
+              </button>
+              {featuredSampleLesson && (
+                <button
+                  type="button"
+                  className="sl-academy-ministry-sample"
+                  onClick={() => setSelectedLesson(featuredSampleLesson)}
+                >
+                  Open the sample lesson <span aria-hidden="true">→</span>
+                </button>
+              )}
+            </div>
+          </article>
+        )}
+
+        <h3 className="sl-academy-path-subheading">
+          Instrument &amp; theory tracks
+        </h3>
 
         <div className="sl-academy-track-grid">
           <button
@@ -719,7 +841,7 @@ export default function Academy({ user, onSignIn }) {
             <small>{globalProgress.completed} completed · {globalProgress.percent}%</small>
           </button>
 
-          {ACADEMY_TRACKS.map(track => {
+          {ACADEMY_TRACKS.filter(track => track.id !== featuredTrack?.id).map(track => {
             const progress = getTrackProgress(completed, track.id)
             const isActive = selectedTrack === track.id
             return (
@@ -791,21 +913,34 @@ export default function Academy({ user, onSignIn }) {
         <p className="sl-academy-empty">No lessons match those filters yet.</p>
       )}
 
-      {moduleGroups.map(({ track, module, lessons: moduleLessons, completed: moduleCompletedCount }) => (
+      {moduleGroups.map(({ track, module, lessons: moduleLessons, completed: moduleCompletedCount, courseNumber, isComingSoon }) => (
         <section className="sl-academy-module" key={module.id}>
           <div className="sl-academy-module-heading">
             <div>
               <span className="sl-academy-eyebrow">
-                {track.shortTitle} · {module.level}
+                {track.shortTitle}
+                {track.inDevelopment ? ` · Course ${courseNumber}` : ''} · {module.level}
               </span>
               <h3>{module.title}</h3>
               <p>{module.description}</p>
             </div>
             <span className="sl-academy-module-progress">
-              {moduleCompletedCount}/{moduleLessons.length} complete
+              {isComingSoon
+                ? 'Coming soon'
+                : `${moduleCompletedCount}/${moduleLessons.length} complete`}
             </span>
           </div>
 
+          {isComingSoon ? (
+            <div className="sl-academy-coming-soon">
+              <strong>Coming soon</strong>
+              <p>
+                This course is in development. Its lessons will appear
+                here as they are published — in the meantime, the sample
+                lesson in Understanding Music Ministry is ready to open.
+              </p>
+            </div>
+          ) : (
           <div className="sl-academy-grid">
             {moduleLessons.map(lesson => {
               const isComplete = completedSet.has(lesson.id)
@@ -832,6 +967,7 @@ export default function Academy({ user, onSignIn }) {
               )
             })}
           </div>
+          )}
         </section>
       ))}
     </main>

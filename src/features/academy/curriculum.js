@@ -9,6 +9,7 @@ import { pianoLessons } from './curriculum/piano.js'
 import { guitarLessons } from './curriculum/guitar.js'
 import { bassLessons } from './curriculum/bass.js'
 import { drumsLessons } from './curriculum/drums.js'
+import { musicMinistryLessons } from './curriculum/music-ministry.js'
 
 export const ACADEMY_LEVELS = ['Beginner', 'Intermediate', 'Advanced']
 
@@ -52,6 +53,18 @@ export const ACADEMY_TRACKS = [
     icon: '◎',
     description:
       'Kit layout, posture, backbeats, fills, dynamics, independence and phrasing.'
+  },
+  {
+    id: 'music-ministry',
+    title: 'Music Minister Training',
+    shortTitle: 'Music Ministry',
+    icon: '✝',
+    description:
+      'Training for Christian church worship ministry: understanding the calling, musical foundations, vocal development, leading congregational singing, working with a worship team and preparing well-planned services.',
+    // Published progressively, course by course. The Academy entry
+    // features this path separately and shows unpublished courses as
+    // "Coming soon" (see Academy.jsx).
+    inDevelopment: true
   }
 ]
 
@@ -93,7 +106,15 @@ export const ACADEMY_MODULES = [
   { id: 'drums-groove-control', trackId: 'drums', level: 'Intermediate', order: 1, title: 'Groove Control', description: 'Hi-hat variation and fills that resolve to beat 1.' },
   { id: 'drums-dynamics-independence', trackId: 'drums', level: 'Intermediate', order: 2, title: 'Dynamics and Independence', description: 'Controlled volume, ghost notes and limb separation.' },
   { id: 'drums-phrasing-style', trackId: 'drums', level: 'Advanced', order: 1, title: 'Phrasing and Style', description: 'Four-bar variation and groove character.' },
-  { id: 'drums-performance', trackId: 'drums', level: 'Advanced', order: 2, title: 'Performance Skills', description: 'Linear fills, play-along routines and recording review.' }
+  { id: 'drums-performance', trackId: 'drums', level: 'Advanced', order: 2, title: 'Performance Skills', description: 'Linear fills, play-along routines and recording review.' },
+
+  // Music Minister Training — six courses, published progressively.
+  { id: 'music-ministry-understanding', trackId: 'music-ministry', level: 'Beginner', order: 1, title: 'Understanding Music Ministry', description: 'What music ministry is, why the church sings, and how the music minister serves the congregation and the wider team.' },
+  { id: 'music-ministry-foundations', trackId: 'music-ministry', level: 'Beginner', order: 2, title: 'Music Foundations', description: 'Essential musical building blocks for worship leaders: pitch, rhythm, scales, chords and keys in a church setting.' },
+  { id: 'music-ministry-vocal-development', trackId: 'music-ministry', level: 'Intermediate', order: 1, title: 'Vocal Development', description: 'Healthy singing habits, breathing, posture, finding a comfortable range and caring for your voice week after week.' },
+  { id: 'music-ministry-leading-worship', trackId: 'music-ministry', level: 'Intermediate', order: 2, title: 'Leading Congregational Worship', description: 'Choosing and leading songs so the whole congregation can sing with confidence, not simply watch a performance.' },
+  { id: 'music-ministry-teamwork', trackId: 'music-ministry', level: 'Advanced', order: 1, title: 'Working with a Worship Team', description: 'Rehearsing, communicating, giving and receiving feedback, and supporting musicians and singers of different experience levels.' },
+  { id: 'music-ministry-service-preparation', trackId: 'music-ministry', level: 'Advanced', order: 2, title: 'Service Preparation', description: 'Planning the musical flow of a service, preparing lyrics and chord charts, and reviewing the plan with church leadership.' }
 ]
 
 function withTrack(trackId, lessons) {
@@ -109,7 +130,8 @@ export const ACADEMY_LESSONS = [
   ...withTrack('piano', pianoLessons),
   ...withTrack('guitar', guitarLessons),
   ...withTrack('bass', bassLessons),
-  ...withTrack('drums', drumsLessons)
+  ...withTrack('drums', drumsLessons),
+  ...withTrack('music-ministry', musicMinistryLessons)
 ].map((lesson, index) => ({ ...lesson, order: index + 1 }))
 
 export const LESSONS = ACADEMY_LESSONS
@@ -234,6 +256,20 @@ export function validateAcademyCurriculum() {
   })
 
   ACADEMY_TRACKS.forEach(track => {
+    // In-development paths publish lessons progressively (e.g. one
+    // complete sample lesson first), so they are not required to have
+    // lessons at every level yet — but they must have published
+    // something. Fully published tracks keep the every-level rule.
+    if (track.inDevelopment) {
+      const published = ACADEMY_LESSONS.filter(
+        lesson => lesson.trackId === track.id
+      ).length
+      if (published === 0) {
+        errors.push(`${track.id}: in-development track has no published lessons`)
+      }
+      return
+    }
+
     ACADEMY_LEVELS.forEach(level => {
       const count = ACADEMY_LESSONS.filter(
         lesson => lesson.trackId === track.id && lesson.level === level

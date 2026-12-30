@@ -266,6 +266,32 @@ function RhythmGridVisual({ visual, lesson, onPlayPitched, onPlayPad, activeStep
   )
 }
 
+function ServiceFlowVisual({ visual }) {
+  const steps = visual.steps || []
+
+  return (
+    <ol className="sl-academy-service-flow" aria-label="Order of a typical church service">
+      {steps.map((step, index) => (
+        <li key={step.label} className="sl-academy-service-step">
+          <span className="sl-academy-service-step-number" aria-hidden="true">
+            {index + 1}
+          </span>
+          <div>
+            <strong>{step.label}</strong>
+            <p>{step.detail}</p>
+            {step.musicRole && (
+              <small>
+                <span className="sl-academy-service-role-label">Music: </span>
+                {step.musicRole}
+              </small>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 const VISUAL_TITLES = {
   'piano-keyboard': 'Interactive keyboard',
   'piano-chord': 'Piano chord diagram',
@@ -273,7 +299,8 @@ const VISUAL_TITLES = {
   fretboard: 'Interactive fretboard',
   tab: 'Tab map',
   'drum-kit': 'Drum kit map',
-  'rhythm-grid': 'Rhythm pattern'
+  'rhythm-grid': 'Rhythm pattern',
+  'service-flow': 'A typical service flow'
 }
 
 export function LessonVisual({
@@ -307,6 +334,9 @@ export function LessonVisual({
       )}
       {visual.type === 'drum-kit' && (
         <DrumKitVisual visual={visual} onPlayPad={onPlayPad} activePadId={activePadId} />
+      )}
+      {visual.type === 'service-flow' && (
+        <ServiceFlowVisual visual={visual} />
       )}
       {visual.type === 'rhythm-grid' && (
         <RhythmGridVisual
