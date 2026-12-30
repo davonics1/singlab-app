@@ -344,11 +344,11 @@
   position: sticky;
   top: 0;
   z-index: 80;
-  width: 252px;
+  width: 240px;
   height: 100vh;
   height: 100dvh;
   min-height: 0;
-  padding: calc(25px * var(--preference-spacing, 1)) calc(16px * var(--preference-spacing, 1)) calc(18px * var(--preference-spacing, 1));
+  padding: calc(22px * var(--preference-spacing, 1)) calc(14px * var(--preference-spacing, 1)) calc(16px * var(--preference-spacing, 1));
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -373,7 +373,7 @@
 }
 
 .sl-sidebar-brand {
-  margin: 0 calc(8px * var(--preference-spacing, 1)) calc(39px * var(--preference-spacing, 1));
+  margin: 0 calc(8px * var(--preference-spacing, 1)) calc(28px * var(--preference-spacing, 1));
   align-self: flex-start;
   flex-shrink: 0;
 }
@@ -381,8 +381,8 @@
 .sl-sidebar-section {
   display: grid;
   flex: 0 0 auto;
-  gap: calc(6px * var(--preference-spacing, 1));
-  margin-bottom: calc(23px * var(--preference-spacing, 1));
+  gap: calc(4px * var(--preference-spacing, 1));
+  margin-bottom: calc(16px * var(--preference-spacing, 1));
 }
 
 .sl-sidebar-label {
@@ -395,13 +395,13 @@
 
 .sl-nav-link {
   width: 100%;
-  min-height: 42px;
+  min-height: 38px;
   padding: 0 calc(11px * var(--preference-spacing, 1));
   display: flex;
   align-items: center;
   gap: calc(12px * var(--preference-spacing, 1));
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 9px;
   background: transparent;
   color: var(--muted);
   text-align: left;
@@ -435,9 +435,9 @@
 .sl-sidebar-bottom {
   display: grid;
   flex: 0 0 auto;
-  gap: calc(12px * var(--preference-spacing, 1));
+  gap: calc(8px * var(--preference-spacing, 1));
   margin-top: auto;
-  padding-top: calc(18px * var(--preference-spacing, 1));
+  padding-top: calc(14px * var(--preference-spacing, 1));
   border-top: 1px solid var(--border);
 }
 
