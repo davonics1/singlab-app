@@ -150,6 +150,33 @@ button.sl-academy-rhythm-cell.is-on { border-color: var(--accent); color: #11161
 .sl-academy-drum-pad.is-active small { color: rgba(17, 22, 19, .65); }
 .sl-academy-drum-pad--kick { grid-column: span 2; }
 .sl-academy-drum-pad--crash { grid-column: span 2; }
+.sl-academy-path-intro { max-width: 760px; margin: 0 0 calc(18px * var(--preference-spacing, 1)); color: var(--muted); font-size: 0.8125rem; line-height: 1.65; }
+.sl-academy-ministry-card { display: flex; align-items: flex-start; gap: calc(24px * var(--preference-spacing, 1)); margin-bottom: calc(20px * var(--preference-spacing, 1)); padding: calc(23px * var(--preference-spacing, 1)) calc(25px * var(--preference-spacing, 1)); border: 1px solid var(--border); border-radius: 17px; background: linear-gradient(115deg, #1d2822, #171f1b); }
+.sl-academy-ministry-card.is-active { border-color: var(--accent); }
+.sl-academy-ministry-main { flex: 1 1 auto; min-width: 0; }
+.sl-academy-ministry-main h3 { margin: calc(8px * var(--preference-spacing, 1)) 0 calc(6px * var(--preference-spacing, 1)); color: var(--text); font-size: 1.3125rem; letter-spacing: -.03em; }
+.sl-academy-ministry-main > p { max-width: 640px; margin: 0; color: #c2ccc4; font-size: 0.8125rem; line-height: 1.65; }
+.sl-academy-ministry-courses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(7px * var(--preference-spacing, 1)) calc(16px * var(--preference-spacing, 1)); margin: calc(16px * var(--preference-spacing, 1)) 0 0; padding: 0; list-style: none; }
+.sl-academy-ministry-courses li { display: flex; align-items: baseline; gap: calc(9px * var(--preference-spacing, 1)); color: var(--text); font-size: 0.8125rem; line-height: 1.5; }
+.sl-academy-ministry-courses li > span { display: grid; flex: 0 0 22px; width: 22px; height: 22px; place-items: center; border-radius: 50%; color: #111613; background: var(--accent); font-size: 0.625rem; font-weight: 800; transform: translateY(4px); }
+.sl-academy-ministry-courses em { color: var(--accent-text); font-size: 0.6875rem; font-style: normal; font-weight: 700; }
+.sl-academy-ministry-actions { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-start; gap: calc(10px * var(--preference-spacing, 1)); }
+.sl-academy-ministry-actions > span { color: #87948b; font-size: 0.6875rem; line-height: 1.5; }
+.sl-academy-ministry-sample { padding: 0; border: 0; color: var(--accent-text); background: transparent; font: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+.sl-academy-path-subheading { margin: 0 0 calc(12px * var(--preference-spacing, 1)); color: var(--text); font-size: 1rem; letter-spacing: -.02em; }
+.sl-academy-coming-soon { padding: calc(18px * var(--preference-spacing, 1)); border: 1px dashed var(--border); border-radius: 14px; background: var(--surface); }
+.sl-academy-coming-soon strong { color: var(--accent-text); font-size: 0.8125rem; }
+.sl-academy-coming-soon p { margin: calc(6px * var(--preference-spacing, 1)) 0 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.65; }
+.sl-academy-examples { display: grid; gap: calc(14px * var(--preference-spacing, 1)); margin-top: calc(14px * var(--preference-spacing, 1)); }
+.sl-academy-example h3 { margin: 0 0 calc(5px * var(--preference-spacing, 1)); color: var(--text); font-size: 0.9375rem; letter-spacing: -.015em; }
+.sl-academy-example p { margin: 0; color: #c2ccc4; font-size: 0.8125rem; line-height: 1.7; }
+.sl-academy-service-flow { display: grid; gap: calc(10px * var(--preference-spacing, 1)); margin: 0; padding: 0; list-style: none; }
+.sl-academy-service-step { display: flex; gap: calc(14px * var(--preference-spacing, 1)); padding: calc(14px * var(--preference-spacing, 1)) calc(16px * var(--preference-spacing, 1)); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px; background: var(--surface-soft); }
+.sl-academy-service-step-number { display: grid; flex: 0 0 28px; width: 28px; height: 28px; place-items: center; border-radius: 50%; color: #111613; background: var(--accent); font-size: 0.75rem; font-weight: 800; }
+.sl-academy-service-step strong { color: var(--text); font-size: 0.875rem; }
+.sl-academy-service-step p { margin: calc(4px * var(--preference-spacing, 1)) 0; color: #c2ccc4; font-size: 0.8125rem; line-height: 1.6; }
+.sl-academy-service-step small { color: var(--muted); font-size: 0.75rem; line-height: 1.55; }
+.sl-academy-service-role-label { color: var(--accent-text); font-weight: 700; }
 @media (max-width: 1100px) { .sl-academy-track-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .sl-academy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
@@ -172,4 +199,7 @@ button.sl-academy-rhythm-cell.is-on { border-color: var(--accent); color: #11161
   .sl-academy-lesson-nav { grid-template-columns: 1fr; }
   .sl-academy-lesson-nav button:last-child { text-align: left; }
   .sl-academy-card-title-row { flex-direction: column; }
+  .sl-academy-ministry-card { flex-direction: column; padding: calc(18px * var(--preference-spacing, 1)); }
+  .sl-academy-ministry-courses { grid-template-columns: 1fr; }
+  .sl-academy-ministry-actions { align-items: flex-start; }
 }

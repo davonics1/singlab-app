@@ -10,8 +10,10 @@ import {
   getCompletedLessonCount,
   getCompletedLessonIds,
   getLessonById,
+  getLessonsByModule,
   getLessonsByTrack,
   getModuleById,
+  getTrackModules,
   getNextLesson,
   getTrackProgress,
   validateAcademyCurriculum
@@ -37,13 +39,21 @@ const ORIGINAL_LESSON_IDS = [
 
 test('expanded curriculum has five tracks and progressive levels', () => {
   assert.deepEqual(
-    ACADEMY_TRACKS.map(track => track.id),
+    ACADEMY_TRACKS.map(track => track.id).slice(0, 5),
     ['fundamentals', 'piano', 'guitar', 'bass', 'drums']
   )
-  assert.equal(ACADEMY_LESSON_TOTAL, 62)
+  // Music Minister Training was appended as a sixth track; the
+  // original five tracks and their lessons are unchanged (62 + 1
+  // published sample lesson).
+  assert.equal(ACADEMY_TRACKS.length, 6)
+  assert.equal(ACADEMY_TRACKS[5].id, 'music-ministry')
+  assert.equal(ACADEMY_LESSON_TOTAL, 63)
   assert.equal(ACADEMY_LESSONS.length, ACADEMY_LESSON_TOTAL)
 
   for (const track of ACADEMY_TRACKS) {
+    // In-development paths publish progressively and are exempt from
+    // the every-level rule until fully published.
+    if (track.inDevelopment) continue
     for (const level of ACADEMY_LEVELS) {
       const count = ACADEMY_LESSONS.filter(
         lesson => lesson.trackId === track.id && lesson.level === level
@@ -119,7 +129,8 @@ test('instrument tracks use appropriate interactive visual types', () => {
     piano: new Set(['piano-keyboard', 'piano-chord']),
     guitar: new Set(['guitar-chord', 'fretboard', 'rhythm-grid']),
     bass: new Set(['fretboard', 'tab', 'rhythm-grid']),
-    drums: new Set(['drum-kit', 'rhythm-grid'])
+    drums: new Set(['drum-kit', 'rhythm-grid']),
+    'music-ministry': new Set(['service-flow'])
   }
 
   for (const lesson of ACADEMY_LESSONS) {
@@ -189,4 +200,55 @@ test('drum demo events reference existing pads', () => {
       assert.ok(event.step >= 0 && event.step < lesson.demo.steps)
     }
   }
+})
+
+test('Music Minister Training path has the six-course structure and one complete sample lesson', () => {
+  const track = ACADEMY_TRACKS.find(entry => entry.id === 'music-ministry')
+  assert.ok(track, 'music-ministry track should exist')
+  assert.equal(track.inDevelopment, true)
+
+  const courses = getTrackModules('music-ministry')
+  assert.deepEqual(
+    courses.map(course => course.title),
+    [
+      'Understanding Music Ministry',
+      'Music Foundations',
+      'Vocal Development',
+      'Leading Congregational Worship',
+      'Working with a Worship Team',
+      'Service Preparation'
+    ]
+  )
+
+  // Only the first course publishes a lesson in this batch; the rest
+  // are created structure awaiting lessons.
+  const sample = getLessonById('music-ministry-what-is-music-ministry')
+  assert.ok(sample, 'sample lesson should exist')
+  assert.equal(sample.trackId, 'music-ministry')
+  assert.equal(sample.moduleId, 'music-ministry-understanding')
+  assert.equal(getLessonsByTrack('music-ministry').length, 1)
+  assert.equal(getLessonsByModule('music-ministry-foundations').length, 0)
+
+  // The sample lesson is complete by the shared lesson standards:
+  // detailed teaching, practical examples, guided exercise, a
+  // knowledge check and a real-world applied challenge.
+  assert.ok(sample.idea.length >= 300, 'sample lesson needs a detailed explanation')
+  assert.ok(sample.keyPoints.length >= 4)
+  assert.ok(sample.practicalExamples.length >= 3)
+  assert.ok(sample.exercise.steps.length >= 3)
+  assert.ok(sample.answers.length >= 3)
+  assert.ok(sample.challenge.prompt)
+  assert.ok(sample.challenge.steps.length >= 3)
+  assert.equal(sample.visual.type, 'service-flow')
+  assert.ok(sample.visual.steps.length >= 3)
+
+  // Progress helpers treat the new path like any other track, and
+  // existing completions still count toward the original tracks.
+  assert.deepEqual(getTrackProgress([], 'music-ministry'), {
+    completed: 0,
+    total: 1,
+    percent: 0
+  })
+  assert.equal(getNextLesson([], 'music-ministry')?.id, sample.id)
+  assert.equal(getTrackProgress(['notes'], 'fundamentals').completed, 1)
 })
