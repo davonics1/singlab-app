@@ -24,7 +24,7 @@ export const ROUTE_GROUPS = [
 ]
 
 export const ROUTES = [
-  { id: 'home', title: 'Home', navGroup: 'top', navOrder: 10, icon: '\\u2302' },
+  { id: 'home', title: 'Home', navGroup: 'top', navOrder: 10, icon: '\u2302' },
 
   // Main destinations: one entry per user intent, with related tools
   // presented as tabs inside each workspace.
@@ -66,7 +66,7 @@ export const ROUTES = [
     title: 'Learn',
     navGroup: 'workspaces',
     navOrder: 30,
-    icon: '\\u266C',
+    icon: '\u266C',
     defaultView: 'academy',
     views: [
       { id: 'academy', title: 'Music Academy' },
@@ -80,7 +80,7 @@ export const ROUTES = [
     title: 'Studio',
     navGroup: 'workspaces',
     navOrder: 40,
-    icon: '\\u25C9',
+    icon: '\u25C9',
     defaultView: 'record',
     views: [
       { id: 'record', title: 'Record' },
@@ -89,9 +89,9 @@ export const ROUTES = [
   },
 
   // Personal library stays independent from the public workspaces.
-  { id: 'my-music', title: 'My Music', navGroup: 'personal', navOrder: 10, icon: '\\u266B' },
+  { id: 'my-music', title: 'My Music', navGroup: 'personal', navOrder: 10, icon: '\u266B' },
 
-  { id: 'settings', title: 'Settings', navGroup: 'bottom', navOrder: 10, icon: '\\u2699' },
+  { id: 'settings', title: 'Settings', navGroup: 'bottom', navOrder: 10, icon: '\u2699' },
   { id: 'account', title: 'Your Account', navGroup: null, navOrder: null, icon: null }
 ]
 
