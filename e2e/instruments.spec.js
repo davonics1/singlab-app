@@ -26,7 +26,7 @@ test('instruments landing opens on Piano with the six-instrument selector', asyn
   const selector = page.getByRole('tablist', { name: 'Instruments' })
   await expect(selector).toBeVisible()
   for (const name of INSTRUMENT_TABS) {
-    await expect(selector.getByRole('tab', { name })).toBeVisible()
+    await expect(selector.getByRole('tab', { name, exact: true })).toBeVisible()
   }
   await expect(
     selector.getByRole('tab', { name: 'Piano' })
@@ -44,8 +44,10 @@ test('selector switches instruments within the same workspace', async ({
 }) => {
   await page.goto('/#instruments')
 
-  await page.getByRole('tab', { name: 'Guitar' }).click()
-  await expect(page.getByRole('heading', { name: 'Guitar' })).toBeVisible()
+  await page.getByRole('tab', { name: 'Guitar', exact: true }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Guitar', exact: true })
+  ).toBeVisible()
   await expect(page).toHaveURL(/#instruments\/guitar$/)
 
   await page.getByRole('tab', { name: 'Bass Guitar' }).click()
@@ -104,7 +106,9 @@ for (const [hash, heading] of DEEP_LINKS) {
     page
   }) => {
     await page.goto(`/#${hash}`)
-    await expect(page.getByRole('heading', { name: heading })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: heading, exact: true })
+    ).toBeVisible()
     await expect(
       page.getByRole('tablist', { name: 'Instruments' })
     ).toBeVisible()
