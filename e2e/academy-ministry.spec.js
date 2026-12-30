@@ -25,22 +25,24 @@ test('guest sees the Music Minister Training path and its six courses on the Aca
   await expect(
     page.getByRole('heading', { name: 'Choose your learning path' })
   ).toBeVisible()
-  await expect(
-    page.getByRole('heading', { name: 'Music Minister Training' })
-  ).toBeVisible()
-  await expect(
-    page.locator('.sl-academy-ministry-card .sl-academy-eyebrow')
-  ).toContainText('Christian church worship ministry')
-
-  for (const course of COURSES) {
+  // Exactly three entry cards: Music Theory, Learn an Instrument,
+  // and Music Ministry.
+  await expect(page.locator('.sl-academy-path-card')).toHaveCount(3)
+  for (const title of ['Music Theory', 'Learn an Instrument', 'Music Ministry']) {
     await expect(
-      page.locator('.sl-academy-ministry-courses').getByText(course)
+      page.getByRole('heading', { name: title })
     ).toBeVisible()
   }
-  await expect(page.getByText('Sample lesson available')).toBeVisible()
 
-  // Existing tracks remain on the entry screen.
-  await expect(page.getByText('Instrument & theory tracks')).toBeVisible()
+  const ministryCard = page
+    .locator('.sl-academy-path-card')
+    .filter({ hasText: 'Music Ministry' })
+  await expect(ministryCard).toContainText(
+    'Christian church worship ministry'
+  )
+  await expect(ministryCard).toContainText('6 courses')
+  await expect(ministryCard).toContainText('Sample lesson available')
+
   await expect(page.locator('input[type="password"]')).toHaveCount(0)
 })
 
@@ -48,7 +50,11 @@ test('guest can enter the path and sees unpublished courses as Coming soon', asy
   page
 }) => {
   await page.goto('/#learn/academy')
-  await page.getByRole('button', { name: /Enter this path/ }).click()
+  await page
+    .locator('.sl-academy-path-card')
+    .filter({ hasText: 'Music Ministry' })
+    .getByRole('button', { name: /Open the path|Continue learning/ })
+    .click()
 
   await expect(
     page.getByRole('heading', { name: 'Understanding Music Ministry' })
@@ -75,7 +81,16 @@ test('guest can open and complete the sample lesson locally, with no cloud write
   })
 
   await page.goto('/#learn/academy')
-  await page.getByRole('button', { name: /Open the sample lesson/ }).click()
+  await page
+    .locator('.sl-academy-path-card')
+    .filter({ hasText: 'Music Ministry' })
+    .getByRole('button', { name: /Open the path|Continue learning/ })
+    .click()
+  await page
+    .locator('.sl-academy-card')
+    .filter({ hasText: 'What is music ministry?' })
+    .getByRole('button', { name: /Start lesson/ })
+    .click()
 
   await expect(
     page.getByRole('heading', { name: 'What is music ministry?' })
@@ -118,23 +133,27 @@ test('guest can open and complete the sample lesson locally, with no cloud write
   expect(cloudWrites).toEqual([])
 })
 
-test('entering Music Minister Training from an Advanced filter resets the level to All', async ({
+test('Music Ministry path has no level filters and always shows the sample lesson and all courses', async ({
   page
 }) => {
   await page.goto('/#learn/academy')
 
-  // Select Advanced first: the Beginner sample lesson is filtered out.
-  await page.getByRole('button', { name: 'Advanced', exact: true }).click()
+  // The redesigned entry has no track/level filter controls.
   await expect(
-    page.getByRole('heading', { name: 'What is music ministry?', level: 3 })
+    page.getByRole('button', { name: 'Advanced', exact: true })
+  ).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: 'All tracks', exact: true })
   ).toHaveCount(0)
 
-  // Entering the path resets the level filter, so the sample lesson
-  // and all five unpublished courses become visible again.
-  await page.getByRole('button', { name: /Enter this path/ }).click()
+  await page
+    .locator('.sl-academy-path-card')
+    .filter({ hasText: 'Music Ministry' })
+    .getByRole('button', { name: /Open the path|Continue learning/ })
+    .click()
 
-  // Level-3 heading scopes to the lesson card (the "Continue your
-  // path" heading for the same lesson is an h2 and also matches).
+  // Level-3 heading scopes to the lesson card (the next-lesson
+  // strip heading for the same lesson is an h2 and also matches).
   await expect(
     page.getByRole('heading', { name: 'What is music ministry?', level: 3 })
   ).toBeVisible()
