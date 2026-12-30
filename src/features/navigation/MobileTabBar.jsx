@@ -14,7 +14,7 @@ const INSTRUMENT_SHEET_VIEWS = [
   { id: 'violin', title: 'Violin' }
 ]
 
-export default function MobileTabBar({ activePage, navigateTo, onMore }) {
+export default function MobileTabBar({ activePage, activeView, navigateTo, onMore }) {
   const [openSheet, setOpenSheet] = useState(null)
 
   useEffect(() => {
@@ -58,7 +58,16 @@ export default function MobileTabBar({ activePage, navigateTo, onMore }) {
                 key={view.id}
                 type="button"
                 role="menuitem"
-                className="sl-mobile-sheet-link"
+                className={`sl-mobile-sheet-link ${
+                  activePage === openSheet &&
+                  (openSheet === 'instruments'
+                    ? view.id.startsWith('drums')
+                      ? activeView?.startsWith('drums')
+                      : activeView === view.id
+                    : activeView === view.id)
+                    ? 'is-active'
+                    : ''
+                }`}
                 onClick={() => selectView(view.id)}
               >
                 <span className="sl-nav-icon" aria-hidden="true">♪</span>
