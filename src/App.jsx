@@ -351,6 +351,7 @@ function App() {
       onClick={() => navigateTo(route.id)}
       aria-current={activePage === route.id ? 'page' : undefined}
     >
+      <span className="sl-nav-icon" aria-hidden="true">{route.icon}</span>
       <span>{route.title}</span>
     </button>
   )
