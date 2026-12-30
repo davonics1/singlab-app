@@ -30,20 +30,26 @@ export const ROUTES = [
   // Top-level
   { id: 'home', title: 'Home', navGroup: 'top', navOrder: 10, icon: '\u2302' },
 
-  // Instruments
-  { id: 'piano', title: 'Piano', navGroup: 'instruments', navOrder: 10, icon: '\u25A5' },
-  { id: 'guitar', title: 'Guitar', navGroup: 'instruments', navOrder: 20, icon: '\u266B' },
-  { id: 'bass', title: 'Bass Guitar', navGroup: 'instruments', navOrder: 30, icon: '\u266C' },
+  // Instruments — one unified workspace. The six instruments are
+  // views of the `instruments` route (selected in-page via the
+  // instrument selector); Drums splits into its Drum Kit and Drum
+  // Machine views. Pre-workspace hashes (#piano, #drums/machine, ...)
+  // are preserved as LEGACY_ALIASES below.
   {
-    id: 'drums',
-    title: 'Drums',
+    id: 'instruments',
+    title: 'Instruments',
     navGroup: 'instruments',
-    navOrder: 40,
+    navOrder: 10,
     icon: '🥁',
-    defaultView: 'kit',
+    defaultView: 'piano',
     views: [
-      { id: 'kit', title: 'Drum Kit' },
-      { id: 'machine', title: 'Drum Machine' }
+      { id: 'piano', title: 'Piano' },
+      { id: 'guitar', title: 'Guitar' },
+      { id: 'bass', title: 'Bass Guitar' },
+      { id: 'drums-kit', title: 'Drums · Drum Kit' },
+      { id: 'drums-machine', title: 'Drums · Drum Machine' },
+      { id: 'ukulele', title: 'Ukulele' },
+      { id: 'violin', title: 'Violin' }
     ]
   },
 
@@ -101,8 +107,21 @@ export const ROUTES = [
 // that now hosts them. Opening an old link lands on the correct
 // destination with the correct view selected.
 export const LEGACY_ALIASES = {
-  'drum-kit': { route: 'drums', view: 'kit' },
-  'drum-machine': { route: 'drums', view: 'machine' },
+  // Pre-unified-workspace instrument pages -> instruments views.
+  // #piano/#guitar/#bass/#ukulele/#violin were (or, for ukulele and
+  // violin, were meant to be) standalone instrument pages; #drums,
+  // #drums/kit and #drums/machine were the old Drums workspace.
+  piano: { route: 'instruments', view: 'piano' },
+  guitar: { route: 'instruments', view: 'guitar' },
+  bass: { route: 'instruments', view: 'bass' },
+  ukulele: { route: 'instruments', view: 'ukulele' },
+  violin: { route: 'instruments', view: 'violin' },
+  drums: { route: 'instruments', view: 'drums-kit' },
+  'drums/kit': { route: 'instruments', view: 'drums-kit' },
+  'drums/machine': { route: 'instruments', view: 'drums-machine' },
+  'instruments/drums': { route: 'instruments', view: 'drums-kit' },
+  'drum-kit': { route: 'instruments', view: 'drums-kit' },
+  'drum-machine': { route: 'instruments', view: 'drums-machine' },
   academy: { route: 'learn', view: 'academy' },
   dashboard: { route: 'learn', view: 'my-learning' },
   'reference-library': { route: 'learn', view: 'reference' },
@@ -133,6 +152,12 @@ export const HOME_FEATURES = [
     title: 'Recording Studio',
     description: 'Record your voice, listen back, and save your takes.',
     featuredOrder: 2
+  },
+  {
+    target: 'instruments',
+    title: 'Instruments',
+    description: 'Piano, guitar, bass, drums, ukulele and violin in one place.',
+    featuredOrder: 3
   }
 ]
 

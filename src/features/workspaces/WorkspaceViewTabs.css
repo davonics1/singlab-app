@@ -42,6 +42,19 @@
   color: #14210f;
 }
 
+/* Scrollable variant (e.g. the six-instrument selector): tabs keep
+   their natural width and the row scrolls horizontally instead of
+   squeezing every label into equal columns on small screens. */
+.sl-ws-tabs--scrollable {
+  display: flex;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.sl-ws-tabs--scrollable .sl-ws-tab {
+  flex: 0 0 auto;
+}
+
 @media (max-width: 600px) {
   .sl-ws-tabs {
     display: flex;

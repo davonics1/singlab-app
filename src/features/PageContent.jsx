@@ -46,6 +46,23 @@ const ReferenceLibrary = lazy(() =>
 const RhythmStudio = lazy(() => import('./rhythm-studio'))
 const MyMusic = lazy(() => import('./my-music/MyMusic'))
 
+// Unified Instruments workspace selector: the six instruments.
+// "Drums" maps to the drums-kit view; the Drum Kit / Drum Machine
+// switch appears as a second tab row when Drums is selected.
+const INSTRUMENT_SELECTOR_VIEWS = [
+  { id: 'piano', title: 'Piano' },
+  { id: 'guitar', title: 'Guitar' },
+  { id: 'bass', title: 'Bass Guitar' },
+  { id: 'drums', title: 'Drums' },
+  { id: 'ukulele', title: 'Ukulele' },
+  { id: 'violin', title: 'Violin' }
+]
+
+const DRUM_VIEW_TABS = [
+  { id: 'drums-kit', title: 'Drum Kit' },
+  { id: 'drums-machine', title: 'Drum Machine' }
+]
+
 function PageLoadingFallback() {
   return (
     <div className="page-loading" role="status">
@@ -94,6 +111,11 @@ export default function PageContent({
   authUser,
   setInstrumentOutputVolume
 }) {
+  // Instruments workspace: both drums views belong to the Drums
+  // instrument in the selector.
+  const activeInstrument =
+    activeView && activeView.startsWith('drums') ? 'drums' : activeView
+
   const showKey = Boolean(
     keyResult && (keyStatus === 'reliable' || keyStatus === 'plausible')
   )
@@ -172,47 +194,57 @@ export default function PageContent({
         </>
       )}
 
-      {(activePage === 'piano' || activePage === 'guitar') && (
-        <section className="feature-page chord-page">
-          <div className="page-heading">
-            <button className="back-link" onClick={() => navigateTo('home')}>
-              ← Home
-            </button>
-            <span className="eyebrow">SINGLAB INSTRUMENTS</span>
-            <h1>{activePage === 'piano' ? 'Piano' : 'Guitar'}</h1>
-          </div>
-          <ChordLibrary
-            key={activePage}
-            initialInstrument={activePage}
-          />
-        </section>
-      )}
-
-      {(activePage === 'bass' || activePage === 'ukulele' || activePage === 'violin') && (
-        <InstrumentExpansion key={activePage} instrument={activePage} />
-      )}
-
-      {activePage === 'drums' && activeView === 'kit' && (
+      {activePage === 'instruments' && (
         <>
           <WorkspaceViewTabs
-            views={getRouteViews('drums')}
-            activeView={activeView}
-            onSelect={viewId => navigateTo('drums', viewId)}
-            label="Drums"
+            className="sl-ws-tabs--scrollable"
+            views={INSTRUMENT_SELECTOR_VIEWS}
+            activeView={activeInstrument}
+            onSelect={viewId =>
+              navigateTo(
+                'instruments',
+                viewId === 'drums' ? 'drums-kit' : viewId
+              )
+            }
+            label="Instruments"
           />
-          <DrumKit />
-        </>
-      )}
 
-      {activePage === 'drums' && activeView === 'machine' && (
-        <>
-          <WorkspaceViewTabs
-            views={getRouteViews('drums')}
-            activeView={activeView}
-            onSelect={viewId => navigateTo('drums', viewId)}
-            label="Drums"
-          />
-          <DrumMachine user={authUser} navigateTo={navigateTo} />
+          {activeInstrument === 'drums' && (
+            <WorkspaceViewTabs
+              views={DRUM_VIEW_TABS}
+              activeView={activeView}
+              onSelect={viewId => navigateTo('instruments', viewId)}
+              label="Drum views"
+            />
+          )}
+
+          {(activeView === 'piano' || activeView === 'guitar') && (
+            <section className="feature-page chord-page">
+              <div className="page-heading">
+                <button className="back-link" onClick={() => navigateTo('home')}>
+                  ← Home
+                </button>
+                <span className="eyebrow">SINGLAB INSTRUMENTS</span>
+                <h1>{activeView === 'piano' ? 'Piano' : 'Guitar'}</h1>
+              </div>
+              <ChordLibrary
+                key={activeView}
+                initialInstrument={activeView}
+              />
+            </section>
+          )}
+
+          {(activeView === 'bass' ||
+            activeView === 'ukulele' ||
+            activeView === 'violin') && (
+            <InstrumentExpansion key={activeView} instrument={activeView} />
+          )}
+
+          {activeView === 'drums-kit' && <DrumKit />}
+
+          {activeView === 'drums-machine' && (
+            <DrumMachine user={authUser} navigateTo={navigateTo} />
+          )}
         </>
       )}
 
