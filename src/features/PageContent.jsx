@@ -248,7 +248,7 @@ export default function PageContent({
         </>
       )}
 
-      {activePage === 'studio' && activeView === 'record' && (
+      {activePage === 'studio' && (
         <WorkspaceViewTabs
           views={getRouteViews('studio')}
           activeView={activeView}
@@ -406,7 +406,7 @@ export default function PageContent({
         </section>
       )}
 
-      {activePage === 'studio' && (
+      {activePage === 'studio' && activeView === 'record' && (
         <section className="feature-page">
           <div className="page-heading">
             <button className="back-link" onClick={() => navigateTo('home')}>
@@ -628,24 +628,6 @@ export default function PageContent({
             </section>
           )}
         </>
-      )}
-
-      {false && activePage === 'practice' && (
-        <section className="feature-page">
-          <button className="back-link" onClick={() => navigateTo('home')}>
-            ← Home
-          </button>
-          <Practice user={authUser} />
-        </section>
-      )}
-
-      {false && activePage === 'rhythm-studio' && (
-        <section className="feature-page">
-          <button className="back-link" onClick={() => navigateTo('home')}>
-            ← Home
-          </button>
-          <RhythmStudio />
-        </section>
       )}
 
       {activePage === 'music-tools' && activeView === 'chord-finder' && (
