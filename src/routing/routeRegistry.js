@@ -127,6 +127,12 @@ export const LEGACY_ALIASES = {
   'circle-of-fifths': { route: 'music-tools', view: 'circle' },
   'reference-library': { route: 'music-tools', view: 'reference' },
   'theory-tools': { route: 'music-tools', view: 'scales' },
+  'theory-tools/scales': { route: 'music-tools', view: 'scales' },
+  'theory-tools/intervals': { route: 'music-tools', view: 'intervals' },
+  'theory-tools/circle': { route: 'music-tools', view: 'circle' },
+  'theory-tools/circle-of-fifths': { route: 'music-tools', view: 'circle' },
+  'learn/reference': { route: 'music-tools', view: 'reference' },
+  'learn/reference-library': { route: 'music-tools', view: 'reference' },
   'analyse/note-finder': { route: 'music-tools', view: 'chord-finder' },
   'note-finder': { route: 'music-tools', view: 'chord-finder' },
 
