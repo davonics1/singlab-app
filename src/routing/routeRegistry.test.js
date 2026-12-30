@@ -29,6 +29,14 @@ test('Instruments keeps all instrument views in one destination', () => {
     ['piano', 'guitar', 'bass', 'drums-kit', 'drums-machine', 'ukulele', 'violin']
   )
   assert.equal(parseRouteTarget('instruments')?.viewId, 'piano')
+  assert.deepEqual(getRouteFromHash('#instruments/guitar'), {
+    routeId: 'instruments',
+    viewId: 'guitar'
+  })
+  assert.deepEqual(getRouteFromHash('#instruments/drums-machine'), {
+    routeId: 'instruments',
+    viewId: 'drums-machine'
+  })
   for (const oldId of ['piano', 'guitar', 'bass', 'drums']) {
     assert.equal(VALID_PAGE_IDS.has(oldId), false)
   }
