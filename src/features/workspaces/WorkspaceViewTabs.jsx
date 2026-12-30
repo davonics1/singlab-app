@@ -5,7 +5,7 @@ import './WorkspaceViewTabs.css'
 // Theory Tools, Practice). Only the selected view's tool renders in
 // PageContent; this control just selects it. Arrow keys move selection
 // and focus (APG tabs pattern, automatic activation).
-export default function WorkspaceViewTabs({ views, activeView, onSelect, label }) {
+export default function WorkspaceViewTabs({ views, activeView, onSelect, label, className = '' }) {
   const buttonRefs = useRef([])
 
   if (!views || views.length < 2) return null
@@ -29,7 +29,7 @@ export default function WorkspaceViewTabs({ views, activeView, onSelect, label }
   }
 
   return (
-    <div className="sl-ws-tabs" role="tablist" aria-label={label}>
+    <div className={`sl-ws-tabs ${className}`.trim()} role="tablist" aria-label={label}>
       {views.map((view, index) => {
         const isActive = view.id === activeView
         return (
