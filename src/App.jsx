@@ -201,7 +201,9 @@ function App() {
     const nextPage = target.routeId
     const nextView = target.viewId
 
-    if (nextPage !== activePage) {
+    if (nextPage !== activePage || nextView !== activeView) {
+      // Studio now contains both recording and key analysis. Stop active
+      // capture when switching between its tabs as well as when leaving it.
       if (keyListeningRef.current) cancelKeyFinder()
       if (recording) stopRecording()
     }
@@ -593,6 +595,7 @@ function App() {
 
           <MobileTabBar
             activePage={activePage}
+            activeView={activeView}
             navigateTo={navigateTo}
             onMore={() => setMobileNavOpen(true)}
           />

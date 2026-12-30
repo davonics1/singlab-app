@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react'
-import { getNavRoutes, getRoute } from '../../routing/routeRegistry'
+import { getRoute, getRouteViews } from '../../routing/routeRegistry'
 import './MobileTabBar.css'
 
-// Compact mobile navigation (<=900px): five thumb-range destinations.
-// Instruments and Create open a lightweight sheet listing that group's
-// routes (from the central registry); Library goes straight to My Music
-// (signed-out users land on the existing sign-in prompt); More opens the
-// full grouped drawer. Rendered only in the workspace shell.
-export default function MobileTabBar({ activePage, navigateTo, onMore }) {
+// Mobile keeps the highest-use destinations within thumb reach. The
+// workspace selectors open compact sheets; Learn, My Music and Settings
+// remain available in the full navigation drawer.
+const INSTRUMENT_SHEET_VIEWS = [
+  { id: 'piano', title: 'Piano' },
+  { id: 'guitar', title: 'Guitar' },
+  { id: 'bass', title: 'Bass Guitar' },
+  { id: 'drums-kit', title: 'Drums' },
+  { id: 'ukulele', title: 'Ukulele' },
+  { id: 'violin', title: 'Violin' }
+]
+
+export default function MobileTabBar({ activePage, activeView, navigateTo, onMore }) {
   const [openSheet, setOpenSheet] = useState(null)
 
   useEffect(() => {
@@ -22,26 +29,18 @@ export default function MobileTabBar({ activePage, navigateTo, onMore }) {
   }, [openSheet])
 
   const closeSheet = () => setOpenSheet(null)
-
-  const go = routeId => {
-    closeSheet()
-    navigateTo(routeId)
-  }
-
-  const instrumentRoutes = getNavRoutes('instruments')
-  const createRoutes = getNavRoutes('create')
   const homeRoute = getRoute('home')
-  const libraryRoute = getRoute('my-music')
+  const studioRoute = getRoute('studio')
+  const sheetViews = openSheet === 'instruments'
+    ? INSTRUMENT_SHEET_VIEWS
+    : openSheet === 'music-tools'
+      ? getRouteViews('music-tools')
+      : []
 
-  const sheetRoutes =
-    openSheet === 'instruments'
-      ? instrumentRoutes
-      : openSheet === 'create'
-        ? createRoutes
-        : []
-
-  const isGroupActive = routes =>
-    routes.some(route => route.id === activePage)
+  const selectView = viewId => {
+    closeSheet()
+    navigateTo(openSheet, viewId)
+  }
 
   return (
     <>
@@ -54,20 +53,25 @@ export default function MobileTabBar({ activePage, navigateTo, onMore }) {
             onClick={closeSheet}
           />
           <div className="sl-mobile-sheet" role="menu">
-            {sheetRoutes.map(route => (
+            {sheetViews.map(view => (
               <button
-                key={route.id}
+                key={view.id}
                 type="button"
                 role="menuitem"
                 className={`sl-mobile-sheet-link ${
-                  activePage === route.id ? 'is-active' : ''
+                  activePage === openSheet &&
+                  (openSheet === 'instruments'
+                    ? view.id.startsWith('drums')
+                      ? activeView?.startsWith('drums')
+                      : activeView === view.id
+                    : activeView === view.id)
+                    ? 'is-active'
+                    : ''
                 }`}
-                onClick={() => go(route.id)}
+                onClick={() => selectView(view.id)}
               >
-                <span className="sl-nav-icon" aria-hidden="true">
-                  {route.icon}
-                </span>
-                <span>{route.title}</span>
+                <span className="sl-nav-icon" aria-hidden="true">♪</span>
+                <span>{view.title}</span>
               </button>
             ))}
           </div>
@@ -78,7 +82,10 @@ export default function MobileTabBar({ activePage, navigateTo, onMore }) {
         <button
           type="button"
           className={`sl-mobile-tab ${activePage === 'home' ? 'is-active' : ''}`}
-          onClick={() => go('home')}
+          onClick={() => {
+            closeSheet()
+            navigateTo('home')
+          }}
         >
           <span className="sl-mobile-tab-icon" aria-hidden="true">
             {homeRoute.icon}
@@ -89,7 +96,7 @@ export default function MobileTabBar({ activePage, navigateTo, onMore }) {
         <button
           type="button"
           className={`sl-mobile-tab ${
-            openSheet === 'instruments' || isGroupActive(instrumentRoutes)
+            openSheet === 'instruments' || activePage === 'instruments'
               ? 'is-active'
               : ''
           }`}
@@ -99,38 +106,37 @@ export default function MobileTabBar({ activePage, navigateTo, onMore }) {
           }
         >
           <span className="sl-mobile-tab-icon" aria-hidden="true">♬</span>
-          <span>Play</span>
+          <span>Instruments</span>
         </button>
 
         <button
           type="button"
           className={`sl-mobile-tab ${
-            openSheet === 'create' || isGroupActive(createRoutes)
+            openSheet === 'music-tools' || activePage === 'music-tools'
               ? 'is-active'
               : ''
           }`}
-          aria-expanded={openSheet === 'create'}
+          aria-expanded={openSheet === 'music-tools'}
           onClick={() =>
-            setOpenSheet(openSheet === 'create' ? null : 'create')
+            setOpenSheet(openSheet === 'music-tools' ? null : 'music-tools')
           }
         >
-          <span className="sl-mobile-tab-icon" aria-hidden="true">
-            {createRoutes[0]?.icon}
-          </span>
-          <span>Create</span>
+          <span className="sl-mobile-tab-icon" aria-hidden="true">⚒</span>
+          <span>Tools</span>
         </button>
 
         <button
           type="button"
-          className={`sl-mobile-tab ${
-            activePage === 'my-music' ? 'is-active' : ''
-          }`}
-          onClick={() => go('my-music')}
+          className={`sl-mobile-tab ${activePage === 'studio' ? 'is-active' : ''}`}
+          onClick={() => {
+            closeSheet()
+            navigateTo('studio')
+          }}
         >
           <span className="sl-mobile-tab-icon" aria-hidden="true">
-            {libraryRoute.icon}
+            {studioRoute.icon}
           </span>
-          <span>Library</span>
+          <span>Studio</span>
         </button>
 
         <button

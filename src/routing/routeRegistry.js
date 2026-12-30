@@ -18,27 +18,20 @@ export const DEFAULT_PAGE = 'home'
 
 export const ROUTE_GROUPS = [
   { id: 'top', label: null },
-  { id: 'instruments', label: 'INSTRUMENTS' },
-  { id: 'create', label: 'CREATE' },
-  { id: 'library', label: null },
-  { id: 'learn', label: 'LEARN' },
-  { id: 'practice', label: 'PRACTICE' },
+  { id: 'workspaces', label: null },
+  { id: 'personal', label: null },
   { id: 'bottom', label: null }
 ]
 
 export const ROUTES = [
-  // Top-level
   { id: 'home', title: 'Home', navGroup: 'top', navOrder: 10, icon: '\u2302' },
 
-  // Instruments — one unified workspace. The six instruments are
-  // views of the `instruments` route (selected in-page via the
-  // instrument selector); Drums splits into its Drum Kit and Drum
-  // Machine views. Pre-workspace hashes (#piano, #drums/machine, ...)
-  // are preserved as LEGACY_ALIASES below.
+  // Main destinations: one entry per user intent, with related tools
+  // presented as tabs inside each workspace.
   {
     id: 'instruments',
     title: 'Instruments',
-    navGroup: 'instruments',
+    navGroup: 'workspaces',
     navOrder: 10,
     icon: '🥁',
     defaultView: 'piano',
@@ -52,54 +45,53 @@ export const ROUTES = [
       { id: 'violin', title: 'Violin' }
     ]
   },
-
-  // Create (four separate destinations; Find Your Key and Note Finder
-  // are independent tools, not a combined workspace)
-  { id: 'studio', title: 'Recording Studio', navGroup: 'create', navOrder: 10, icon: '\u25C9' },
-  { id: 'chord-progression', title: 'Chord Progression Player', navGroup: 'create', navOrder: 20, icon: '\u266C' },
-  { id: 'find-key', title: 'Find Your Key', navGroup: 'create', navOrder: 30, icon: '\u2315' },
-  { id: 'chord-finder', title: 'Chord Finder', navGroup: 'create', navOrder: 40, icon: '\u266A' },
-
-  // Standalone library destination, no group heading (always visible;
-  // signed-out users get the sign-in prompt page)
-  { id: 'my-music', title: 'My Music', navGroup: 'library', navOrder: 10, icon: '\u266B' },
-
-  // Learn workspace + Theory Tools workspace
   {
-    id: 'learn',
-    title: 'Learn',
-    navGroup: 'learn',
-    navOrder: 10,
-    icon: '\u266C',
-    defaultView: 'academy',
+    id: 'music-tools',
+    title: 'Music Tools',
+    navGroup: 'workspaces',
+    navOrder: 20,
+    icon: '🎼',
+    defaultView: 'chord-finder',
     views: [
-      { id: 'academy', title: 'Music Theory Academy' },
-      { id: 'my-learning', title: 'My Learning' },
+      { id: 'chord-finder', title: 'Chord Finder' },
+      { id: 'scales', title: 'Scale Finder' },
+      { id: 'intervals', title: 'Interval Finder' },
+      { id: 'circle', title: 'Circle of Fifths' },
+      { id: 'chord-progression', title: 'Chord Progression Player' },
       { id: 'reference', title: 'Reference Library' }
     ]
   },
   {
-    id: 'theory-tools',
-    title: 'Theory Tools',
-    navGroup: 'learn',
-    navOrder: 20,
-    icon: '\u266F',
-    defaultView: 'scales',
+    id: 'learn',
+    title: 'Learn',
+    navGroup: 'workspaces',
+    navOrder: 30,
+    icon: '\u266C',
+    defaultView: 'academy',
     views: [
-      { id: 'scales', title: 'Scale Finder' },
-      { id: 'intervals', title: 'Interval Finder' },
-      { id: 'circle', title: 'Circle of Fifths' }
+      { id: 'academy', title: 'Music Academy' },
+      { id: 'exercises', title: 'Ear Training & Exercises' },
+      { id: 'rhythm', title: 'Rhythm & Tempo Studio' },
+      { id: 'my-learning', title: 'My Learning' }
+    ]
+  },
+  {
+    id: 'studio',
+    title: 'Studio',
+    navGroup: 'workspaces',
+    navOrder: 40,
+    icon: '\u25C9',
+    defaultView: 'record',
+    views: [
+      { id: 'record', title: 'Record' },
+      { id: 'find-key', title: 'Find Your Key' }
     ]
   },
 
-  // Practice (two separate destinations under the PRACTICE group)
-  { id: 'practice', title: 'Interactive Exercises', navGroup: 'practice', navOrder: 10, icon: '\u2727' },
-  { id: 'rhythm-studio', title: 'Rhythm & Tempo Studio', navGroup: 'practice', navOrder: 20, icon: '\u266A' },
+  // Personal library stays independent from the public workspaces.
+  { id: 'my-music', title: 'My Music', navGroup: 'personal', navOrder: 10, icon: '\u266B' },
 
-  // Bottom of the sidebar (account button itself is rendered separately)
   { id: 'settings', title: 'Settings', navGroup: 'bottom', navOrder: 10, icon: '\u2699' },
-
-  // Valid routes with no sidebar entry
   { id: 'account', title: 'Your Account', navGroup: null, navOrder: null, icon: null }
 ]
 
@@ -107,10 +99,7 @@ export const ROUTES = [
 // that now hosts them. Opening an old link lands on the correct
 // destination with the correct view selected.
 export const LEGACY_ALIASES = {
-  // Pre-unified-workspace instrument pages -> instruments views.
-  // #piano/#guitar/#bass/#ukulele/#violin were (or, for ukulele and
-  // violin, were meant to be) standalone instrument pages; #drums,
-  // #drums/kit and #drums/machine were the old Drums workspace.
+  // Pre-unified-workspace instrument pages.
   piano: { route: 'instruments', view: 'piano' },
   guitar: { route: 'instruments', view: 'guitar' },
   bass: { route: 'instruments', view: 'bass' },
@@ -122,21 +111,39 @@ export const LEGACY_ALIASES = {
   'instruments/drums': { route: 'instruments', view: 'drums-kit' },
   'drum-kit': { route: 'instruments', view: 'drums-kit' },
   'drum-machine': { route: 'instruments', view: 'drums-machine' },
+
+  // Recording and key analysis now share the Studio workspace.
+  'recording-studio': { route: 'studio', view: 'record' },
+  'find-key': { route: 'studio', view: 'find-key' },
+  'find-your-key': { route: 'studio', view: 'find-key' },
+  analyse: { route: 'studio', view: 'find-key' },
+  'analyse/find-key': { route: 'studio', view: 'find-key' },
+
+  // Music tools retain every previous direct link.
+  'chord-finder': { route: 'music-tools', view: 'chord-finder' },
+  'chord-progression': { route: 'music-tools', view: 'chord-progression' },
+  'scale-finder': { route: 'music-tools', view: 'scales' },
+  'interval-finder': { route: 'music-tools', view: 'intervals' },
+  'circle-of-fifths': { route: 'music-tools', view: 'circle' },
+  'reference-library': { route: 'music-tools', view: 'reference' },
+  'theory-tools': { route: 'music-tools', view: 'scales' },
+  'theory-tools/scales': { route: 'music-tools', view: 'scales' },
+  'theory-tools/intervals': { route: 'music-tools', view: 'intervals' },
+  'theory-tools/circle': { route: 'music-tools', view: 'circle' },
+  'theory-tools/circle-of-fifths': { route: 'music-tools', view: 'circle' },
+  'learn/reference': { route: 'music-tools', view: 'reference' },
+  'learn/reference-library': { route: 'music-tools', view: 'reference' },
+  'analyse/note-finder': { route: 'music-tools', view: 'chord-finder' },
+  'note-finder': { route: 'music-tools', view: 'chord-finder' },
+
+  // Learning and practice now share one destination.
   academy: { route: 'learn', view: 'academy' },
   dashboard: { route: 'learn', view: 'my-learning' },
-  'reference-library': { route: 'learn', view: 'reference' },
-  'scale-finder': { route: 'theory-tools', view: 'scales' },
-  'interval-finder': { route: 'theory-tools', view: 'intervals' },
-  'circle-of-fifths': { route: 'theory-tools', view: 'circle' },
-  // Phase 1 Analyse workspace hashes -> standalone Create destinations
-  analyse: { route: 'find-key', view: null },
-  'analyse/find-key': { route: 'find-key', view: null },
-  'analyse/note-finder': { route: 'chord-finder', view: null },
-  // Note Finder was replaced by Chord Finder; old links land there
-  'note-finder': { route: 'chord-finder', view: null },
-  // Phase 1 Practice workspace hashes -> standalone Practice destinations
-  'practice/exercises': { route: 'practice', view: null },
-  'practice/rhythm': { route: 'rhythm-studio', view: null }
+  'my-learning': { route: 'learn', view: 'my-learning' },
+  practice: { route: 'learn', view: 'exercises' },
+  'practice/exercises': { route: 'learn', view: 'exercises' },
+  'practice/rhythm': { route: 'learn', view: 'rhythm' },
+  'rhythm-studio': { route: 'learn', view: 'rhythm' }
 }
 
 // Home-page feature cards (target is a canonical route or `route/view`).

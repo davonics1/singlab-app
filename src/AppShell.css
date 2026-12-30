@@ -793,7 +793,10 @@
 }
 
 
-/* Keep the standalone My Music entry visually connected to Create. */
-.sl-sidebar-section-create {
-  margin-bottom: calc(6px * var(--preference-spacing, 1));
+/* Separate the personal library from public workspaces without
+   adding another text heading to the sidebar. */
+.sl-sidebar-section-personal {
+  border-top: 1px solid var(--border);
+  margin-top: calc(2px * var(--preference-spacing, 1));
+  padding-top: calc(18px * var(--preference-spacing, 1));
 }
