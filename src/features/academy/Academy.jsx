@@ -536,6 +536,17 @@ export default function Academy({ user, onSignIn }) {
   const [savingLesson, setSavingLesson] = useState(false)
   const [progressError, setProgressError] = useState('')
 
+  // Entering a path from the entry card or the track filter. For
+  // in-development paths (Music Minister Training) the level filter
+  // resets to All so the full course structure is always visible —
+  // the Beginner sample lesson plus every Coming soon course —
+  // whatever level was selected before. Other tracks keep the
+  // user's level selection untouched.
+  function enterTrack(trackId) {
+    setSelectedTrack(trackId)
+    if (getTrackById(trackId)?.inDevelopment) setLevel('All')
+  }
+
   useEffect(() => {
     let active = true
 
@@ -803,7 +814,7 @@ export default function Academy({ user, onSignIn }) {
               <button
                 type="button"
                 className="sl-academy-play"
-                onClick={() => setSelectedTrack(featuredTrack.id)}
+                onClick={() => enterTrack(featuredTrack.id)}
                 aria-pressed={selectedTrack === featuredTrack.id}
               >
                 {selectedTrack === featuredTrack.id
@@ -888,7 +899,7 @@ export default function Academy({ user, onSignIn }) {
               type="button"
               key={track.id}
               className={selectedTrack === track.id ? 'active' : ''}
-              onClick={() => setSelectedTrack(track.id)}
+              onClick={() => enterTrack(track.id)}
               aria-pressed={selectedTrack === track.id}
             >
               {track.shortTitle}

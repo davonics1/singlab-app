@@ -117,3 +117,28 @@ test('guest can open and complete the sample lesson locally, with no cloud write
   await expect(page.getByText('Lesson completed')).toBeVisible()
   expect(cloudWrites).toEqual([])
 })
+
+test('entering Music Minister Training from an Advanced filter resets the level to All', async ({
+  page
+}) => {
+  await page.goto('/#learn/academy')
+
+  // Select Advanced first: the Beginner sample lesson is filtered out.
+  await page.getByRole('button', { name: 'Advanced', exact: true }).click()
+  await expect(
+    page.getByRole('heading', { name: 'What is music ministry?' })
+  ).toHaveCount(0)
+
+  // Entering the path resets the level filter, so the sample lesson
+  // and all five unpublished courses become visible again.
+  await page.getByRole('button', { name: /Enter this path/ }).click()
+
+  await expect(
+    page.getByRole('heading', { name: 'What is music ministry?' })
+  ).toBeVisible()
+  for (const course of COURSES) {
+    await expect(page.getByRole('heading', { name: course })).toBeVisible()
+  }
+  await expect(page.locator('.sl-academy-coming-soon')).toHaveCount(5)
+  await expect(page.locator('input[type="password"]')).toHaveCount(0)
+})
