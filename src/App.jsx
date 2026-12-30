@@ -595,6 +595,7 @@ function App() {
 
           <MobileTabBar
             activePage={activePage}
+            activeView={activeView}
             navigateTo={navigateTo}
             onMore={() => setMobileNavOpen(true)}
           />
