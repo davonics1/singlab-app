@@ -798,3 +798,20 @@
   margin-top: calc(2px * var(--preference-spacing, 1));
   padding-top: calc(18px * var(--preference-spacing, 1));
 }
+
+
+/* Minimal placeholder state for roadmap destinations. */
+.sl-coming-soon-page .page-heading {
+  margin-bottom: 0;
+}
+
+.sl-coming-soon {
+  min-height: 42vh;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-align: center;
+}
