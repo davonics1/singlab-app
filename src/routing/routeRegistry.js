@@ -41,15 +41,6 @@ export const ROUTES = [
   { id: 'ear-training', title: 'Ear Training & Exercises', navGroup: 'workspaces', navOrder: 80, icon: '👂' },
   { id: 'find-key', title: 'Find Your Key', navGroup: 'workspaces', navOrder: 90, icon: '🎤' },
   { id: 'recording-studio', title: 'Recording Studio', navGroup: 'workspaces', navOrder: 100, icon: '⏺' },
-  {
-    id: 'learn', title: 'Learn', navGroup: 'workspaces', navOrder: 130,
-    icon: '\u266C', defaultView: 'academy',
-    views: [
-      { id: 'academy', title: 'Music Academy' },
-      { id: 'reference', title: 'Reference Library' },
-      { id: 'music-ministry', title: 'Music Ministry Academy' }
-    ]
-  },
   { id: 'my-learning', title: 'My Learning', navGroup: 'personal', navOrder: 10, icon: '📈' },
   { id: 'my-music', title: 'My Music', navGroup: 'personal', navOrder: 20, icon: '\u266B' },
   { id: 'flat-note-detection', title: 'Flat Note Detection', navGroup: 'workspaces', navOrder: 110 },
