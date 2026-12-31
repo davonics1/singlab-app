@@ -815,3 +815,10 @@
   letter-spacing: .02em;
   text-align: center;
 }
+
+/* Visually separate Home from the workspace feature navigation. */
+.sl-sidebar-section-top {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: calc(16px * var(--preference-spacing, 1));
+  padding-bottom: calc(14px * var(--preference-spacing, 1));
+}
