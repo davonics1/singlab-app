@@ -50,7 +50,7 @@ export const ROUTES = [
     ]
   },
   { id: 'my-music', title: 'My Music', navGroup: 'personal', navOrder: 10, icon: '\u266B' },
-  { id: 'instrumentalist-marketplace', title: 'Instrumentalist Marketplace', navGroup: 'workspaces', navOrder: 100 },
+  { id: 'instrumentalist-marketplace', title: 'Community', navGroup: 'workspaces', navOrder: 150 },
   { id: 'personal-vocal-key', title: 'Personal Vocal Key Finder', navGroup: 'workspaces', navOrder: 110 },
   { id: 'vocal-practice-coach', title: 'Vocal Practice Coach', navGroup: 'workspaces', navOrder: 120 },
   { id: 'flat-note-detection', title: 'Flat Note Detection', navGroup: 'workspaces', navOrder: 130 },
