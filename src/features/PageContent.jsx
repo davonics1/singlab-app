@@ -64,7 +64,7 @@ const DRUM_VIEW_TABS = [
 ]
 
 const COMING_SOON_PAGES = {
-  'instrumentalist-marketplace': 'Instrumentalist Marketplace',
+  'instrumentalist-marketplace': 'Community',
   'personal-vocal-key': 'Personal Vocal Key Finder',
   'vocal-practice-coach': 'Vocal Practice Coach',
   'flat-note-detection': 'Flat Note Detection',

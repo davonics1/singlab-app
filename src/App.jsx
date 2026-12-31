@@ -46,7 +46,7 @@ const NAV_ICON_CONTENT = {
   'find-key': <><rect x="8" y="2" width="8" height="14" rx="4" /><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8" /></>,
   'recording-studio': <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="3" /></>,
   learn: <><path d="m2 9 10-5 10 5-10 5z" /><path d="M6 11v5c3 3 9 3 12 0v-5m4-2v7" /></>,
-  'instrumentalist-marketplace': <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 8v6m-3-3h6" /></>,
+  'instrumentalist-marketplace': <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 8a3 3 0 0 0-2-2.8M20 14a4 4 0 0 1 2 3v2" /></>,
   'personal-vocal-key': <><rect x="8" y="2" width="8" height="13" rx="4" /><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8M18 4l2-2" /></>,
   'vocal-practice-coach': <><path d="M3 12h3l2-6 4 12 3-8 2 2h4" /><path d="M12 3v2" /></>,
   'flat-note-detection': <><path d="M3 8h4l2-4 4 12 3-6 2 2h3" /><path d="m16 17 2 2 2-2" /></>,
