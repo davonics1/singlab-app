@@ -39,6 +39,7 @@ const NAV_ICON_CONTENT = {
   home: <><path d="m3 10 9-7 9 7" /><path d="M5 9v12h14V9M9 21v-7h6v7" /></>,
   instruments: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M8 5v8m4-8v8m4-8v8M8 13h8" /></>,
   'music-lab': <><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" /><circle cx="8" cy="15" r="1" /><circle cx="11" cy="11" r="1" /><circle cx="14" cy="13" r="1" /></>,
+  'chord-finder': <><path d="M4 5h16M4 12h16M4 19h16" /><path d="M8 3v4m8-4v4M8 10v4m8-4v4M8 17v4m8-4v4" /></>,
   'chord-progression-player': <><path d="M4 17V7m5 10V4m5 13V9m5 8V6" /><path d="M2 20h20" /></>,
   'my-learning': <><path d="M3 5.5A3.5 3.5 0 0 1 6.5 2H20v17H6.5A3.5 3.5 0 0 0 3 22z" /><path d="M3 5.5v13A3.5 3.5 0 0 1 6.5 15H20M8 6h8" /></>,
   'rhythm-studio': <><path d="M3 12h3l2-7 4 14 3-10 2 3h4" /></>,
