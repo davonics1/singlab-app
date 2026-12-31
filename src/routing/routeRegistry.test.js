@@ -8,7 +8,7 @@ import {
 test('navigation separates workspaces, standalone destinations and My Music', () => {
   assert.deepEqual(getNavRoutes('top').map(route => route.id), ['home'])
   assert.deepEqual(getNavRoutes('workspaces').map(route => route.id), [
-    'instruments', 'music-lab', 'chord-progression-player', 'my-learning',
+    'instruments', 'music-lab', 'chord-finder', 'chord-finder', 'chord-progression-player', 'my-learning',
     'rhythm-studio', 'ear-training', 'find-key', 'recording-studio', 'learn',
     'personal-vocal-key', 'vocal-practice-coach', 'flat-note-detection',
     'sing-and-play', 'instrumentalist-marketplace'
@@ -23,11 +23,12 @@ test('Instruments keeps all instrument views together', () => {
   assert.equal(parseRouteTarget('instruments')?.viewId, 'piano')
 })
 
-test('Music Lab groups the interactive chord, scale, interval and circle explorers', () => {
+test('Music Lab contains Scale Finder, Interval Finder and Circle of Fifths only', () => {
   assert.deepEqual(getRouteViews('music-lab').map(view => view.id), [
-    'chord-finder', 'scales', 'intervals', 'circle'
+    'scales', 'intervals', 'circle'
   ])
-  assert.equal(parseRouteTarget('music-lab')?.viewId, 'chord-finder')
+  assert.equal(parseRouteTarget('music-lab')?.viewId, 'scales')
+  assert.deepEqual(parseRouteTarget('chord-finder'), { routeId: 'chord-finder', viewId: null })
 })
 
 test('Learn includes the Music Ministry Academy placeholder alongside existing learning areas', () => {
@@ -49,7 +50,7 @@ test('legacy URLs continue to resolve to the new destinations', () => {
     ['#find-your-key', 'find-key', null],
     ['#recording-studio', 'recording-studio', null],
     ['#studio', 'recording-studio', null],
-    ['#chord-finder', 'music-lab', 'chord-finder'],
+    ['#chord-finder', 'chord-finder', null],
     ['#scale-finder', 'music-lab', 'scales'],
     ['#interval-finder', 'music-lab', 'intervals'],
     ['#circle-of-fifths', 'music-lab', 'circle'],
