@@ -8,12 +8,12 @@ import {
 test('navigation separates workspaces, standalone destinations and My Music', () => {
   assert.deepEqual(getNavRoutes('top').map(route => route.id), ['home'])
   assert.deepEqual(getNavRoutes('workspaces').map(route => route.id), [
-    'instruments', 'music-lab', 'chord-finder', 'chord-progression-player',
-    'my-learning', 'rhythm-studio', 'ear-training', 'find-key',
-    'recording-studio', 'learn', 'personal-vocal-key', 'vocal-practice-coach',
-    'flat-note-detection', 'sing-and-play', 'instrumentalist-marketplace'
+    'instruments', 'music-lab', 'chord-progression-player', 'personal-vocal-key',
+    'chord-finder', 'vocal-practice-coach', 'rhythm-studio', 'ear-training',
+    'find-key', 'recording-studio', 'learn', 'flat-note-detection',
+    'sing-and-play', 'instrumentalist-marketplace'
   ])
-  assert.deepEqual(getNavRoutes('personal').map(route => route.id), ['my-music'])
+  assert.deepEqual(getNavRoutes('personal').map(route => route.id), ['my-learning', 'my-music'])
   assert.deepEqual(getNavRoutes('bottom').map(route => route.id), ['install-app', 'settings'])
 })
 
