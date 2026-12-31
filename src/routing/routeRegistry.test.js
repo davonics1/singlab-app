@@ -9,10 +9,12 @@ test('navigation separates workspaces, standalone destinations and My Music', ()
   assert.deepEqual(getNavRoutes('top').map(route => route.id), ['home'])
   assert.deepEqual(getNavRoutes('workspaces').map(route => route.id), [
     'instruments', 'music-lab', 'chord-progression-player', 'my-learning',
-    'rhythm-studio', 'ear-training', 'find-key', 'recording-studio', 'learn'
+    'rhythm-studio', 'ear-training', 'find-key', 'recording-studio', 'learn',
+    'instrumentalist-marketplace', 'personal-vocal-key', 'vocal-practice-coach',
+    'flat-note-detection', 'sing-and-play'
   ])
   assert.deepEqual(getNavRoutes('personal').map(route => route.id), ['my-music'])
-  assert.deepEqual(getNavRoutes('bottom').map(route => route.id), ['settings'])
+  assert.deepEqual(getNavRoutes('bottom').map(route => route.id), ['install-app', 'settings'])
 })
 
 test('Instruments keeps all instrument views together', () => {
@@ -29,12 +31,12 @@ test('Music Lab groups the interactive chord, scale, interval and circle explore
   assert.equal(parseRouteTarget('music-lab')?.viewId, 'chord-finder')
 })
 
-test('Learn contains only Music Academy and Reference Library', () => {
-  assert.deepEqual(getRouteViews('learn').map(view => view.id), ['academy', 'reference'])
+test('Learn includes the Music Ministry Academy placeholder alongside existing learning areas', () => {
+  assert.deepEqual(getRouteViews('learn').map(view => view.id), ['academy', 'reference', 'music-ministry'])
 })
 
 test('standalone destinations resolve independently', () => {
-  for (const id of ['chord-progression-player', 'my-learning', 'rhythm-studio', 'ear-training', 'find-key', 'recording-studio']) {
+  for (const id of ['chord-progression-player', 'my-learning', 'rhythm-studio', 'ear-training', 'find-key', 'recording-studio', 'instrumentalist-marketplace', 'personal-vocal-key', 'vocal-practice-coach', 'flat-note-detection', 'sing-and-play', 'install-app']) {
     assert.equal(VALID_PAGE_IDS.has(id), true, id)
     assert.deepEqual(getRouteFromHash(`#${id}`), { routeId: id, viewId: null })
   }
@@ -58,7 +60,14 @@ test('legacy URLs continue to resolve to the new destinations', () => {
     ['#academy', 'learn', 'academy'],
     ['#dashboard', 'my-learning', null],
     ['#practice', 'ear-training', null],
-    ['#practice/rhythm', 'rhythm-studio', null]
+    ['#practice/rhythm', 'rhythm-studio', null],
+    ['#instrumentalist-marketplace', 'instrumentalist-marketplace', null],
+    ['#personal-vocal-key', 'personal-vocal-key', null],
+    ['#vocal-practice-coach', 'vocal-practice-coach', null],
+    ['#flat-note-detection', 'flat-note-detection', null],
+    ['#sing-and-play', 'sing-and-play', null],
+    ['#install-app', 'install-app', null],
+    ['#learn/music-ministry', 'learn', 'music-ministry']
   ]
   for (const [hash, routeId, viewId] of cases) {
     assert.deepEqual(getRouteFromHash(hash), { routeId, viewId }, hash)
