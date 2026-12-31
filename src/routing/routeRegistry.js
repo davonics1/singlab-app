@@ -33,13 +33,14 @@ export const ROUTES = [
       { id: 'circle', title: 'Circle of Fifths' }
     ]
   },
-  { id: 'chord-finder', title: 'Chord Finder', navGroup: 'workspaces', navOrder: 30, icon: null },
-  { id: 'chord-progression-player', title: 'Chord Progression Player', navGroup: 'workspaces', navOrder: 40, icon: '🎹' },
-  { id: 'my-learning', title: 'My Learning', navGroup: 'workspaces', navOrder: 40, icon: '📈' },
-  { id: 'rhythm-studio', title: 'Rhythm & Tempo Studio', navGroup: 'workspaces', navOrder: 50, icon: '🥁' },
-  { id: 'ear-training', title: 'Ear Training & Exercises', navGroup: 'workspaces', navOrder: 60, icon: '👂' },
-  { id: 'find-key', title: 'Find Your Key', navGroup: 'workspaces', navOrder: 70, icon: '🎤' },
-  { id: 'recording-studio', title: 'Recording Studio', navGroup: 'workspaces', navOrder: 80, icon: '⏺' },
+  { id: 'chord-progression-player', title: 'Chord Progression Player', navGroup: 'workspaces', navOrder: 30, icon: '🎹' },
+  { id: 'personal-vocal-key', title: 'Personal Vocal Key Finder', navGroup: 'workspaces', navOrder: 40 },
+  { id: 'chord-finder', title: 'Chord Finder', navGroup: 'workspaces', navOrder: 50, icon: null },
+  { id: 'vocal-practice-coach', title: 'Vocal Practice Coach', navGroup: 'workspaces', navOrder: 60 },
+  { id: 'rhythm-studio', title: 'Rhythm & Tempo Studio', navGroup: 'workspaces', navOrder: 70, icon: '🥁' },
+  { id: 'ear-training', title: 'Ear Training & Exercises', navGroup: 'workspaces', navOrder: 80, icon: '👂' },
+  { id: 'find-key', title: 'Find Your Key', navGroup: 'workspaces', navOrder: 90, icon: '🎤' },
+  { id: 'recording-studio', title: 'Recording Studio', navGroup: 'workspaces', navOrder: 100, icon: '⏺' },
   {
     id: 'learn', title: 'Learn', navGroup: 'workspaces', navOrder: 90,
     icon: '\u266C', defaultView: 'academy',
@@ -49,12 +50,11 @@ export const ROUTES = [
       { id: 'music-ministry', title: 'Music Ministry Academy' }
     ]
   },
-  { id: 'my-music', title: 'My Music', navGroup: 'personal', navOrder: 10, icon: '\u266B' },
-  { id: 'instrumentalist-marketplace', title: 'Community', navGroup: 'workspaces', navOrder: 150 },
-  { id: 'personal-vocal-key', title: 'Personal Vocal Key Finder', navGroup: 'workspaces', navOrder: 110 },
-  { id: 'vocal-practice-coach', title: 'Vocal Practice Coach', navGroup: 'workspaces', navOrder: 120 },
-  { id: 'flat-note-detection', title: 'Flat Note Detection', navGroup: 'workspaces', navOrder: 130 },
-  { id: 'sing-and-play', title: 'Sing & Play', navGroup: 'workspaces', navOrder: 140 },
+  { id: 'my-learning', title: 'My Learning', navGroup: 'personal', navOrder: 10, icon: '📈' },
+  { id: 'my-music', title: 'My Music', navGroup: 'personal', navOrder: 20, icon: '\u266B' },
+  { id: 'flat-note-detection', title: 'Flat Note Detection', navGroup: 'workspaces', navOrder: 110 },
+  { id: 'sing-and-play', title: 'Sing & Play', navGroup: 'workspaces', navOrder: 120 },
+  { id: 'instrumentalist-marketplace', title: 'Community', navGroup: 'workspaces', navOrder: 130 },
   { id: 'install-app', title: 'Install App', navGroup: 'bottom', navOrder: 5 },
   { id: 'settings', title: 'Settings', navGroup: 'bottom', navOrder: 10, icon: '\u2699' },
   { id: 'account', title: 'Your Account', navGroup: null, navOrder: null, icon: null }
