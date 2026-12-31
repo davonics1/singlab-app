@@ -35,6 +35,42 @@ import './features/home/PageLayout.css'
 import './AppShell.css'
 import './SingLabPages.css'
 
+const NAV_ICON_CONTENT = {
+  home: <><path d="m3 10 9-7 9 7" /><path d="M5 9v12h14V9M9 21v-7h6v7" /></>,
+  instruments: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M8 5v8m4-8v8m4-8v8M8 13h8" /></>,
+  'music-lab': <><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" /><circle cx="8" cy="15" r="1" /><circle cx="11" cy="11" r="1" /><circle cx="14" cy="13" r="1" /></>,
+  'chord-progression-player': <><path d="M4 17V7m5 10V4m5 13V9m5 8V6" /><path d="M2 20h20" /></>,
+  'my-learning': <><path d="M3 5.5A3.5 3.5 0 0 1 6.5 2H20v17H6.5A3.5 3.5 0 0 0 3 22z" /><path d="M3 5.5v13A3.5 3.5 0 0 1 6.5 15H20M8 6h8" /></>,
+  'rhythm-studio': <><path d="M3 12h3l2-7 4 14 3-10 2 3h4" /></>,
+  'ear-training': <><path d="M3 11a9 9 0 1 1 18 0c0 3-2 4-4 5s-2 4-5 4-4-2-4-4" /><path d="M9 11a3 3 0 0 1 6 0c0 2-2 2-2 4" /></>,
+  'find-key': <><rect x="8" y="2" width="8" height="14" rx="4" /><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8" /></>,
+  'recording-studio': <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="3" /></>,
+  learn: <><path d="m2 9 10-5 10 5-10 5z" /><path d="M6 11v5c3 3 9 3 12 0v-5m4-2v7" /></>,
+  'my-music': <><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></>,
+  settings: <><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2" /><circle cx="15" cy="17" r="2" /></>
+}
+
+function NavIcon({ routeId }) {
+  const content = NAV_ICON_CONTENT[routeId]
+  if (!content) return null
+
+  return (
+    <svg
+      className="sl-nav-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {content}
+    </svg>
+  )
+}
+
 function getPageFromHash() {
   return getRouteFromHash(window.location.hash)
 }
@@ -351,6 +387,7 @@ function App() {
       onClick={() => navigateTo(route.id)}
       aria-current={activePage === route.id ? 'page' : undefined}
     >
+      <NavIcon routeId={route.id} />
       <span>{route.title}</span>
     </button>
   )
