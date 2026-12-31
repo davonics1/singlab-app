@@ -26,15 +26,15 @@ export const ROUTES = [
   },
   {
     id: 'music-lab', title: 'Music Lab', navGroup: 'workspaces', navOrder: 20,
-    icon: '🎼', defaultView: 'chord-finder',
+    icon: '🎼', defaultView: 'scales',
     views: [
-      { id: 'chord-finder', title: 'Chord Finder' },
       { id: 'scales', title: 'Scale Finder' },
       { id: 'intervals', title: 'Interval Finder' },
       { id: 'circle', title: 'Circle of Fifths' }
     ]
   },
-  { id: 'chord-progression-player', title: 'Chord Progression Player', navGroup: 'workspaces', navOrder: 30, icon: '🎹' },
+  { id: 'chord-finder', title: 'Chord Finder', navGroup: 'workspaces', navOrder: 30, icon: null },
+  { id: 'chord-progression-player', title: 'Chord Progression Player', navGroup: 'workspaces', navOrder: 40, icon: '🎹' },
   { id: 'my-learning', title: 'My Learning', navGroup: 'workspaces', navOrder: 40, icon: '📈' },
   { id: 'rhythm-studio', title: 'Rhythm & Tempo Studio', navGroup: 'workspaces', navOrder: 50, icon: '🥁' },
   { id: 'ear-training', title: 'Ear Training & Exercises', navGroup: 'workspaces', navOrder: 60, icon: '👂' },
@@ -79,13 +79,13 @@ export const LEGACY_ALIASES = {
   analyse: { route: 'find-key', view: null },
   'analyse/find-key': { route: 'find-key', view: null },
 
-  'music-tools': { route: 'music-lab', view: 'chord-finder' },
+  'music-tools': { route: 'chord-finder', view: null },
   'theory-tools': { route: 'music-lab', view: 'scales' },
   'theory-tools/scales': { route: 'music-lab', view: 'scales' },
   'theory-tools/intervals': { route: 'music-lab', view: 'intervals' },
   'theory-tools/circle': { route: 'music-lab', view: 'circle' },
   'theory-tools/circle-of-fifths': { route: 'music-lab', view: 'circle' },
-  'chord-finder': { route: 'music-lab', view: 'chord-finder' },
+  'chord-finder': { route: 'chord-finder', view: null },
   'scale-finder': { route: 'music-lab', view: 'scales' },
   'interval-finder': { route: 'music-lab', view: 'intervals' },
   'circle-of-fifths': { route: 'music-lab', view: 'circle' },
@@ -93,8 +93,8 @@ export const LEGACY_ALIASES = {
   'reference-library': { route: 'learn', view: 'reference' },
   'learn/reference': { route: 'learn', view: 'reference' },
   'learn/reference-library': { route: 'learn', view: 'reference' },
-  'note-finder': { route: 'music-lab', view: 'chord-finder' },
-  'analyse/note-finder': { route: 'music-lab', view: 'chord-finder' },
+  'note-finder': { route: 'chord-finder', view: null },
+  'analyse/note-finder': { route: 'chord-finder', view: null },
 
   academy: { route: 'learn', view: 'academy' },
   dashboard: { route: 'my-learning', view: null },

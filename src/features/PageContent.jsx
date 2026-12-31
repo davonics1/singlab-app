@@ -590,6 +590,13 @@ export default function PageContent({
         </section>
       )}
 
+      {activePage === 'chord-finder' && (
+        <section className="feature-page">
+          <button className="back-link" onClick={() => navigateTo('home')}>← Home</button>
+          <ChordFinder user={authUser} onSignIn={() => navigateTo('account')} />
+        </section>
+      )}
+
       {activePage === 'music-lab' && (
         <>
           <WorkspaceViewTabs
@@ -599,12 +606,6 @@ export default function PageContent({
             onSelect={viewId => navigateTo('music-lab', viewId)}
             label="Music Lab"
           />
-          {activeView === 'chord-finder' && (
-            <section className="feature-page">
-              <button className="back-link" onClick={() => navigateTo('home')}>← Home</button>
-              <ChordFinder user={authUser} onSignIn={() => navigateTo('account')} />
-            </section>
-          )}
           {activeView === 'scales' && (
             <section className="feature-page">
               <div className="page-heading">
