@@ -52,6 +52,7 @@ test('legacy URLs continue to resolve to the new destinations', () => {
     ['#recording-studio', 'recording-studio', null],
     ['#studio', 'recording-studio', null],
     ['#chord-finder', 'chord-finder', null],
+    ['#music-tools', 'chord-finder', null],
     ['#note-finder', 'chord-finder', null],
     ['#scale-finder', 'music-lab', 'scales'],
     ['#interval-finder', 'music-lab', 'intervals'],
