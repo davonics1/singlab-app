@@ -45,10 +45,17 @@ export const ROUTES = [
     icon: '\u266C', defaultView: 'academy',
     views: [
       { id: 'academy', title: 'Music Academy' },
-      { id: 'reference', title: 'Reference Library' }
+      { id: 'reference', title: 'Reference Library' },
+      { id: 'music-ministry', title: 'Music Ministry Academy' }
     ]
   },
   { id: 'my-music', title: 'My Music', navGroup: 'personal', navOrder: 10, icon: '\u266B' },
+  { id: 'instrumentalist-marketplace', title: 'Instrumentalist Marketplace', navGroup: 'workspaces', navOrder: 100 },
+  { id: 'personal-vocal-key', title: 'Personal Vocal Key Finder', navGroup: 'workspaces', navOrder: 110 },
+  { id: 'vocal-practice-coach', title: 'Vocal Practice Coach', navGroup: 'workspaces', navOrder: 120 },
+  { id: 'flat-note-detection', title: 'Flat Note Detection', navGroup: 'workspaces', navOrder: 130 },
+  { id: 'sing-and-play', title: 'Sing & Play', navGroup: 'workspaces', navOrder: 140 },
+  { id: 'install-app', title: 'Install App', navGroup: 'bottom', navOrder: 5 },
   { id: 'settings', title: 'Settings', navGroup: 'bottom', navOrder: 10, icon: '\u2699' },
   { id: 'account', title: 'Your Account', navGroup: null, navOrder: null, icon: null }
 ]

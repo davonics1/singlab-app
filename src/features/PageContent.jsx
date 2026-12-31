@@ -63,6 +63,26 @@ const DRUM_VIEW_TABS = [
   { id: 'drums-machine', title: 'Drum Machine' }
 ]
 
+const COMING_SOON_PAGES = {
+  'instrumentalist-marketplace': 'Instrumentalist Marketplace',
+  'personal-vocal-key': 'Personal Vocal Key Finder',
+  'vocal-practice-coach': 'Vocal Practice Coach',
+  'flat-note-detection': 'Flat Note Detection',
+  'sing-and-play': 'Sing & Play',
+  'install-app': 'Install App'
+}
+
+function ComingSoonPage({ title }) {
+  return (
+    <section className="feature-page sl-coming-soon-page">
+      <div className="page-heading">
+        <h1>{title}</h1>
+      </div>
+      <div className="sl-coming-soon">Coming Soon</div>
+    </section>
+  )
+}
+
 function PageLoadingFallback() {
   return (
     <div className="page-loading" role="status">
@@ -533,6 +553,9 @@ export default function PageContent({
               <ReferenceLibrary />
             </section>
           )}
+          {activeView === 'music-ministry' && (
+            <ComingSoonPage title="Music Ministry Academy" />
+          )}
         </>
       )}
 
@@ -605,6 +628,10 @@ export default function PageContent({
             </section>
           )}
         </>
+      )}
+
+      {COMING_SOON_PAGES[activePage] && (
+        <ComingSoonPage title={COMING_SOON_PAGES[activePage]} />
       )}
 
       {activePage === 'account' && (
