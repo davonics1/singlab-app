@@ -79,7 +79,7 @@ export const LEGACY_ALIASES = {
   analyse: { route: 'find-key', view: null },
   'analyse/find-key': { route: 'find-key', view: null },
 
-  'music-tools': { route: 'music-lab', view: 'chord-finder' },
+  'music-tools': { route: 'chord-finder', view: null },
   'theory-tools': { route: 'music-lab', view: 'scales' },
   'theory-tools/scales': { route: 'music-lab', view: 'scales' },
   'theory-tools/intervals': { route: 'music-lab', view: 'intervals' },
